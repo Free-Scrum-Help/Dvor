@@ -1,0 +1,112 @@
+const types=['Flat','Café','Workshop','Club','Shop','Office'],signs=['ПОДЪЕЗД','КАФЕ','МАСТЕРСКАЯ','КЛУБ','ПРОДУКТЫ','ОФИС'],colors=['#50868a','#bb5633','#4d6381','#4a7963','#967444','#46475d']
+const venueNames=['First landing','Two Sugars','Brass Gear','Arch Eleven','Blue Bag','Window Three','Birch House','Half Time','The Stitch','Goal Line','Buttons','The Rota','Aunt Mila’s','Market Tea','Axle Works','Ticket Club','Dill & Pear','The Ledger','Shift Flat','Tin Cup','Red Vice','Evening Class','Box Room','Stamp Desk','Riverside Flat','Extra Time','Steel Edge','Blue Scarves','Skate Rack','Ice Time','Platform Flat','Last Train','Relay','Rehearsal Room','Brown Paper','Parcel Zero','Twelfth Floor','Lunch Rush','Seal & Spring','New Leads','Rain Check','Key House','West Landing','The Quiet Table','Spare Parts','Open Mic','Pink Slips','Two Chains','Park House','Mint Leaf','Cold Store','Sunday Walk','The Orchard','Founders’ Room','High Window','The Long Table','New Standard','First Capital','Open Shelf','The Board','River View','Old Friends','Scale Model','Public Room','The Arcade','The Holding']
+const venue=v=>P.areas[Math.floor(v/6)][0]+' / '+venueNames[v]+' · '+types[v%6]
+const hh=[8,10,5,2,4,11]
+let street=group(city),markers=[],walkers=[],shopkeeper,visitor,interactPos,roomObstacles=[],furniture=group(room),spriteCache={}
+function label(g,text,x,y,z,color='#193139',w=2){
+ let key=text+color
+ if(!spriteCache[key]){
+ let t=texture(512,96,c=>{c.fillStyle=color;c.fillRect(0,0,512,96);c.fillStyle='#fff9e8';c.textAlign='center';c.font='bold 45px Arial';c.fillText(text,256,64,482)})
+ spriteCache[key]=new T.SpriteMaterial({map:t,depthTest:true,transparent:true})
+ }
+ let a=new T.Sprite(spriteCache[key]);a.position.set(x,y,z);a.scale.set(w,w*.1875,1);g.add(a);return a
+}
+const shadowMat=new T.MeshBasicMaterial({color:0x172234,transparent:true,opacity:.24,depthWrite:false})
+const disc=new T.CircleGeometry(1,24)
+function shadow(g,x,z,size=.45){let a=shape(g,disc,shadowMat,x,.08,z,size,size*.64,1);a.rotation.x=-PI/2;return a}
+function refreshStreet(x,z){
+ for(let m of markers){m.ring.geometry.dispose();m.ring.material.dispose()}street.clear();markers=[];walkers=[]
+ P.venues.forEach(([u,v,dx,dz],i)=>{
+ if(Math.hypot(x-u,z-v)>330)return
+ let g=group(street,u,0,v);g.rotation.y=Math.atan2(dx,dz)
+ box(g,'#363d40',0,1.24,.11,1.87,2.52,.27)
+ box(g,colors[i%6],0,1.22,.28,1.46,2.4,.09)
+ box(g,'#aec9cf',0,1.59,.34,1.19,1.04,.035)
+ box(g,'#f6dc9d',.54,1,.38,.057,.31,.08)
+ box(g,colors[i%6],0,2.68,.61,2.87,.19,1.52)
+ for(let n=-3;n<=3;n++)box(g,'#fff4d7',n*.42,2.68,.65,.13,.2,1.47)
+ label(g,signs[i%6],0,2.2,1.18,colors[i%6],2.62)
+ let tag=label(g,venueNames[i],0,3.37,1.2,'#102e38',3.5)
+ let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,.088,1.85,1,1,1);ring.rotation.x=PI/2
+ markers.push({tag,i,ring})
+ })
+ let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))
+ for(let j=0;j<Math.min(9,sorted.length);j++){
+ let [a,b,c,d,L]=sorted[j],id=1+(j*7+Math.abs(Math.floor(a)))%14,g=character(id,id==2?12:25)
+ street.add(g);let blob=shadow(street,0,0);walkers.push({g,blob,a,b,c,d,L,id})
+ }
+}
+function animateStreet(t){
+ for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27;ring.material.color.setHex(active?0xffb129:0x9eece1)}
+ for(let {g,blob,a,b,c,d,L,id} of walkers){
+ let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
+ g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
+ blob.position.x=g.position.x;blob.position.z=g.position.z;g.pose(t*6.1+id,.56)
+ }
+}
+function buildRoom(v){
+ furniture.clear();roomObstacles=[];let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
+ let put=(color,x,y,z,w,h,d)=>box(furniture,color,x,y,z,w,h,d)
+ function solid(color,x,y,z,w,h,d){roomObstacles.push([x,z,w/2+.28,d/2+.28]);return put(color,x,y,z,w,h,d)}
+ put(wood,0,-.08,0,11,.16,12)
+ for(let j=0;j<23;j++)put('#745440',0,.004,-5.6+j*.5,11,.006,.017)
+ for(let s of [-1,1]){put(wall,s*5.55,2,0,.15,4,12);put(wall,0,2,s*6.05,11,4,.15);put(c,s*5.45,.49,0,.08,1,12);put(c,0,.49,s*5.95,11,1,.08)}
+ put('#f5ede1',0,4.06,0,11,.1,12)
+ for(let x of [-3,0,3]){put('#fff8df',x,3.9,0,1.6,.16,.85);put('#698390',x,2.31,-5.88,2.23,1.96,.14);put('#afd4e1',x,2.31,-5.78,2.03,1.78,.05);put('#f3eee3',x,2.31,-5.72,.1,1.85,.07);put('#f3eee3',x,2.34,-5.72,2.07,.08,.07)}
+ put('#423631',0,1.25,5.87,1.81,2.5,.13);put(c,0,1.2,5.76,1.56,2.4,.13);label(furniture,'ВЫХОД',0,2.79,5.7,c,1.7)
+ put(c,0,.015,2.18,3.75,.018,3.44);put('#e4c892',0,.027,2.18,3.5,.013,3.17);put(c,0,.039,2.18,3.33,.011,3)
+ let desk=k==0?1.45:2.38
+ solid(wood,0,.46,-2,desk,.92,1);put('#e9c995',0,.955,-2,desk+.13,.09,1.09)
+ put('#f5efd8',-.22,1.024,-1.8,.54,.038,.33);put('#db6c39',-.2,1.055,-1.8,.31,.028,.05)
+ interactPos=[0,-1.15]
+ function shelf(x,z,parts){solid(wood,x,1.24,z,1.85,2.48,.56)
+ for(let i=0;i<4;i++){put('#473c39',x,.39+i*.56,z+.294,1.68,.47,.04)
+ for(let j=0;j<6;j++)put(palette[(i*3+j+v)%14],x-.691+j*.273,.338+i*.56,z+.383,.215,parts?.23:.35,.212)}}
+ function seat(x,z){solid(c,x,.4,z,.8,.75,.8);put(wood,x,.86,z-.35,.8,.73,.1)}
+ function table(x,z){solid(wood,x,.47,z,1.56,.92,1.1);put(soleColour,x,1,z,.45,.085,.45);put('#a05836',x+.29,1.1,z+.15,.17,.22,.17)}
+ const soleColour='#faf1d7'
+ if(k==0){
+ solid('#795848',-3.94,.31,-2.8,2.18,.6,3.8);put('#f4e7cf',-3.94,.66,-2.8,2.15,.25,3.75);put(c,-3.94,.81,-2.25,2.16,.12,2.6);put('#fff8ec',-3.9,.89,-4.16,1.55,.21,.69);table(3.52,1);seat(3.52,-.22);shelf(3.4,-5,false)
+ }else if(k==1){
+ for(let x of [-3.51,3.51])for(let z of [-2.55,1.85]){table(x,z);seat(x,z-1.14);seat(x,z+1.14)}
+ }else if(k==2){
+ for(let x of [-3.73,3.73]){shelf(x,-5,true);solid('#476476',x,.52,0,2,1.04,3);for(let i=0;i<3;i++)put('#d4a13e',x,1.17,i-.99,1.1,.27,.64)}
+ }else if(k==3){
+ for(let x of [-3.41,3.41]){solid(wood,x,.21,1.23,1,.42,4);for(let z of [0,1,2])oval(furniture,z==1?'#e2953d':'#e6e4da',x,.68,z,.26,.26,.26)}
+ for(let j=0;j<5;j++)put(palette[j],-4+j*2,3.24,-5.65,.77,1,.05)
+ }else if(k==4){
+ for(let x of [-3.7,3.7])for(let z of [-4.67,-1,2.65])shelf(x,z,true)
+ }else{
+ for(let x of [-3.4,3.4]){shelf(x,-5,false);table(x,.5);seat(x,-.7);put('#354854',x,1.42,.11,1.15,.71,.11);put('#7fabb5',x,1.42,.18,1,.56,.05)}
+ }
+ let id=1+(hh[k]+Math.floor(v/6)*3-1)%14
+ shopkeeper=character(id,30);shopkeeper.position.set(0,.04,-3.27);furniture.add(shopkeeper)
+ label(furniture,cast[id]+'  •  '+types[k],0,2.38,-3.15,c,2.6)
+}
+let special=[],courtyard=null
+function addStreetLife(x,z){
+ special=[];courtyard=null
+ let benches=[]
+ for(let [a,b,c,d,L] of footpaths.slice(0,48)){
+ let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
+ if(Math.hypot(u-5463,v+3936)<20||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
+ let g=group(street,u,.06,v);g.rotation.y=Math.atan2(b-d,c-a)
+ if(benches.length%2){
+ box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)
+ }else{
+ for(let i=0;i<4;i++)box(g,'#976241',0,.49,-.21+i*.14,1.98,.08,.12)
+ for(let s of [-1,1]){box(g,'#384246',s*.72,.255,0,.119,.51,.5);box(g,'#384246',s*.72,.66,-.235,.075,.64,.065)}
+ box(g,'#865536',0,.85,-.24,1.99,.22,.1)
+ }
+ benches.push([u,v]);if(benches.length==12)break
+ }
+ for(let j=0;j<11;j++){
+ let [a,b,u,v]=P.venues[j*6+3]
+ if(Math.hypot(a-x,b-z)>160)continue
+ let X=a+u*5.7-v*1.05,Z=b+v*5.7+u*1.05
+ if(blocked(X,Z)){X=a+u*5.9;Z=b+v*5.9}
+ let g=group(street,X,.1,Z)
+ box(g,'#263c43',0,.48,0,.16,.96,.16);box(g,'#d28038',0,1.18,0,.75,.58,.24);label(g,'POSTCARD',0,1.86,0,'#84482f',1.8)
+ special.push({g,j,X,Z})
+ }
+}

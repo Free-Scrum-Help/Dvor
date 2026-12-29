@@ -1,0 +1,222 @@
+from pathlib import Path
+import json
+# age, area, venue, title, premise, objective, two decisions
+main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for work in eleven minutes.|Find the caretaker’s spare bell|Ring for the neighbours|Take the long route
+10 01 A window opens|Anya saw everything from upstairs. She is scared to come down alone.|Collect two cups of tea|Walk her home|Ask her to draw a safe route
+10 03 Chalk line|The boys moved the goalposts to keep little kids off the pitch.|Mark the old touchline|Invite both sides|Reserve it for your block
+10 04 Exact change|Your lunch money is missing. A cashier found coins under the freezer.|Check the receipt|Return the extra coin|Keep it for tomorrow
+10 02 Bent wheel|Misha fled the arch on his scooter and buckled a wheel.|Straighten the rim|Fix it together|Ask Viktor for a quick fix
+10 00 Three knocks|Anya suggests a signal for anyone trapped outside.|Test the kitchen window latch|Teach the whole stairwell|Keep it between friends
+10 05 A blank form|The caretaker needs a written account before he can intervene.|Find a clean report sheet|Sign your own name|Submit it anonymously
+10 01 An empty chair|One of the older boys sits alone after closing. He recognises you.|Bring over the forgotten scarf|Ask what happened|Leave the scarf and go
+10 03 Two captains|Misha wants a team where nobody gets picked last.|Set out coloured bibs|Let Misha pick first|Appoint yourself captain
+10 00 Eleven minutes|Mum has an early shift again. A younger child waits at the arch.|Collect the spare umbrella|Escort the child|Ask Anya to cover
+11 13 Away fixture|A team from Uruchye accepts your challenge. Their ball leaks.|Patch the match ball|Share your spare|Insist on your own rules
+11 14 Tin of buttons|Your team has no shirts. The shop has old buttons in four colours.|Sort the buttons|Make one badge each|Sell the best badges
+11 12 The keeper|Pasha saves everything with bare hands. His gloves split weeks ago.|Stitch the palms|Give him both pairs|Hold one pair in reserve
+11 11 Half time|The smallest player has no lunch. He says he already ate.|Divide the sandwiches|Eat together|Offer food after practice
+11 10 A name for us|Misha draws a crest on the back of a maths book.|Trace the courtyard arch|Put every name inside|Print just the captain
+11 15 Rain permit|The indoor hall is empty. A younger group booked it first.|Check the booking ledger|Offer a shared session|Take the late slot
+11 03 Return leg|The boy from the arch asks to join as a substitute.|Count the available places|Let him earn a start|Keep the old line-up
+11 02 Net result|One goal has no net. Every disputed shot ends in a row.|Tie the loose mesh|Repair both goals|Repair your end first
+11 04 First collection|Parents leave a jar of coins for equipment. Nobody counted it.|Reconcile the jar|Post the total|Keep a private ledger
+11 13 Extra time|The final whistle sounds before a disputed goal. Both teams look at you.|Check the stopwatch|Replay the last minute|Claim the win
+13 24 Three stops for dill|Grandma hands you a shopping list. Five neighbours add theirs.|Sort the grocery bags|Take every list|Limit the route to three
+13 21 The blue bags|Lera spots two identical bags with different amounts of change.|Match the receipts|Introduce numbered tickets|Rely on memory
+13 22 Broken axle|Six bags are too heavy for the old trolley.|Fit a second axle|Build a shared trolley|Charge for borrowing it
+13 25 Missing half|A customer has lost her ticket. The order is still on the shelf.|Compare the carbon copy|Accept a neighbour’s word|Wait for proof
+13 20 Upstairs|A regular customer cannot manage the stairs after surgery.|Collect the delivery instructions|Carry the bags upstairs|Set one collection hour
+13 23 Busy Saturday|Two friends offer to help if they can choose the route.|Arrange route cards|Rotate the easy streets|Keep the shortest route
+13 24 Frost on glass|A crate of pears arrived bruised. The vendor offers a discount.|Inspect the fruit|Label the damaged bags|Return the whole crate
+13 21 Tea money|Your first tip is enough for one meal or six teas.|Count the day’s tips|Buy tea for the team|Save for a bigger trolley
+13 25 The promise book|You accepted more orders than you can carry before dark.|Review unfilled tickets|Call every customer|Prioritise the largest order
+13 00 First pay|Grandma frames your first ticket. You have enough for a new ball.|Open the kitchen tin|Replace the team ball|Start a savings fund
+15 32 The missing tooth|A brass gear snapped. Kirill, once a bully, is at the next bench.|File the replacement tooth|Work alongside Kirill|Request a separate bench
+15 34 Boxes by weight|A supplier charges by volume. Half your cartons travel empty.|Measure a folded carton|Share the packing pattern|Sell the pattern
+15 31 Night shift|Workers coming off shift miss the morning market.|Prepare a sample breakfast|Start a shared rota|Take prepaid orders only
+15 33 The apprenticeship|There is one training place and two applicants.|Check the practical test|Split the placement|Claim the full term
+15 35 Paper trail|Viktor kept every old repair slip. The dates contradict a complaint.|Find the original signature|Explain the mistake openly|Settle it quietly
+15 30 A coat on a hook|Kirill admits he quit football because he could not afford kit.|Find your spare boots|Invite him back|Offer him a job instead
+15 32 Cold hands|The workshop heater fails before a promised delivery.|Check the thermostat|Move work to the club|Postpone the order
+15 24 Route number seven|A market stall wants a regular collection at dawn.|Plan a handover|Train a second rider|Take every shift
+15 25 A red stamp|Your notebook is full. Lera proposes a proper order desk.|Test the ticket stamp|Give Lera a key|Keep one signatory
+15 33 No more tolls|A new group has taken over the old arch. Kirill wants to help.|Prepare an open practice|Ask him to coach|Keep him backstage
+17 43 Borrowed ice|A youth team loses its practice hour. Dasha has a spare booking.|Check the rink schedule|Alternate weeks|Reserve the entire slot
+17 44 Second-hand skates|A dozen donated skates arrive with mixed sizes.|Pair the blades|Issue them by need|Rent them to visitors
+17 42 One loose rivet|A player hears a rattle before the tournament.|Inspect the boot|Check every pair|Replace the suspect pair
+17 41 The sponsor|A café offers food in return for its logo above the goal.|Lay out the sample banner|Ask the team to vote|Accept the offer
+17 45 After nine|The sponsor wants the early slot. Children would finish late.|Compare the journeys home|Rotate the early hour|Keep the full funding
+17 40 Sunday supper|Mum asks what happens to the delivery route when you leave school.|Review the household calendar|Train your replacement|Keep weekends for orders
+17 43 The reserve list|A talented newcomer has never played on a full rink.|Prepare a trial bib|Guarantee ten minutes|Select on experience
+17 31 Shift supper|A workshop offers to pay for food if the team delivers it.|Check the hot boxes|Share the margin|Build a cash reserve
+17 05 In writing|A friend asks whether years of unpaid work count for anything.|Draft a founding pledge|Promise equal votes|Promise performance bonuses
+17 00 The last schoolbag|A train ticket and an offer of work sit on the kitchen table.|Pack the old notebook|Invite the whole group|Make the trip alone
+19 55 Left luggage|One station counter is vacant. An overnight courier wants it all.|Measure the counter|Reserve a local shelf|Lease every shelf
+19 54 Brown paper|A parcel tears in the queue. Its owner needs a replacement today.|Wrap the parcel|Cover the loss|Offer store credit
+19 51 The queue|Commuters have seven minutes between connections.|Time the collection line|Open a help desk|Install an express lane
+19 52 A second bell|The counter bell is inaudible from the stockroom.|Repair the relay|Add a visual alert|Move staff to the front
+19 50 No fixed address|A travelling musician cannot receive mail at home.|Check the spare pigeonholes|Create a hold service|Require a subscription
+19 53 Founders’ night|Nobody agrees who owns the original ticket design.|Find the first carbon copy|Credit Lera|Register the company mark
+19 55 Last train|A delayed arrival means another hour of wages.|Check the departure board|Pay the extra hour|Redirect to morning pickup
+19 24 Supplier terms|Your first supplier wants money before the weekend rush.|Reconcile the invoice|Agree staged payments|Demand a bulk discount
+19 21 A name over the door|The first permanent sign has room for only two words.|Approve the lettering|Use the courtyard name|Use your surname
+19 55 Closing balance|The first profitable month leaves a difficult choice.|Close the cash drawer|Issue staff bonuses|Fund a new branch
+22 65 Twelve keys|A landlord wants one key for every collection point.|Label the key rack|Give leads their own keys|Centralise access
+22 64 Wrong floor|Packages keep returning from identical tower entrances.|Match the block numbers|Add photo-free route notes|Restrict delivery zones
+22 61 Lunch rush|The new counter fills with pastry orders at noon.|Arrange a pickup shelf|Share space with the baker|Charge a listing fee
+22 62 Cold chain|A refrigerated box loses its seal on the first trial.|Test the replacement seal|Publish the test results|Rerun the trial privately
+22 63 Day release|Dasha requests paid training for new supervisors.|Prepare the course list|Fund every place|Select the top three
+22 60 The spare room|Mum is still storing old paperwork in her flat.|Sort the archive|Rent proper storage|Digitise it yourself
+22 75 Across town|A rival offers overflow capacity during a renovation.|Read the draft agreement|Exchange capacity|Buy a priority slot
+22 74 Rain check|Water gets into a collection locker during a storm.|Inspect the damaged stock|Replace every order|Ask suppliers to share costs
+22 72 Spare parts|Kirill can repair the old lockers locally.|Check the prototype hinge|Back his workshop|Order standard units
+22 65 The twelfth door|All twelve branches open. One has no step-free entrance.|Review the access plan|Delay the ceremony|Move opening day elsewhere
+25 75 Pink slips|A rival chain is closing. Its workers know every customer.|Read the handover notes|Buy the chain with staff|Buy the equipment
+25 74 Shelf life|A former competitor has three weeks of unusable packaging.|Inspect the old labels|Pay for relabelling|Recycle the lot
+25 73 Ten interviews|Two shops now share one manager’s position.|Compare the shift rosters|Create a job share|Choose one manager
+25 71 The quiet table|A supplier offers private terms over lunch.|Review the price list|Invite both teams|Negotiate alone
+25 72 Out of service|A row of lockers fails on payday.|Trace the faulty board|Open a staffed desk|Offer next-day refunds
+25 70 The old address|Anya receives a rent increase near the new depot.|Check the lease map|Offer relocation support|Renegotiate the depot
+25 85 South bank|A small warehouse by the park becomes available.|Review the site plan|Keep the public path|Maximise storage
+25 84 Bottleneck|The new warehouse cannot take two arrivals at once.|Arrange the unloading slots|Reserve time for small shops|Sell priority windows
+25 81 Early breakfast|Night workers have no place to eat after closing.|Test a breakfast shift|Subsidise meals|Lease to a franchise
+25 75 One company|The original brand is about to disappear in the merger.|Check the new stationery|Keep both names|Launch one identity
+29 83 Phones off|The founders meet in the park to discuss outside money.|Collect the voting cards|Give founders a veto|Keep the casting vote
+29 85 A seat at the table|A fund will pay for refrigeration across Minsk.|Evaluate the term sheet|Choose patient capital|Take the largest cheque
+29 82 The first thaw|A sensor fails during the first warm weekend.|Review the temperature log|Recall the affected batch|Hold orders for inspection
+29 84 Independent stock|Small vendors want access to the new cold stores.|Calculate free capacity|Offer shared storage|Set a minimum volume
+29 81 The witness|Lera still has the founding pledge from school.|Read the kitchen copy|Honour its spirit|Follow the signed terms
+29 80 A familiar key|Viktor retires. The old recreation room may close.|Check the repair estimate|Fund a community lease|Move the club indoors elsewhere
+31 95 Distribution rights|Three suppliers want a single citywide agreement.|Compare their coverage|Keep a second supplier|Sign the sole contract
+31 94 The last independent|One family shop refuses the new ordering system.|Test a paper order|Maintain a manual desk|Offer a transition grant
+31 92 A machine that lasts|Kirill presents a repairable locker with a ten-year plan.|Inspect the service hatch|Open the parts catalogue|License repairs
+31 93 New money|A business club invites you to speak about the first trolley.|Prepare the exhibit|Bring the founders|Make it a solo speech
+33 95 The empty seat|An independent retailer arrives without an invitation.|Set out board papers|Pull up your chair|Sign before the vote
+33 91 A private view|A developer wants to combine your warehouses with its land bank.|Compare the valuations|Commission an independent review|Agree a fast deal
+33 90 Above the city|Your new apartment looks down on a former collection point.|Unpack the old ticket jar|Invite the old team|Host the new investors
+34 105 The holding company|Your new group now controls land, storage and retail distribution.|Examine the ownership chart|Separate the divisions|Consolidate control
+34 104 The closed shutters|Three local counters are absent from the redevelopment plan.|Count the remaining stalls|Offer protected leases|Build a flagship store
+35 101 Old friends|Anya brings a petition signed by people from your first block.|Read the signatures|Hear the residents|Meet the architect first
+35 102 A scale model|A red line crosses the courtyard where you grew up.|Align the model buildings|Keep pedestrian access|Approve a gate
+36 05 Right of way|The final land purchase includes your childhood shortcut.|Inspect the boundary drawing|Guarantee public passage|Retain private control
+36 03 One last game|Misha has painted two goals on the old wall. The builders arrive tomorrow.|Find the original football|Keep the pitch|Offer a replacement pitch
+36 00 Eleven minutes again|A child waits at the arch. “Are you the one who decides who gets through?”|Take out your first ticket|Give residents the vote|Keep the final say"""
+# Source and destination room types, title, request, payoff
+side="""01 Two sugars|Take Grandma’s recipe to the cook|The tea now comes with her biscuits.
+23 The silent whistle|Repair the coach’s whistle and return it|Practice starts on time again.
+45 Counterfeit clouds|Compare two faded prints with the original|The old courtyard photo is restored.
+30 A pair of mittens|Trace the initials on the lost mittens|A small pair of hands is warm again.
+14 Sunday milk|Carry the café’s bottle count to the grocer|The milk order doubles for Sunday.
+52 Button number six|Find the missing lift button in the parts tray|Viktor can finally reach his floor.
+03 Stairwell league|Register the youngest block team|The draw includes a new side.
+42 Paper stars|Bring reflective card to the cutting bench|Stars appear in the entrance window.
+21 Spinning stool|Fit a washer under the café stool|The first customer spins twice.
+35 Borrowed hall|Return the activity room key before closing|The caretaker waives the fee.
+32 Torn laces|Bring the frayed boots to the repair bench|The substitutes get matching laces.
+10 Soup for two|Take two portions to the twins upstairs|Their mother leaves a thank-you note.
+54 Bib numbers|Collect a misprinted team order|Number eight becomes eighteen.
+03 A quiet corner|Set up a homework table after training|The little ones stay for maths.
+24 Wheel reflectors|Exchange four dull reflectors for bright ones|The evening ride is back on.
+41 Cocoa league|Bring a box of cocoa to the tournament café|Both sides stay after the match.
+15 Last bus home|Post the revised departure list|The juniors stop missing their ride.
+02 Warped board|Straighten a chessboard left by the radiator|The courtyard championship resumes.
+53 A spare hour|Allocate an unused room to the choir|Their first rehearsal is standing room only.
+40 Birthday surprise|Deliver a wrapped goalkeeper jersey|Pasha insists on wearing it to dinner.
+41 Apricot season|Take a sample crate to the baker|Apricot pies sell out by noon.
+25 Scales of justice|Verify a repaired scale against a test weight|The old vendor gets her pitch back.
+04 Five potatoes|Collect the smallest possible order|Grandma has exactly enough for supper.
+13 Half a loaf|Deliver the unsold bread to rehearsal|The choir shares a late snack.
+52 Rubber stamp|Cut a new handle for a market stamp|The clerk’s ink-stained fingers are saved.
+30 Bag of buttons|Return the sewing circle’s mixed bag|Three uniforms are patched overnight.
+14 The pickle test|Identify the correct jar for the chef|The lunch special survives.
+45 Handwritten labels|File the names of the stallholders|The directory finally has every name.
+21 Copper kettle|Bring a polished kettle back to the tea counter|Lera puts it in the window.
+03 Recipe swap|Pin a family dumpling recipe to the board|Two neighbours start a cooking club.
+20 Grandad’s radio|Return a newly tuned radio|A familiar voice fills the kitchen.
+42 Loose screws|Sort the fasteners for Kirill’s order|The workbench gets its drawers back.
+31 Lunch pails|Send the night crew’s meal count|No one goes hungry after midnight.
+05 Factory album|Scan an old workshop photograph|The archive identifies a retired foreman.
+24 Painted handles|Find the exact shade of factory green|The trolley looks new again.
+53 A teacher returns|Book a room for a retired machinist|His first class fills in an hour.
+12 Tea trolley|Fix the squeak on the tea cart|The morning shift can hear the bell.
+40 Worn out soles|Return a pair of resoled boots|A neighbour can walk to work again.
+35 First certificate|Deliver the apprentices’ attendance sheet|Two trainees qualify together.
+01 Cinnamon buns|Take a family order to the bakery|The scent follows you down the stairs.
+32 Blade guard|Cut a replacement skate guard|The spare skates are ready for a trial.
+54 Five scarves|Collect the supporters’ missing scarves|A whole row turns blue.
+10 A flask of broth|Deliver broth to a coach with a cold|He sends back a diagram of a new move.
+23 Rink clock|Reset the training clock before practice|The session lasts a full hour.
+41 Lemon slices|Carry sliced lemons to the tea stand|The parents stay for the final period.
+05 Bench request|Submit a request for a resting place|The walking group adopts the bench.
+13 Winter raffle|Take the winning ticket to the club|A first-time skater wins a lesson.
+24 A dozen pucks|Count the replacement practice pucks|The juniors stop sharing one puck.
+30 The red hat|Return a handmade hat from lost property|A proud aunt recognises her stitches.
+52 Floodlight|Bring the spare lamp to the electrician|The practice court lights up again.
+51 Platform tea|Deliver a group tea order before departure|A whole carriage gets hot drinks.
+40 Left behind|Return a suitcase marked with a yellow ribbon|The owner finds her wedding shoes.
+25 A stuck locker|Register the repaired locker as available|The queue moves for the first time today.
+14 Newspapers|Collect the late edition for the café|The crossword regulars settle in.
+03 One more rehearsal|Take a violin case to the waiting ensemble|The conductor raises her baton.
+32 Bent stand|Straighten a folding music stand|The sheet music stays put.
+45 Postmark|Find a date stamp for a collector|A ten-year collection is complete.
+21 Soup ladle|Bring back the repaired serving spoon|The lunch line opens again.
+50 Window seat|Take a printed itinerary to a nervous traveller|She sees her seat is by the window.
+04 An empty envelope|Choose a card for a returning relative|The family signs it on the doorstep.
+42 Stair climber|Test a trolley with three-wheel hubs|A heavy parcel reaches the fifth floor.
+03 After school|Set aside a table for the chess group|A shy child makes the first move.
+15 Cake order|Confirm the community anniversary booking|The hall is booked for Saturday.
+24 Lost label|Find waterproof labels for the lockers|Rain no longer washes off the numbers.
+31 Off the pitch|Bring the winning team’s meal slips|The goalkeeper gets the last pancake.
+50 A second copy|Deliver a duplicate tenancy record|A family finishes unpacking.
+12 Mixer trouble|Repair the dough mixer’s drive belt|The baker makes the morning batch.
+45 Steps and ramps|Submit measurements for a portable ramp|A customer enters without help.
+20 Curtain rail|Deliver a shortened rail to the new flat|Privacy at last.
+34 Board games|Trade duplicate game pieces for missing ones|The club can play a full round.
+54 Lost in transit|Check the stock number of a returned parcel|The right counter receives it.
+21 Reusable cups|Take a prototype cup rack to the barista|A shelf of disposable cups vanishes.
+03 Language night|Bring a Belarusian word game to the club|The first round lasts an hour.
+42 Little wheels|Fit two spare wheels to a shopping basket|The oldest customer gives it a spin.
+15 Neighbourhood map|Submit corrections to a printed directory|The missing entrance appears on the map.
+30 A knitted blanket|Deliver the club’s winter donation|The recipient asks to join next year.
+24 Tool exchange|Trade the duplicate wrench for a clamp|Kirill finishes the jig.
+51 Midnight coffee|Take the security team’s drinks order|The night crew gets a break.
+13 Open microphone|Deliver a list of first-time performers|A poet finally takes the stage.
+05 A safe shelf|Register a collection point for large books|A reader gets her atlas.
+31 Park breakfast|Bring the walking group’s breakfast order|Everyone eats before the rain.
+04 Seed packets|Collect native flower seeds for a balcony|The first planter is ready.
+52 Birdhouse|Cut the pieces for a nesting box|A class assembles it together.
+23 Bench slats|Deliver sanded timber to the volunteers|A footpath gains somewhere to rest.
+41 Mint leaves|Take fresh mint to the café|A new summer drink appears.
+15 Photograph credit|Register the photographer’s name|The exhibition label is corrected.
+30 Picnic basket|Bring a forgotten basket back to its owner|The family finds the missing spoons.
+24 Twine and stakes|Collect supplies for the garden class|Every seedling has support.
+53 Quiet morning|Reserve an early hour for the reading group|The room fills before sunrise.
+12 A leaky flask|Replace a cracked rubber stopper|The picnic bag stays dry.
+45 Fair terms|Submit a small retailer’s counterproposal|The supplier agrees to a meeting.
+31 Founders’ toast|Take a list of former staff to the caterer|Nobody is left off the invitation.
+02 Old brass|Restore the first trolley’s nameplate|The original lettering shines again.
+54 Open shelves|Deliver a trial order for independent stock|A family brand gets its first shelf.
+13 The young speaker|Bring a nervous apprentice’s notes to the lectern|The audience lets him finish.
+20 Ticket frame|Return a framed paper ticket|A new picture hangs above the kitchen table.
+35 Shared passage|File a residents’ walking route|The path appears on the planning drawing.
+41 Ten empty cups|Supply a meeting with reusable cups|The traders agree to meet again.
+52 Brass key|Cut a ceremonial key for the original club|The founders recognise its shape.
+03 Full circle|Take a scuffed football to the youngest team|A child calls out your old nickname."""
+def venue(code):return int(code[:-1])*6+int(code[-1])
+chap=[]
+for i,row in enumerate(main.splitlines()):
+ age,v,row=row.split(' ',2);title,brief,task,a,b=row.split('|')
+ chap.append(dict(id=f'C{i+1:03}',age=int(age),v=venue(v),title=title,brief=brief,task=task,choices=[a,b]))
+extra=[]
+for i,row in enumerate(side.splitlines()):
+ code,row=row.split(' ',1);title,task,result=row.split('|');area=i//10 if i<95 else 10
+ extra.append(dict(id=f'S{i+1:03}',start=area*6+int(code[0]),v=area*6+int(code[1]),title=title,task=task,result=result))
+assert len(chap)==len(extra)==100
+assert len(set(r['title'] for r in chap+extra))==200
+Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))
+clues=Path('assets/clues.txt').read_text().strip().splitlines()
+assert len(clues)==100
+for q,clue in zip(chap,clues):
+ prompt,right,b,c=clue.split('|')
+ q['puzzle']=dict(prompt=prompt,answer=right,options=[right,b,c])
+Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))

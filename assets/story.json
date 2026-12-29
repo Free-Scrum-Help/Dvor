@@ -1,0 +1,2906 @@
+{
+ "chap": [
+  {
+   "id": "C001",
+   "age": 10,
+   "v": 0,
+   "title": "The rope",
+   "brief": "Two older boys charge a toll at the arch. Mum leaves for work in eleven minutes.",
+   "task": "Find the caretaker’s spare bell",
+   "choices": [
+    "Ring for the neighbours",
+    "Take the long route"
+   ],
+   "puzzle": {
+    "prompt": "Viktor’s note says “With the spare keys, under the cutlery.”",
+    "answer": "Kitchen drawer",
+    "options": [
+     "Kitchen drawer",
+     "Window ledge",
+     "Coat pocket"
+    ]
+   }
+  },
+  {
+   "id": "C002",
+   "age": 10,
+   "v": 1,
+   "title": "A window opens",
+   "brief": "Anya saw everything from upstairs. She is scared to come down alone.",
+   "task": "Collect two cups of tea",
+   "choices": [
+    "Walk her home",
+    "Ask her to draw a safe route"
+   ],
+   "puzzle": {
+    "prompt": "Anya points up. “My gran’s diabetic. The cups with sugar have a line on the lid.”",
+    "answer": "Two plain lids",
+    "options": [
+     "Two plain lids",
+     "Two striped lids",
+     "One of each"
+    ]
+   }
+  },
+  {
+   "id": "C003",
+   "age": 10,
+   "v": 3,
+   "title": "Chalk line",
+   "brief": "The boys moved the goalposts to keep little kids off the pitch.",
+   "task": "Mark the old touchline",
+   "choices": [
+    "Invite both sides",
+    "Reserve it for your block"
+   ],
+   "puzzle": {
+    "prompt": "Rain erased everything except two parallel marks exactly six paces apart. The goal must sit halfway.",
+    "answer": "Three paces",
+    "options": [
+     "Three paces",
+     "Two paces",
+     "Six paces"
+    ]
+   }
+  },
+  {
+   "id": "C004",
+   "age": 10,
+   "v": 4,
+   "title": "Exact change",
+   "brief": "Your lunch money is missing. A cashier found coins under the freezer.",
+   "task": "Check the receipt",
+   "choices": [
+    "Return the extra coin",
+    "Keep it for tomorrow"
+   ],
+   "puzzle": {
+    "prompt": "You paid five rubles for a bun costing two and a juice costing one. How much was yours?",
+    "answer": "2 BYN",
+    "options": [
+     "2 BYN",
+     "3 BYN",
+     "1 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C005",
+   "age": 10,
+   "v": 2,
+   "title": "Bent wheel",
+   "brief": "Misha fled the arch on his scooter and buckled a wheel.",
+   "task": "Straighten the rim",
+   "choices": [
+    "Fix it together",
+    "Ask Viktor for a quick fix"
+   ],
+   "puzzle": {
+    "prompt": "The tyre holds air. The rim swings sideways once every turn. What should you mark first?",
+    "answer": "The sideways bend",
+    "options": [
+     "The sideways bend",
+     "The valve cap",
+     "The brake lever"
+    ]
+   }
+  },
+  {
+   "id": "C006",
+   "age": 10,
+   "v": 0,
+   "title": "Three knocks",
+   "brief": "Anya suggests a signal for anyone trapped outside.",
+   "task": "Test the kitchen window latch",
+   "choices": [
+    "Teach the whole stairwell",
+    "Keep it between friends"
+   ],
+   "puzzle": {
+    "prompt": "Two knocks mean the lift is coming. Three mean wait for a friend. You are alone at the entrance.",
+    "answer": "Three knocks",
+    "options": [
+     "Three knocks",
+     "Two knocks",
+     "One knock"
+    ]
+   }
+  },
+  {
+   "id": "C007",
+   "age": 10,
+   "v": 5,
+   "title": "A blank form",
+   "brief": "The caretaker needs a written account before he can intervene.",
+   "task": "Find a clean report sheet",
+   "choices": [
+    "Sign your own name",
+    "Submit it anonymously"
+   ],
+   "puzzle": {
+    "prompt": "You saw a rope across the arch. Someone said money was stolen but you never saw it. What can you confirm?",
+    "answer": "The rope",
+    "options": [
+     "The rope",
+     "The stolen money",
+     "The amount taken"
+    ]
+   }
+  },
+  {
+   "id": "C008",
+   "age": 10,
+   "v": 1,
+   "title": "An empty chair",
+   "brief": "One of the older boys sits alone after closing. He recognises you.",
+   "task": "Bring over the forgotten scarf",
+   "choices": [
+    "Ask what happened",
+    "Leave the scarf and go"
+   ],
+   "puzzle": {
+    "prompt": "The owner described a green scarf with a white repair on one end.",
+    "answer": "Green with white thread",
+    "options": [
+     "Green with white thread",
+     "Green with red thread",
+     "Plain white"
+    ]
+   }
+  },
+  {
+   "id": "C009",
+   "age": 10,
+   "v": 3,
+   "title": "Two captains",
+   "brief": "Misha wants a team where nobody gets picked last.",
+   "task": "Set out coloured bibs",
+   "choices": [
+    "Let Misha pick first",
+    "Appoint yourself captain"
+   ],
+   "puzzle": {
+    "prompt": "Four players turn up for each side and two more arrive. How many bibs per team now?",
+    "answer": "Five",
+    "options": [
+     "Five",
+     "Four",
+     "Six"
+    ]
+   }
+  },
+  {
+   "id": "C010",
+   "age": 10,
+   "v": 0,
+   "title": "Eleven minutes",
+   "brief": "Mum has an early shift again. A younger child waits at the arch.",
+   "task": "Collect the spare umbrella",
+   "choices": [
+    "Escort the child",
+    "Ask Anya to cover"
+   ],
+   "puzzle": {
+    "prompt": "The walk takes eight minutes. A lift ride takes two. How much of your eleven-minute window remains?",
+    "answer": "One minute",
+    "options": [
+     "One minute",
+     "Three minutes",
+     "Two minutes"
+    ]
+   }
+  },
+  {
+   "id": "C011",
+   "age": 11,
+   "v": 9,
+   "title": "Away fixture",
+   "brief": "A team from Uruchye accepts your challenge. Their ball leaks.",
+   "task": "Patch the match ball",
+   "choices": [
+    "Share your spare",
+    "Insist on your own rules"
+   ],
+   "puzzle": {
+    "prompt": "The ball bubbles under water only around the plug. Locate the leak.",
+    "answer": "Valve",
+    "options": [
+     "Valve",
+     "Seam",
+     "Outer panel"
+    ]
+   }
+  },
+  {
+   "id": "C012",
+   "age": 11,
+   "v": 10,
+   "title": "Tin of buttons",
+   "brief": "Your team has no shirts. The shop has old buttons in four colours.",
+   "task": "Sort the buttons",
+   "choices": [
+    "Make one badge each",
+    "Sell the best badges"
+   ],
+   "puzzle": {
+    "prompt": "Three shirts need two blue buttons each. How many should you set aside?",
+    "answer": "Six",
+    "options": [
+     "Six",
+     "Five",
+     "Eight"
+    ]
+   }
+  },
+  {
+   "id": "C013",
+   "age": 11,
+   "v": 8,
+   "title": "The keeper",
+   "brief": "Pasha saves everything with bare hands. His gloves split weeks ago.",
+   "task": "Stitch the palms",
+   "choices": [
+    "Give him both pairs",
+    "Hold one pair in reserve"
+   ],
+   "puzzle": {
+    "prompt": "Pasha marks his catching hand with an L. Which glove gets the extra patch?",
+    "answer": "Left",
+    "options": [
+     "Left",
+     "Right",
+     "Both thumbs"
+    ]
+   }
+  },
+  {
+   "id": "C014",
+   "age": 11,
+   "v": 7,
+   "title": "Half time",
+   "brief": "The smallest player has no lunch. He says he already ate.",
+   "task": "Divide the sandwiches",
+   "choices": [
+    "Eat together",
+    "Offer food after practice"
+   ],
+   "puzzle": {
+    "prompt": "There are three whole sandwiches and six players. Give everyone the same share.",
+    "answer": "Half each",
+    "options": [
+     "Half each",
+     "One each",
+     "A third each"
+    ]
+   }
+  },
+  {
+   "id": "C015",
+   "age": 11,
+   "v": 6,
+   "title": "A name for us",
+   "brief": "Misha draws a crest on the back of a maths book.",
+   "task": "Trace the courtyard arch",
+   "choices": [
+    "Put every name inside",
+    "Print just the captain"
+   ],
+   "puzzle": {
+    "prompt": "The arch stands between two square windows. Which sketch did Misha describe?",
+    "answer": "Square · arch · square",
+    "options": [
+     "Square · arch · square",
+     "Arch · square · arch",
+     "Three arches"
+    ]
+   }
+  },
+  {
+   "id": "C016",
+   "age": 11,
+   "v": 11,
+   "title": "Rain permit",
+   "brief": "The indoor hall is empty. A younger group booked it first.",
+   "task": "Check the booking ledger",
+   "choices": [
+    "Offer a shared session",
+    "Take the late slot"
+   ],
+   "puzzle": {
+    "prompt": "The first booking ends at 16.30. The hall needs ten minutes to reset.",
+    "answer": "16.40",
+    "options": [
+     "16.40",
+     "16.30",
+     "16.35"
+    ]
+   }
+  },
+  {
+   "id": "C017",
+   "age": 11,
+   "v": 3,
+   "title": "Return leg",
+   "brief": "The boy from the arch asks to join as a substitute.",
+   "task": "Count the available places",
+   "choices": [
+    "Let him earn a start",
+    "Keep the old line-up"
+   ],
+   "puzzle": {
+    "prompt": "Eleven shirts are hanging up. Eight have already been claimed. Count the spare shirts.",
+    "answer": "Three",
+    "options": [
+     "Three",
+     "Two",
+     "Four"
+    ]
+   }
+  },
+  {
+   "id": "C018",
+   "age": 11,
+   "v": 2,
+   "title": "Net result",
+   "brief": "One goal has no net. Every disputed shot ends in a row.",
+   "task": "Tie the loose mesh",
+   "choices": [
+    "Repair both goals",
+    "Repair your end first"
+   ],
+   "puzzle": {
+    "prompt": "There are four torn sections. Each needs two knots.",
+    "answer": "Eight knots",
+    "options": [
+     "Eight knots",
+     "Six knots",
+     "Ten knots"
+    ]
+   }
+  },
+  {
+   "id": "C019",
+   "age": 11,
+   "v": 4,
+   "title": "First collection",
+   "brief": "Parents leave a jar of coins for equipment. Nobody counted it.",
+   "task": "Reconcile the jar",
+   "choices": [
+    "Post the total",
+    "Keep a private ledger"
+   ],
+   "puzzle": {
+    "prompt": "Three families put in four rubles each. The new pump costs five. What stays in the jar?",
+    "answer": "7 BYN",
+    "options": [
+     "7 BYN",
+     "9 BYN",
+     "12 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C020",
+   "age": 11,
+   "v": 9,
+   "title": "Extra time",
+   "brief": "The final whistle sounds before a disputed goal. Both teams look at you.",
+   "task": "Check the stopwatch",
+   "choices": [
+    "Replay the last minute",
+    "Claim the win"
+   ],
+   "puzzle": {
+    "prompt": "The clock shows 39.58 in a forty-minute game. How much playing time is left?",
+    "answer": "Two seconds",
+    "options": [
+     "Two seconds",
+     "Two minutes",
+     "One second"
+    ]
+   }
+  },
+  {
+   "id": "C021",
+   "age": 13,
+   "v": 16,
+   "title": "Three stops for dill",
+   "brief": "Grandma hands you a shopping list. Five neighbours add theirs.",
+   "task": "Sort the grocery bags",
+   "choices": [
+    "Take every list",
+    "Limit the route to three"
+   ],
+   "puzzle": {
+    "prompt": "The chilled bag goes last into the trolley so it comes out first. Which item belongs there?",
+    "answer": "Sour cream",
+    "options": [
+     "Sour cream",
+     "Dill",
+     "Potatoes"
+    ]
+   }
+  },
+  {
+   "id": "C022",
+   "age": 13,
+   "v": 13,
+   "title": "The blue bags",
+   "brief": "Lera spots two identical bags with different amounts of change.",
+   "task": "Match the receipts",
+   "choices": [
+    "Introduce numbered tickets",
+    "Rely on memory"
+   ],
+   "puzzle": {
+    "prompt": "One handle reads 27B. Find Lera’s matching half.",
+    "answer": "27B",
+    "options": [
+     "27B",
+     "72B",
+     "27D"
+    ]
+   }
+  },
+  {
+   "id": "C023",
+   "age": 13,
+   "v": 14,
+   "title": "Broken axle",
+   "brief": "Six bags are too heavy for the old trolley.",
+   "task": "Fit a second axle",
+   "choices": [
+    "Build a shared trolley",
+    "Charge for borrowing it"
+   ],
+   "puzzle": {
+    "prompt": "The trolley pulls to the right. One wheel sticks even with the bags removed. Check which part first?",
+    "answer": "Right bearing",
+    "options": [
+     "Right bearing",
+     "Left handle",
+     "Bag straps"
+    ]
+   }
+  },
+  {
+   "id": "C024",
+   "age": 13,
+   "v": 17,
+   "title": "Missing half",
+   "brief": "A customer has lost her ticket. The order is still on the shelf.",
+   "task": "Compare the carbon copy",
+   "choices": [
+    "Accept a neighbour’s word",
+    "Wait for proof"
+   ],
+   "puzzle": {
+    "prompt": "The buyer remembers rye bread, pears and no milk. Which copy fits?",
+    "answer": "Bread and pears",
+    "options": [
+     "Bread and pears",
+     "Pears and milk",
+     "Bread alone"
+    ]
+   }
+  },
+  {
+   "id": "C025",
+   "age": 13,
+   "v": 12,
+   "title": "Upstairs",
+   "brief": "A regular customer cannot manage the stairs after surgery.",
+   "task": "Collect the delivery instructions",
+   "choices": [
+    "Carry the bags upstairs",
+    "Set one collection hour"
+   ],
+   "puzzle": {
+    "prompt": "The lift stops at seven. The flat is on nine. How many floors remain?",
+    "answer": "Two",
+    "options": [
+     "Two",
+     "Three",
+     "One"
+    ]
+   }
+  },
+  {
+   "id": "C026",
+   "age": 13,
+   "v": 15,
+   "title": "Busy Saturday",
+   "brief": "Two friends offer to help if they can choose the route.",
+   "task": "Arrange route cards",
+   "choices": [
+    "Rotate the easy streets",
+    "Keep the shortest route"
+   ],
+   "puzzle": {
+    "prompt": "Three routes take 10, 20 and 30 minutes. Split them evenly between two people.",
+    "answer": "10 + 20 and 30",
+    "options": [
+     "10 + 20 and 30",
+     "10 and 20 + 30",
+     "20 and 10 + 30"
+    ]
+   }
+  },
+  {
+   "id": "C027",
+   "age": 13,
+   "v": 16,
+   "title": "Frost on glass",
+   "brief": "A crate of pears arrived bruised. The vendor offers a discount.",
+   "task": "Inspect the fruit",
+   "choices": [
+    "Label the damaged bags",
+    "Return the whole crate"
+   ],
+   "puzzle": {
+    "prompt": "The vendor wants a label for fruit with dents but no broken skin.",
+    "answer": "Bruised",
+    "options": [
+     "Bruised",
+     "Undamaged",
+     "Unripe"
+    ]
+   }
+  },
+  {
+   "id": "C028",
+   "age": 13,
+   "v": 13,
+   "title": "Tea money",
+   "brief": "Your first tip is enough for one meal or six teas.",
+   "task": "Count the day’s tips",
+   "choices": [
+    "Buy tea for the team",
+    "Save for a bigger trolley"
+   ],
+   "puzzle": {
+    "prompt": "Six mugs at half a ruble each. How much tea money do you need?",
+    "answer": "3 BYN",
+    "options": [
+     "3 BYN",
+     "6 BYN",
+     "12 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C029",
+   "age": 13,
+   "v": 17,
+   "title": "The promise book",
+   "brief": "You accepted more orders than you can carry before dark.",
+   "task": "Review unfilled tickets",
+   "choices": [
+    "Call every customer",
+    "Prioritise the largest order"
+   ],
+   "puzzle": {
+    "prompt": "Nine orders were promised. Six receipts have signatures. How many are still open?",
+    "answer": "Three",
+    "options": [
+     "Three",
+     "Five",
+     "Six"
+    ]
+   }
+  },
+  {
+   "id": "C030",
+   "age": 13,
+   "v": 0,
+   "title": "First pay",
+   "brief": "Grandma frames your first ticket. You have enough for a new ball.",
+   "task": "Open the kitchen tin",
+   "choices": [
+    "Replace the team ball",
+    "Start a savings fund"
+   ],
+   "puzzle": {
+    "prompt": "The original ticket was printed before the numbered roll arrived. Which goes in the frame?",
+    "answer": "Handwritten slip",
+    "options": [
+     "Handwritten slip",
+     "Laser label",
+     "Stamped receipt"
+    ]
+   }
+  },
+  {
+   "id": "C031",
+   "age": 15,
+   "v": 20,
+   "title": "The missing tooth",
+   "brief": "A brass gear snapped. Kirill, once a bully, is at the next bench.",
+   "task": "File the replacement tooth",
+   "choices": [
+    "Work alongside Kirill",
+    "Request a separate bench"
+   ],
+   "puzzle": {
+    "prompt": "The missing tooth falls between marks 11 and 13. Select its position.",
+    "answer": "12",
+    "options": [
+     "12",
+     "14",
+     "10"
+    ]
+   }
+  },
+  {
+   "id": "C032",
+   "age": 15,
+   "v": 22,
+   "title": "Boxes by weight",
+   "brief": "A supplier charges by volume. Half your cartons travel empty.",
+   "task": "Measure a folded carton",
+   "choices": [
+    "Share the packing pattern",
+    "Sell the pattern"
+   ],
+   "puzzle": {
+    "prompt": "Four half-empty boxes hold how many full boxes of goods?",
+    "answer": "Two",
+    "options": [
+     "Two",
+     "Three",
+     "Four"
+    ]
+   }
+  },
+  {
+   "id": "C033",
+   "age": 15,
+   "v": 19,
+   "title": "Night shift",
+   "brief": "Workers coming off shift miss the morning market.",
+   "task": "Prepare a sample breakfast",
+   "choices": [
+    "Start a shared rota",
+    "Take prepaid orders only"
+   ],
+   "puzzle": {
+    "prompt": "A shift ends at six. The walk is fifteen minutes. When should breakfast be ready?",
+    "answer": "06.15",
+    "options": [
+     "06.15",
+     "05.45",
+     "06.45"
+    ]
+   }
+  },
+  {
+   "id": "C034",
+   "age": 15,
+   "v": 21,
+   "title": "The apprenticeship",
+   "brief": "There is one training place and two applicants.",
+   "task": "Check the practical test",
+   "choices": [
+    "Split the placement",
+    "Claim the full term"
+   ],
+   "puzzle": {
+    "prompt": "A four-hour placement must be split equally. How long is each shift?",
+    "answer": "Two hours",
+    "options": [
+     "Two hours",
+     "One hour",
+     "Three hours"
+    ]
+   }
+  },
+  {
+   "id": "C035",
+   "age": 15,
+   "v": 23,
+   "title": "Paper trail",
+   "brief": "Viktor kept every old repair slip. The dates contradict a complaint.",
+   "task": "Find the original signature",
+   "choices": [
+    "Explain the mistake openly",
+    "Settle it quietly"
+   ],
+   "puzzle": {
+    "prompt": "The client signed on Friday. The carbon below bears Saturday’s date. Which record carries the signature?",
+    "answer": "Friday original",
+    "options": [
+     "Friday original",
+     "Saturday copy",
+     "Sunday summary"
+    ]
+   }
+  },
+  {
+   "id": "C036",
+   "age": 15,
+   "v": 18,
+   "title": "A coat on a hook",
+   "brief": "Kirill admits he quit football because he could not afford kit.",
+   "task": "Find your spare boots",
+   "choices": [
+    "Invite him back",
+    "Offer him a job instead"
+   ],
+   "puzzle": {
+    "prompt": "Kirill wears size 42 and needs studs for grass.",
+    "answer": "42 grass",
+    "options": [
+     "42 grass",
+     "42 indoor",
+     "41 grass"
+    ]
+   }
+  },
+  {
+   "id": "C037",
+   "age": 15,
+   "v": 20,
+   "title": "Cold hands",
+   "brief": "The workshop heater fails before a promised delivery.",
+   "task": "Check the thermostat",
+   "choices": [
+    "Move work to the club",
+    "Postpone the order"
+   ],
+   "puzzle": {
+    "prompt": "The room reads 11 degrees against a set point of 18. What is the gap?",
+    "answer": "7 degrees",
+    "options": [
+     "7 degrees",
+     "9 degrees",
+     "11 degrees"
+    ]
+   }
+  },
+  {
+   "id": "C038",
+   "age": 15,
+   "v": 16,
+   "title": "Route number seven",
+   "brief": "A market stall wants a regular collection at dawn.",
+   "task": "Plan a handover",
+   "choices": [
+    "Train a second rider",
+    "Take every shift"
+   ],
+   "puzzle": {
+    "prompt": "The stall opens at seven. Loading takes ten minutes before opening.",
+    "answer": "06.50",
+    "options": [
+     "06.50",
+     "07.10",
+     "06.40"
+    ]
+   }
+  },
+  {
+   "id": "C039",
+   "age": 15,
+   "v": 17,
+   "title": "A red stamp",
+   "brief": "Your notebook is full. Lera proposes a proper order desk.",
+   "task": "Test the ticket stamp",
+   "choices": [
+    "Give Lera a key",
+    "Keep one signatory"
+   ],
+   "puzzle": {
+    "prompt": "The wet impression reads 086. The number advances by one per ticket.",
+    "answer": "087",
+    "options": [
+     "087",
+     "068",
+     "088"
+    ]
+   }
+  },
+  {
+   "id": "C040",
+   "age": 15,
+   "v": 21,
+   "title": "No more tolls",
+   "brief": "A new group has taken over the old arch. Kirill wants to help.",
+   "task": "Prepare an open practice",
+   "choices": [
+    "Ask him to coach",
+    "Keep him backstage"
+   ],
+   "puzzle": {
+    "prompt": "There are twelve new players and three coaches. Split the players evenly.",
+    "answer": "Four per coach",
+    "options": [
+     "Four per coach",
+     "Three per coach",
+     "Six per coach"
+    ]
+   }
+  },
+  {
+   "id": "C041",
+   "age": 17,
+   "v": 27,
+   "title": "Borrowed ice",
+   "brief": "A youth team loses its practice hour. Dasha has a spare booking.",
+   "task": "Check the rink schedule",
+   "choices": [
+    "Alternate weeks",
+    "Reserve the entire slot"
+   ],
+   "puzzle": {
+    "prompt": "The spare slot runs from 18.15 to 19.00.",
+    "answer": "45 minutes",
+    "options": [
+     "45 minutes",
+     "75 minutes",
+     "30 minutes"
+    ]
+   }
+  },
+  {
+   "id": "C042",
+   "age": 17,
+   "v": 28,
+   "title": "Second-hand skates",
+   "brief": "A dozen donated skates arrive with mixed sizes.",
+   "task": "Pair the blades",
+   "choices": [
+    "Issue them by need",
+    "Rent them to visitors"
+   ],
+   "puzzle": {
+    "prompt": "The left skate says 38 regular. Pick its partner.",
+    "answer": "Right 38 regular",
+    "options": [
+     "Right 38 regular",
+     "Left 38 regular",
+     "Right 38 wide"
+    ]
+   }
+  },
+  {
+   "id": "C043",
+   "age": 17,
+   "v": 26,
+   "title": "One loose rivet",
+   "brief": "A player hears a rattle before the tournament.",
+   "task": "Inspect the boot",
+   "choices": [
+    "Check every pair",
+    "Replace the suspect pair"
+   ],
+   "puzzle": {
+    "prompt": "The loose rivet is under the heel, furthest from the toe.",
+    "answer": "Rear fastening",
+    "options": [
+     "Rear fastening",
+     "Toe guard",
+     "Upper lace"
+    ]
+   }
+  },
+  {
+   "id": "C044",
+   "age": 17,
+   "v": 25,
+   "title": "The sponsor",
+   "brief": "A café offers food in return for its logo above the goal.",
+   "task": "Lay out the sample banner",
+   "choices": [
+    "Ask the team to vote",
+    "Accept the offer"
+   ],
+   "puzzle": {
+    "prompt": "The banner is two metres wide. It must be centred over a four-metre rail. Leave how much on each end?",
+    "answer": "One metre",
+    "options": [
+     "One metre",
+     "Half a metre",
+     "Two metres"
+    ]
+   }
+  },
+  {
+   "id": "C045",
+   "age": 17,
+   "v": 29,
+   "title": "After nine",
+   "brief": "The sponsor wants the early slot. Children would finish late.",
+   "task": "Compare the journeys home",
+   "choices": [
+    "Rotate the early hour",
+    "Keep the full funding"
+   ],
+   "puzzle": {
+    "prompt": "Practice ends at 21.10. Changing and walking take 25 minutes. Earliest feasible bus?",
+    "answer": "21.35",
+    "options": [
+     "21.35",
+     "21.20",
+     "21.30"
+    ]
+   }
+  },
+  {
+   "id": "C046",
+   "age": 17,
+   "v": 24,
+   "title": "Sunday supper",
+   "brief": "Mum asks what happens to the delivery route when you leave school.",
+   "task": "Review the household calendar",
+   "choices": [
+    "Train your replacement",
+    "Keep weekends for orders"
+   ],
+   "puzzle": {
+    "prompt": "School ends at three. Deliveries take two hours. What is the earliest finish?",
+    "answer": "17.00",
+    "options": [
+     "17.00",
+     "16.00",
+     "18.00"
+    ]
+   }
+  },
+  {
+   "id": "C047",
+   "age": 17,
+   "v": 27,
+   "title": "The reserve list",
+   "brief": "A talented newcomer has never played on a full rink.",
+   "task": "Prepare a trial bib",
+   "choices": [
+    "Guarantee ten minutes",
+    "Select on experience"
+   ],
+   "puzzle": {
+    "prompt": "The match lasts 30 minutes in three equal periods. How long is one period?",
+    "answer": "Ten minutes",
+    "options": [
+     "Ten minutes",
+     "Fifteen minutes",
+     "Five minutes"
+    ]
+   }
+  },
+  {
+   "id": "C048",
+   "age": 17,
+   "v": 19,
+   "title": "Shift supper",
+   "brief": "A workshop offers to pay for food if the team delivers it.",
+   "task": "Check the hot boxes",
+   "choices": [
+    "Share the margin",
+    "Build a cash reserve"
+   ],
+   "puzzle": {
+    "prompt": "Three insulated boxes each hold eight meals. Two meals are reserved. How many are free?",
+    "answer": "22",
+    "options": [
+     "22",
+     "24",
+     "18"
+    ]
+   }
+  },
+  {
+   "id": "C049",
+   "age": 17,
+   "v": 5,
+   "title": "In writing",
+   "brief": "A friend asks whether years of unpaid work count for anything.",
+   "task": "Draft a founding pledge",
+   "choices": [
+    "Promise equal votes",
+    "Promise performance bonuses"
+   ],
+   "puzzle": {
+    "prompt": "The original pledge names everyone who worked the first market shift. Who kept the matching tickets?",
+    "answer": "Lera",
+    "options": [
+     "Lera",
+     "Pasha",
+     "Viktor"
+    ]
+   }
+  },
+  {
+   "id": "C050",
+   "age": 17,
+   "v": 0,
+   "title": "The last schoolbag",
+   "brief": "A train ticket and an offer of work sit on the kitchen table.",
+   "task": "Pack the old notebook",
+   "choices": [
+    "Invite the whole group",
+    "Make the trip alone"
+   ],
+   "puzzle": {
+    "prompt": "Mum insists you take the earliest proof of the business. Which item came first?",
+    "answer": "Market notebook",
+    "options": [
+     "Market notebook",
+     "Locker receipt",
+     "Warehouse lease"
+    ]
+   }
+  },
+  {
+   "id": "C051",
+   "age": 19,
+   "v": 35,
+   "title": "Left luggage",
+   "brief": "One station counter is vacant. An overnight courier wants it all.",
+   "task": "Measure the counter",
+   "choices": [
+    "Reserve a local shelf",
+    "Lease every shelf"
+   ],
+   "puzzle": {
+    "prompt": "A 3 m counter needs 1 m for local orders. What remains for the courier?",
+    "answer": "2 m",
+    "options": [
+     "2 m",
+     "1.5 m",
+     "3 m"
+    ]
+   }
+  },
+  {
+   "id": "C052",
+   "age": 19,
+   "v": 34,
+   "title": "Brown paper",
+   "brief": "A parcel tears in the queue. Its owner needs a replacement today.",
+   "task": "Wrap the parcel",
+   "choices": [
+    "Cover the loss",
+    "Offer store credit"
+   ],
+   "puzzle": {
+    "prompt": "The tear runs 14 cm. Tape must extend 3 cm beyond each end.",
+    "answer": "20 cm",
+    "options": [
+     "20 cm",
+     "17 cm",
+     "14 cm"
+    ]
+   }
+  },
+  {
+   "id": "C053",
+   "age": 19,
+   "v": 31,
+   "title": "The queue",
+   "brief": "Commuters have seven minutes between connections.",
+   "task": "Time the collection line",
+   "choices": [
+    "Open a help desk",
+    "Install an express lane"
+   ],
+   "puzzle": {
+    "prompt": "Seven minutes and one collection per minute. How many can one clerk complete?",
+    "answer": "Seven",
+    "options": [
+     "Seven",
+     "Six",
+     "Fourteen"
+    ]
+   }
+  },
+  {
+   "id": "C054",
+   "age": 19,
+   "v": 32,
+   "title": "A second bell",
+   "brief": "The counter bell is inaudible from the stockroom.",
+   "task": "Repair the relay",
+   "choices": [
+    "Add a visual alert",
+    "Move staff to the front"
+   ],
+   "puzzle": {
+    "prompt": "The bell rings at the counter but nobody hears it behind the door. Test the new alert where?",
+    "answer": "Stockroom",
+    "options": [
+     "Stockroom",
+     "Street",
+     "Counter"
+    ]
+   }
+  },
+  {
+   "id": "C055",
+   "age": 19,
+   "v": 30,
+   "title": "No fixed address",
+   "brief": "A travelling musician cannot receive mail at home.",
+   "task": "Check the spare pigeonholes",
+   "choices": [
+    "Create a hold service",
+    "Require a subscription"
+   ],
+   "puzzle": {
+    "prompt": "There are 18 spaces, six already let. How many can you advertise?",
+    "answer": "12",
+    "options": [
+     "12",
+     "10",
+     "14"
+    ]
+   }
+  },
+  {
+   "id": "C056",
+   "age": 19,
+   "v": 33,
+   "title": "Founders’ night",
+   "brief": "Nobody agrees who owns the original ticket design.",
+   "task": "Find the first carbon copy",
+   "choices": [
+    "Credit Lera",
+    "Register the company mark"
+   ],
+   "puzzle": {
+    "prompt": "Which object proves the bag ticket existed before the company?",
+    "answer": "Lera’s carbon copy",
+    "options": [
+     "Lera’s carbon copy",
+     "Company stamp",
+     "Station lease"
+    ]
+   }
+  },
+  {
+   "id": "C057",
+   "age": 19,
+   "v": 35,
+   "title": "Last train",
+   "brief": "A delayed arrival means another hour of wages.",
+   "task": "Check the departure board",
+   "choices": [
+    "Pay the extra hour",
+    "Redirect to morning pickup"
+   ],
+   "puzzle": {
+    "prompt": "Arrival slips from 22.40 to 23.25. Calculate the delay.",
+    "answer": "45 minutes",
+    "options": [
+     "45 minutes",
+     "35 minutes",
+     "55 minutes"
+    ]
+   }
+  },
+  {
+   "id": "C058",
+   "age": 19,
+   "v": 16,
+   "title": "Supplier terms",
+   "brief": "Your first supplier wants money before the weekend rush.",
+   "task": "Reconcile the invoice",
+   "choices": [
+    "Agree staged payments",
+    "Demand a bulk discount"
+   ],
+   "puzzle": {
+    "prompt": "A supplier asks for a quarter of 120 BYN in advance.",
+    "answer": "30 BYN",
+    "options": [
+     "30 BYN",
+     "40 BYN",
+     "25 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C059",
+   "age": 19,
+   "v": 13,
+   "title": "A name over the door",
+   "brief": "The first permanent sign has room for only two words.",
+   "task": "Approve the lettering",
+   "choices": [
+    "Use the courtyard name",
+    "Use your surname"
+   ],
+   "puzzle": {
+    "prompt": "The sign takes two words. Which proposed neighbourhood name fits?",
+    "answer": "First Landing",
+    "options": [
+     "First Landing",
+     "The First Landing",
+     "Our Old Courtyard"
+    ]
+   }
+  },
+  {
+   "id": "C060",
+   "age": 19,
+   "v": 35,
+   "title": "Closing balance",
+   "brief": "The first profitable month leaves a difficult choice.",
+   "task": "Close the cash drawer",
+   "choices": [
+    "Issue staff bonuses",
+    "Fund a new branch"
+   ],
+   "puzzle": {
+    "prompt": "Receipts total 900 BYN. Costs are 640 BYN. Find the surplus.",
+    "answer": "260 BYN",
+    "options": [
+     "260 BYN",
+     "360 BYN",
+     "240 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C061",
+   "age": 22,
+   "v": 41,
+   "title": "Twelve keys",
+   "brief": "A landlord wants one key for every collection point.",
+   "task": "Label the key rack",
+   "choices": [
+    "Give leads their own keys",
+    "Centralise access"
+   ],
+   "puzzle": {
+    "prompt": "Six branches have two keys each. Check the rack count.",
+    "answer": "12",
+    "options": [
+     "12",
+     "8",
+     "14"
+    ]
+   }
+  },
+  {
+   "id": "C062",
+   "age": 22,
+   "v": 40,
+   "title": "Wrong floor",
+   "brief": "Packages keep returning from identical tower entrances.",
+   "task": "Match the block numbers",
+   "choices": [
+    "Add photo-free route notes",
+    "Restrict delivery zones"
+   ],
+   "puzzle": {
+    "prompt": "The customer lives in block 8, entrance 3, flat 41. Match the route label.",
+    "answer": "8 / 3 / 41",
+    "options": [
+     "8 / 3 / 41",
+     "3 / 8 / 41",
+     "8 / 4 / 31"
+    ]
+   }
+  },
+  {
+   "id": "C063",
+   "age": 22,
+   "v": 37,
+   "title": "Lunch rush",
+   "brief": "The new counter fills with pastry orders at noon.",
+   "task": "Arrange a pickup shelf",
+   "choices": [
+    "Share space with the baker",
+    "Charge a listing fee"
+   ],
+   "puzzle": {
+    "prompt": "Two shelves hold fifteen bags each. Four places are already taken.",
+    "answer": "26 spaces",
+    "options": [
+     "26 spaces",
+     "30 spaces",
+     "24 spaces"
+    ]
+   }
+  },
+  {
+   "id": "C064",
+   "age": 22,
+   "v": 38,
+   "title": "Cold chain",
+   "brief": "A refrigerated box loses its seal on the first trial.",
+   "task": "Test the replacement seal",
+   "choices": [
+    "Publish the test results",
+    "Rerun the trial privately"
+   ],
+   "puzzle": {
+    "prompt": "The replacement seal is marked 40 by 60. Match it to its tray.",
+    "answer": "40 × 60",
+    "options": [
+     "40 × 60",
+     "40 × 50",
+     "50 × 60"
+    ]
+   }
+  },
+  {
+   "id": "C065",
+   "age": 22,
+   "v": 39,
+   "title": "Day release",
+   "brief": "Dasha requests paid training for new supervisors.",
+   "task": "Prepare the course list",
+   "choices": [
+    "Fund every place",
+    "Select the top three"
+   ],
+   "puzzle": {
+    "prompt": "Three supervisors need two sessions each. The trainer sees one person per session.",
+    "answer": "Six bookings",
+    "options": [
+     "Six bookings",
+     "Three bookings",
+     "Nine bookings"
+    ]
+   }
+  },
+  {
+   "id": "C066",
+   "age": 22,
+   "v": 36,
+   "title": "The spare room",
+   "brief": "Mum is still storing old paperwork in her flat.",
+   "task": "Sort the archive",
+   "choices": [
+    "Rent proper storage",
+    "Digitise it yourself"
+   ],
+   "puzzle": {
+    "prompt": "The oldest files are marked by a football crest. What did it depict?",
+    "answer": "Courtyard arch",
+    "options": [
+     "Courtyard arch",
+     "Station clock",
+     "Ice rink"
+    ]
+   }
+  },
+  {
+   "id": "C067",
+   "age": 22,
+   "v": 47,
+   "title": "Across town",
+   "brief": "A rival offers overflow capacity during a renovation.",
+   "task": "Read the draft agreement",
+   "choices": [
+    "Exchange capacity",
+    "Buy a priority slot"
+   ],
+   "puzzle": {
+    "prompt": "Overflow costs 90 BYN for three equal weeks.",
+    "answer": "30 BYN a week",
+    "options": [
+     "30 BYN a week",
+     "45 BYN a week",
+     "27 BYN a week"
+    ]
+   }
+  },
+  {
+   "id": "C068",
+   "age": 22,
+   "v": 46,
+   "title": "Rain check",
+   "brief": "Water gets into a collection locker during a storm.",
+   "task": "Inspect the damaged stock",
+   "choices": [
+    "Replace every order",
+    "Ask suppliers to share costs"
+   ],
+   "puzzle": {
+    "prompt": "Ten lockers got wet. Two were empty. How many orders need checking?",
+    "answer": "Eight",
+    "options": [
+     "Eight",
+     "Ten",
+     "Twelve"
+    ]
+   }
+  },
+  {
+   "id": "C069",
+   "age": 22,
+   "v": 44,
+   "title": "Spare parts",
+   "brief": "Kirill can repair the old lockers locally.",
+   "task": "Check the prototype hinge",
+   "choices": [
+    "Back his workshop",
+    "Order standard units"
+   ],
+   "puzzle": {
+    "prompt": "The drawings show four mounting holes in a square. Pick the hinge plate.",
+    "answer": "Four-hole square",
+    "options": [
+     "Four-hole square",
+     "Two-hole strip",
+     "Three-hole triangle"
+    ]
+   }
+  },
+  {
+   "id": "C070",
+   "age": 22,
+   "v": 41,
+   "title": "The twelfth door",
+   "brief": "All twelve branches open. One has no step-free entrance.",
+   "task": "Review the access plan",
+   "choices": [
+    "Delay the ceremony",
+    "Move opening day elsewhere"
+   ],
+   "puzzle": {
+    "prompt": "Which entrance works without climbing a step?",
+    "answer": "Level pavement",
+    "options": [
+     "Level pavement",
+     "Raised landing",
+     "Stairwell"
+    ]
+   }
+  },
+  {
+   "id": "C071",
+   "age": 25,
+   "v": 47,
+   "title": "Pink slips",
+   "brief": "A rival chain is closing. Its workers know every customer.",
+   "task": "Read the handover notes",
+   "choices": [
+    "Buy the chain with staff",
+    "Buy the equipment"
+   ],
+   "puzzle": {
+    "prompt": "A customer note reads “Cannot reach top shelf”. Assign a safe collection position.",
+    "answer": "Waist height",
+    "options": [
+     "Waist height",
+     "Top row",
+     "Above the counter"
+    ]
+   }
+  },
+  {
+   "id": "C072",
+   "age": 25,
+   "v": 46,
+   "title": "Shelf life",
+   "brief": "A former competitor has three weeks of unusable packaging.",
+   "task": "Inspect the old labels",
+   "choices": [
+    "Pay for relabelling",
+    "Recycle the lot"
+   ],
+   "puzzle": {
+    "prompt": "Each sheet relabels eight cartons. You have 32 cartons.",
+    "answer": "Four sheets",
+    "options": [
+     "Four sheets",
+     "Three sheets",
+     "Six sheets"
+    ]
+   }
+  },
+  {
+   "id": "C073",
+   "age": 25,
+   "v": 45,
+   "title": "Ten interviews",
+   "brief": "Two shops now share one manager’s position.",
+   "task": "Compare the shift rosters",
+   "choices": [
+    "Create a job share",
+    "Choose one manager"
+   ],
+   "puzzle": {
+    "prompt": "Two five-hour shifts overlap for an hour. Count distinct opening hours.",
+    "answer": "Nine",
+    "options": [
+     "Nine",
+     "Ten",
+     "Eight"
+    ]
+   }
+  },
+  {
+   "id": "C074",
+   "age": 25,
+   "v": 43,
+   "title": "The quiet table",
+   "brief": "A supplier offers private terms over lunch.",
+   "task": "Review the price list",
+   "choices": [
+    "Invite both teams",
+    "Negotiate alone"
+   ],
+   "puzzle": {
+    "prompt": "The list offers 50 units at 2 BYN or 100 at 1.80. Which has lower unit cost?",
+    "answer": "100-unit order",
+    "options": [
+     "100-unit order",
+     "50-unit order",
+     "Identical"
+    ]
+   }
+  },
+  {
+   "id": "C075",
+   "age": 25,
+   "v": 44,
+   "title": "Out of service",
+   "brief": "A row of lockers fails on payday.",
+   "task": "Trace the faulty board",
+   "choices": [
+    "Open a staffed desk",
+    "Offer next-day refunds"
+   ],
+   "puzzle": {
+    "prompt": "The whole row failed at once. Which record would confirm a shared fault?",
+    "answer": "Row controller log",
+    "options": [
+     "Row controller log",
+     "One door label",
+     "Customer address"
+    ]
+   }
+  },
+  {
+   "id": "C076",
+   "age": 25,
+   "v": 42,
+   "title": "The old address",
+   "brief": "Anya receives a rent increase near the new depot.",
+   "task": "Check the lease map",
+   "choices": [
+    "Offer relocation support",
+    "Renegotiate the depot"
+   ],
+   "puzzle": {
+    "prompt": "The lease marks the depot in blue and flats in ochre. Find the affected residents.",
+    "answer": "Ochre area",
+    "options": [
+     "Ochre area",
+     "Blue area",
+     "Blank margin"
+    ]
+   }
+  },
+  {
+   "id": "C077",
+   "age": 25,
+   "v": 53,
+   "title": "South bank",
+   "brief": "A small warehouse by the park becomes available.",
+   "task": "Review the site plan",
+   "choices": [
+    "Keep the public path",
+    "Maximise storage"
+   ],
+   "puzzle": {
+    "prompt": "The path is drawn with green dots. Which trace shows the walking route?",
+    "answer": "Dotted green",
+    "options": [
+     "Dotted green",
+     "Solid black",
+     "Broken red"
+    ]
+   }
+  },
+  {
+   "id": "C078",
+   "age": 25,
+   "v": 52,
+   "title": "Bottleneck",
+   "brief": "The new warehouse cannot take two arrivals at once.",
+   "task": "Arrange the unloading slots",
+   "choices": [
+    "Reserve time for small shops",
+    "Sell priority windows"
+   ],
+   "puzzle": {
+    "prompt": "One bay handles a van every 20 minutes. How many full slots fit in one hour?",
+    "answer": "Three",
+    "options": [
+     "Three",
+     "Two",
+     "Four"
+    ]
+   }
+  },
+  {
+   "id": "C079",
+   "age": 25,
+   "v": 49,
+   "title": "Early breakfast",
+   "brief": "Night workers have no place to eat after closing.",
+   "task": "Test a breakfast shift",
+   "choices": [
+    "Subsidise meals",
+    "Lease to a franchise"
+   ],
+   "puzzle": {
+    "prompt": "The night shift ends at 05.30. Staff need ten minutes to reach the counter.",
+    "answer": "05.40",
+    "options": [
+     "05.40",
+     "05.20",
+     "06.00"
+    ]
+   }
+  },
+  {
+   "id": "C080",
+   "age": 25,
+   "v": 47,
+   "title": "One company",
+   "brief": "The original brand is about to disappear in the merger.",
+   "task": "Check the new stationery",
+   "choices": [
+    "Keep both names",
+    "Launch one identity"
+   ],
+   "puzzle": {
+    "prompt": "The old paperwork must still identify both companies. Which document links their names?",
+    "answer": "Merger record",
+    "options": [
+     "Merger record",
+     "Lunch menu",
+     "Shelf label"
+    ]
+   }
+  },
+  {
+   "id": "C081",
+   "age": 29,
+   "v": 51,
+   "title": "Phones off",
+   "brief": "The founders meet in the park to discuss outside money.",
+   "task": "Collect the voting cards",
+   "choices": [
+    "Give founders a veto",
+    "Keep the casting vote"
+   ],
+   "puzzle": {
+    "prompt": "Five founders attend. A simple majority requires how many votes?",
+    "answer": "Three",
+    "options": [
+     "Three",
+     "Two",
+     "Four"
+    ]
+   }
+  },
+  {
+   "id": "C082",
+   "age": 29,
+   "v": 53,
+   "title": "A seat at the table",
+   "brief": "A fund will pay for refrigeration across Minsk.",
+   "task": "Evaluate the term sheet",
+   "choices": [
+    "Choose patient capital",
+    "Take the largest cheque"
+   ],
+   "puzzle": {
+    "prompt": "One investor wants two of five seats. How many seats remain?",
+    "answer": "Three",
+    "options": [
+     "Three",
+     "Two",
+     "Four"
+    ]
+   }
+  },
+  {
+   "id": "C083",
+   "age": 29,
+   "v": 50,
+   "title": "The first thaw",
+   "brief": "A sensor fails during the first warm weekend.",
+   "task": "Review the temperature log",
+   "choices": [
+    "Recall the affected batch",
+    "Hold orders for inspection"
+   ],
+   "puzzle": {
+    "prompt": "Sensor 3 went silent at noon. Which record should be checked against the manual reading?",
+    "answer": "Sensor 3 at noon",
+    "options": [
+     "Sensor 3 at noon",
+     "Sensor 1 at dawn",
+     "Sensor 2 at dusk"
+    ]
+   }
+  },
+  {
+   "id": "C084",
+   "age": 29,
+   "v": 52,
+   "title": "Independent stock",
+   "brief": "Small vendors want access to the new cold stores.",
+   "task": "Calculate free capacity",
+   "choices": [
+    "Offer shared storage",
+    "Set a minimum volume"
+   ],
+   "puzzle": {
+    "prompt": "A store holds 200 crates and has 165 booked. What can the vendors use?",
+    "answer": "35 spaces",
+    "options": [
+     "35 spaces",
+     "45 spaces",
+     "25 spaces"
+    ]
+   }
+  },
+  {
+   "id": "C085",
+   "age": 29,
+   "v": 49,
+   "title": "The witness",
+   "brief": "Lera still has the founding pledge from school.",
+   "task": "Read the kitchen copy",
+   "choices": [
+    "Honour its spirit",
+    "Follow the signed terms"
+   ],
+   "puzzle": {
+    "prompt": "Where was the original pledge drafted before you left school?",
+    "answer": "Vostok",
+    "options": [
+     "Vostok",
+     "Nemiga",
+     "Malinovka"
+    ]
+   }
+  },
+  {
+   "id": "C086",
+   "age": 29,
+   "v": 48,
+   "title": "A familiar key",
+   "brief": "Viktor retires. The old recreation room may close.",
+   "task": "Check the repair estimate",
+   "choices": [
+    "Fund a community lease",
+    "Move the club indoors elsewhere"
+   ],
+   "puzzle": {
+    "prompt": "Paint costs 200 BYN and repairs cost three times as much. Total?",
+    "answer": "800 BYN",
+    "options": [
+     "800 BYN",
+     "600 BYN",
+     "1,000 BYN"
+    ]
+   }
+  },
+  {
+   "id": "C087",
+   "age": 31,
+   "v": 59,
+   "title": "Distribution rights",
+   "brief": "Three suppliers want a single citywide agreement.",
+   "task": "Compare their coverage",
+   "choices": [
+    "Keep a second supplier",
+    "Sign the sole contract"
+   ],
+   "puzzle": {
+    "prompt": "A supplier serves seven of nine districts. How many remain outside the agreement?",
+    "answer": "Two",
+    "options": [
+     "Two",
+     "Three",
+     "One"
+    ]
+   }
+  },
+  {
+   "id": "C088",
+   "age": 31,
+   "v": 58,
+   "title": "The last independent",
+   "brief": "One family shop refuses the new ordering system.",
+   "task": "Test a paper order",
+   "choices": [
+    "Maintain a manual desk",
+    "Offer a transition grant"
+   ],
+   "puzzle": {
+    "prompt": "The owner orders six packs every Tuesday for four weeks. Check the paper total.",
+    "answer": "24 packs",
+    "options": [
+     "24 packs",
+     "18 packs",
+     "30 packs"
+    ]
+   }
+  },
+  {
+   "id": "C089",
+   "age": 31,
+   "v": 56,
+   "title": "A machine that lasts",
+   "brief": "Kirill presents a repairable locker with a ten-year plan.",
+   "task": "Inspect the service hatch",
+   "choices": [
+    "Open the parts catalogue",
+    "License repairs"
+   ],
+   "puzzle": {
+    "prompt": "The hinges should be replaceable without buying a new door. Pick the drawing.",
+    "answer": "Bolted hinge",
+    "options": [
+     "Bolted hinge",
+     "Welded door",
+     "Sealed assembly"
+    ]
+   }
+  },
+  {
+   "id": "C090",
+   "age": 31,
+   "v": 57,
+   "title": "New money",
+   "brief": "A business club invites you to speak about the first trolley.",
+   "task": "Prepare the exhibit",
+   "choices": [
+    "Bring the founders",
+    "Make it a solo speech"
+   ],
+   "puzzle": {
+    "prompt": "The first trolley was repaired with a handmade replacement. Which material?",
+    "answer": "Brass",
+    "options": [
+     "Brass",
+     "Glass",
+     "Rubber"
+    ]
+   }
+  },
+  {
+   "id": "C091",
+   "age": 33,
+   "v": 59,
+   "title": "The empty seat",
+   "brief": "An independent retailer arrives without an invitation.",
+   "task": "Set out board papers",
+   "choices": [
+    "Pull up your chair",
+    "Sign before the vote"
+   ],
+   "puzzle": {
+    "prompt": "There are nine directors and one visiting retailer. Count chairs for everyone.",
+    "answer": "Ten",
+    "options": [
+     "Ten",
+     "Nine",
+     "Eleven"
+    ]
+   }
+  },
+  {
+   "id": "C092",
+   "age": 33,
+   "v": 55,
+   "title": "A private view",
+   "brief": "A developer wants to combine your warehouses with its land bank.",
+   "task": "Compare the valuations",
+   "choices": [
+    "Commission an independent review",
+    "Agree a fast deal"
+   ],
+   "puzzle": {
+    "prompt": "One estimate values a parcel at 12 million, another at 15 million. Calculate the gap.",
+    "answer": "3 million",
+    "options": [
+     "3 million",
+     "2 million",
+     "4 million"
+    ]
+   }
+  },
+  {
+   "id": "C093",
+   "age": 33,
+   "v": 54,
+   "title": "Above the city",
+   "brief": "Your new apartment looks down on a former collection point.",
+   "task": "Unpack the old ticket jar",
+   "choices": [
+    "Invite the old team",
+    "Host the new investors"
+   ],
+   "puzzle": {
+    "prompt": "Your oldest ticket is blue at one corner. Whose market system did it belong to?",
+    "answer": "Lera’s",
+    "options": [
+     "Lera’s",
+     "Dasha’s",
+     "Kirill’s"
+    ]
+   }
+  },
+  {
+   "id": "C094",
+   "age": 34,
+   "v": 65,
+   "title": "The holding company",
+   "brief": "Your new group now controls land, storage and retail distribution.",
+   "task": "Examine the ownership chart",
+   "choices": [
+    "Separate the divisions",
+    "Consolidate control"
+   ],
+   "puzzle": {
+    "prompt": "The plan has one parent and three subsidiaries. Count legal entities in the diagram.",
+    "answer": "Four",
+    "options": [
+     "Four",
+     "Three",
+     "Five"
+    ]
+   }
+  },
+  {
+   "id": "C095",
+   "age": 34,
+   "v": 64,
+   "title": "The closed shutters",
+   "brief": "Three local counters are absent from the redevelopment plan.",
+   "task": "Count the remaining stalls",
+   "choices": [
+    "Offer protected leases",
+    "Build a flagship store"
+   ],
+   "puzzle": {
+    "prompt": "Seven counters appear on the old plan and four remain on the new one.",
+    "answer": "Three missing",
+    "options": [
+     "Three missing",
+     "Two missing",
+     "Four missing"
+    ]
+   }
+  },
+  {
+   "id": "C096",
+   "age": 35,
+   "v": 61,
+   "title": "Old friends",
+   "brief": "Anya brings a petition signed by people from your first block.",
+   "task": "Read the signatures",
+   "choices": [
+    "Hear the residents",
+    "Meet the architect first"
+   ],
+   "puzzle": {
+    "prompt": "Nineteen signatures include two duplicates. Count unique signatories.",
+    "answer": "Seventeen",
+    "options": [
+     "Seventeen",
+     "Sixteen",
+     "Twenty-one"
+    ]
+   }
+  },
+  {
+   "id": "C097",
+   "age": 35,
+   "v": 62,
+   "title": "A scale model",
+   "brief": "A red line crosses the courtyard where you grew up.",
+   "task": "Align the model buildings",
+   "choices": [
+    "Keep pedestrian access",
+    "Approve a gate"
+   ],
+   "puzzle": {
+    "prompt": "At 1 to 100 scale, a 3 cm model passage represents what width?",
+    "answer": "3 metres",
+    "options": [
+     "3 metres",
+     "30 metres",
+     "30 centimetres"
+    ]
+   }
+  },
+  {
+   "id": "C098",
+   "age": 36,
+   "v": 5,
+   "title": "Right of way",
+   "brief": "The final land purchase includes your childhood shortcut.",
+   "task": "Inspect the boundary drawing",
+   "choices": [
+    "Guarantee public passage",
+    "Retain private control"
+   ],
+   "puzzle": {
+    "prompt": "Which line on the redevelopment drawing crosses your old arch?",
+    "answer": "The red line",
+    "options": [
+     "The red line",
+     "The blue boundary",
+     "The green verge"
+    ]
+   }
+  },
+  {
+   "id": "C099",
+   "age": 36,
+   "v": 3,
+   "title": "One last game",
+   "brief": "Misha has painted two goals on the old wall. The builders arrive tomorrow.",
+   "task": "Find the original football",
+   "choices": [
+    "Keep the pitch",
+    "Offer a replacement pitch"
+   ],
+   "puzzle": {
+    "prompt": "The match ball carries your earliest crest. Find it amongst the spare kit.",
+    "answer": "Two windows and an arch",
+    "options": [
+     "Two windows and an arch",
+     "A warehouse key",
+     "A blue skate"
+    ]
+   }
+  },
+  {
+   "id": "C100",
+   "age": 36,
+   "v": 0,
+   "title": "Eleven minutes again",
+   "brief": "A child waits at the arch. “Are you the one who decides who gets through?”",
+   "task": "Take out your first ticket",
+   "choices": [
+    "Give residents the vote",
+    "Keep the final say"
+   ],
+   "puzzle": {
+    "prompt": "The child asks what you carried before the money and the land. Which old object linked a shopper to a bag?",
+    "answer": "Half a ticket",
+    "options": [
+     "Half a ticket",
+     "A board pass",
+     "A master key"
+    ]
+   }
+  }
+ ],
+ "extra": [
+  {
+   "id": "S001",
+   "start": 0,
+   "v": 1,
+   "title": "Two sugars",
+   "task": "Take Grandma’s recipe to the cook",
+   "result": "The tea now comes with her biscuits."
+  },
+  {
+   "id": "S002",
+   "start": 2,
+   "v": 3,
+   "title": "The silent whistle",
+   "task": "Repair the coach’s whistle and return it",
+   "result": "Practice starts on time again."
+  },
+  {
+   "id": "S003",
+   "start": 4,
+   "v": 5,
+   "title": "Counterfeit clouds",
+   "task": "Compare two faded prints with the original",
+   "result": "The old courtyard photo is restored."
+  },
+  {
+   "id": "S004",
+   "start": 3,
+   "v": 0,
+   "title": "A pair of mittens",
+   "task": "Trace the initials on the lost mittens",
+   "result": "A small pair of hands is warm again."
+  },
+  {
+   "id": "S005",
+   "start": 1,
+   "v": 4,
+   "title": "Sunday milk",
+   "task": "Carry the café’s bottle count to the grocer",
+   "result": "The milk order doubles for Sunday."
+  },
+  {
+   "id": "S006",
+   "start": 5,
+   "v": 2,
+   "title": "Button number six",
+   "task": "Find the missing lift button in the parts tray",
+   "result": "Viktor can finally reach his floor."
+  },
+  {
+   "id": "S007",
+   "start": 0,
+   "v": 3,
+   "title": "Stairwell league",
+   "task": "Register the youngest block team",
+   "result": "The draw includes a new side."
+  },
+  {
+   "id": "S008",
+   "start": 4,
+   "v": 2,
+   "title": "Paper stars",
+   "task": "Bring reflective card to the cutting bench",
+   "result": "Stars appear in the entrance window."
+  },
+  {
+   "id": "S009",
+   "start": 2,
+   "v": 1,
+   "title": "Spinning stool",
+   "task": "Fit a washer under the café stool",
+   "result": "The first customer spins twice."
+  },
+  {
+   "id": "S010",
+   "start": 3,
+   "v": 5,
+   "title": "Borrowed hall",
+   "task": "Return the activity room key before closing",
+   "result": "The caretaker waives the fee."
+  },
+  {
+   "id": "S011",
+   "start": 9,
+   "v": 8,
+   "title": "Torn laces",
+   "task": "Bring the frayed boots to the repair bench",
+   "result": "The substitutes get matching laces."
+  },
+  {
+   "id": "S012",
+   "start": 7,
+   "v": 6,
+   "title": "Soup for two",
+   "task": "Take two portions to the twins upstairs",
+   "result": "Their mother leaves a thank-you note."
+  },
+  {
+   "id": "S013",
+   "start": 11,
+   "v": 10,
+   "title": "Bib numbers",
+   "task": "Collect a misprinted team order",
+   "result": "Number eight becomes eighteen."
+  },
+  {
+   "id": "S014",
+   "start": 6,
+   "v": 9,
+   "title": "A quiet corner",
+   "task": "Set up a homework table after training",
+   "result": "The little ones stay for maths."
+  },
+  {
+   "id": "S015",
+   "start": 8,
+   "v": 10,
+   "title": "Wheel reflectors",
+   "task": "Exchange four dull reflectors for bright ones",
+   "result": "The evening ride is back on."
+  },
+  {
+   "id": "S016",
+   "start": 10,
+   "v": 7,
+   "title": "Cocoa league",
+   "task": "Bring a box of cocoa to the tournament café",
+   "result": "Both sides stay after the match."
+  },
+  {
+   "id": "S017",
+   "start": 7,
+   "v": 11,
+   "title": "Last bus home",
+   "task": "Post the revised departure list",
+   "result": "The juniors stop missing their ride."
+  },
+  {
+   "id": "S018",
+   "start": 6,
+   "v": 8,
+   "title": "Warped board",
+   "task": "Straighten a chessboard left by the radiator",
+   "result": "The courtyard championship resumes."
+  },
+  {
+   "id": "S019",
+   "start": 11,
+   "v": 9,
+   "title": "A spare hour",
+   "task": "Allocate an unused room to the choir",
+   "result": "Their first rehearsal is standing room only."
+  },
+  {
+   "id": "S020",
+   "start": 10,
+   "v": 6,
+   "title": "Birthday surprise",
+   "task": "Deliver a wrapped goalkeeper jersey",
+   "result": "Pasha insists on wearing it to dinner."
+  },
+  {
+   "id": "S021",
+   "start": 16,
+   "v": 13,
+   "title": "Apricot season",
+   "task": "Take a sample crate to the baker",
+   "result": "Apricot pies sell out by noon."
+  },
+  {
+   "id": "S022",
+   "start": 14,
+   "v": 17,
+   "title": "Scales of justice",
+   "task": "Verify a repaired scale against a test weight",
+   "result": "The old vendor gets her pitch back."
+  },
+  {
+   "id": "S023",
+   "start": 12,
+   "v": 16,
+   "title": "Five potatoes",
+   "task": "Collect the smallest possible order",
+   "result": "Grandma has exactly enough for supper."
+  },
+  {
+   "id": "S024",
+   "start": 13,
+   "v": 15,
+   "title": "Half a loaf",
+   "task": "Deliver the unsold bread to rehearsal",
+   "result": "The choir shares a late snack."
+  },
+  {
+   "id": "S025",
+   "start": 17,
+   "v": 14,
+   "title": "Rubber stamp",
+   "task": "Cut a new handle for a market stamp",
+   "result": "The clerk’s ink-stained fingers are saved."
+  },
+  {
+   "id": "S026",
+   "start": 15,
+   "v": 12,
+   "title": "Bag of buttons",
+   "task": "Return the sewing circle’s mixed bag",
+   "result": "Three uniforms are patched overnight."
+  },
+  {
+   "id": "S027",
+   "start": 13,
+   "v": 16,
+   "title": "The pickle test",
+   "task": "Identify the correct jar for the chef",
+   "result": "The lunch special survives."
+  },
+  {
+   "id": "S028",
+   "start": 16,
+   "v": 17,
+   "title": "Handwritten labels",
+   "task": "File the names of the stallholders",
+   "result": "The directory finally has every name."
+  },
+  {
+   "id": "S029",
+   "start": 14,
+   "v": 13,
+   "title": "Copper kettle",
+   "task": "Bring a polished kettle back to the tea counter",
+   "result": "Lera puts it in the window."
+  },
+  {
+   "id": "S030",
+   "start": 12,
+   "v": 15,
+   "title": "Recipe swap",
+   "task": "Pin a family dumpling recipe to the board",
+   "result": "Two neighbours start a cooking club."
+  },
+  {
+   "id": "S031",
+   "start": 20,
+   "v": 18,
+   "title": "Grandad’s radio",
+   "task": "Return a newly tuned radio",
+   "result": "A familiar voice fills the kitchen."
+  },
+  {
+   "id": "S032",
+   "start": 22,
+   "v": 20,
+   "title": "Loose screws",
+   "task": "Sort the fasteners for Kirill’s order",
+   "result": "The workbench gets its drawers back."
+  },
+  {
+   "id": "S033",
+   "start": 21,
+   "v": 19,
+   "title": "Lunch pails",
+   "task": "Send the night crew’s meal count",
+   "result": "No one goes hungry after midnight."
+  },
+  {
+   "id": "S034",
+   "start": 18,
+   "v": 23,
+   "title": "Factory album",
+   "task": "Scan an old workshop photograph",
+   "result": "The archive identifies a retired foreman."
+  },
+  {
+   "id": "S035",
+   "start": 20,
+   "v": 22,
+   "title": "Painted handles",
+   "task": "Find the exact shade of factory green",
+   "result": "The trolley looks new again."
+  },
+  {
+   "id": "S036",
+   "start": 23,
+   "v": 21,
+   "title": "A teacher returns",
+   "task": "Book a room for a retired machinist",
+   "result": "His first class fills in an hour."
+  },
+  {
+   "id": "S037",
+   "start": 19,
+   "v": 20,
+   "title": "Tea trolley",
+   "task": "Fix the squeak on the tea cart",
+   "result": "The morning shift can hear the bell."
+  },
+  {
+   "id": "S038",
+   "start": 22,
+   "v": 18,
+   "title": "Worn out soles",
+   "task": "Return a pair of resoled boots",
+   "result": "A neighbour can walk to work again."
+  },
+  {
+   "id": "S039",
+   "start": 21,
+   "v": 23,
+   "title": "First certificate",
+   "task": "Deliver the apprentices’ attendance sheet",
+   "result": "Two trainees qualify together."
+  },
+  {
+   "id": "S040",
+   "start": 18,
+   "v": 19,
+   "title": "Cinnamon buns",
+   "task": "Take a family order to the bakery",
+   "result": "The scent follows you down the stairs."
+  },
+  {
+   "id": "S041",
+   "start": 27,
+   "v": 26,
+   "title": "Blade guard",
+   "task": "Cut a replacement skate guard",
+   "result": "The spare skates are ready for a trial."
+  },
+  {
+   "id": "S042",
+   "start": 29,
+   "v": 28,
+   "title": "Five scarves",
+   "task": "Collect the supporters’ missing scarves",
+   "result": "A whole row turns blue."
+  },
+  {
+   "id": "S043",
+   "start": 25,
+   "v": 24,
+   "title": "A flask of broth",
+   "task": "Deliver broth to a coach with a cold",
+   "result": "He sends back a diagram of a new move."
+  },
+  {
+   "id": "S044",
+   "start": 26,
+   "v": 27,
+   "title": "Rink clock",
+   "task": "Reset the training clock before practice",
+   "result": "The session lasts a full hour."
+  },
+  {
+   "id": "S045",
+   "start": 28,
+   "v": 25,
+   "title": "Lemon slices",
+   "task": "Carry sliced lemons to the tea stand",
+   "result": "The parents stay for the final period."
+  },
+  {
+   "id": "S046",
+   "start": 24,
+   "v": 29,
+   "title": "Bench request",
+   "task": "Submit a request for a resting place",
+   "result": "The walking group adopts the bench."
+  },
+  {
+   "id": "S047",
+   "start": 25,
+   "v": 27,
+   "title": "Winter raffle",
+   "task": "Take the winning ticket to the club",
+   "result": "A first-time skater wins a lesson."
+  },
+  {
+   "id": "S048",
+   "start": 26,
+   "v": 28,
+   "title": "A dozen pucks",
+   "task": "Count the replacement practice pucks",
+   "result": "The juniors stop sharing one puck."
+  },
+  {
+   "id": "S049",
+   "start": 27,
+   "v": 24,
+   "title": "The red hat",
+   "task": "Return a handmade hat from lost property",
+   "result": "A proud aunt recognises her stitches."
+  },
+  {
+   "id": "S050",
+   "start": 29,
+   "v": 26,
+   "title": "Floodlight",
+   "task": "Bring the spare lamp to the electrician",
+   "result": "The practice court lights up again."
+  },
+  {
+   "id": "S051",
+   "start": 35,
+   "v": 31,
+   "title": "Platform tea",
+   "task": "Deliver a group tea order before departure",
+   "result": "A whole carriage gets hot drinks."
+  },
+  {
+   "id": "S052",
+   "start": 34,
+   "v": 30,
+   "title": "Left behind",
+   "task": "Return a suitcase marked with a yellow ribbon",
+   "result": "The owner finds her wedding shoes."
+  },
+  {
+   "id": "S053",
+   "start": 32,
+   "v": 35,
+   "title": "A stuck locker",
+   "task": "Register the repaired locker as available",
+   "result": "The queue moves for the first time today."
+  },
+  {
+   "id": "S054",
+   "start": 31,
+   "v": 34,
+   "title": "Newspapers",
+   "task": "Collect the late edition for the café",
+   "result": "The crossword regulars settle in."
+  },
+  {
+   "id": "S055",
+   "start": 30,
+   "v": 33,
+   "title": "One more rehearsal",
+   "task": "Take a violin case to the waiting ensemble",
+   "result": "The conductor raises her baton."
+  },
+  {
+   "id": "S056",
+   "start": 33,
+   "v": 32,
+   "title": "Bent stand",
+   "task": "Straighten a folding music stand",
+   "result": "The sheet music stays put."
+  },
+  {
+   "id": "S057",
+   "start": 34,
+   "v": 35,
+   "title": "Postmark",
+   "task": "Find a date stamp for a collector",
+   "result": "A ten-year collection is complete."
+  },
+  {
+   "id": "S058",
+   "start": 32,
+   "v": 31,
+   "title": "Soup ladle",
+   "task": "Bring back the repaired serving spoon",
+   "result": "The lunch line opens again."
+  },
+  {
+   "id": "S059",
+   "start": 35,
+   "v": 30,
+   "title": "Window seat",
+   "task": "Take a printed itinerary to a nervous traveller",
+   "result": "She sees her seat is by the window."
+  },
+  {
+   "id": "S060",
+   "start": 30,
+   "v": 34,
+   "title": "An empty envelope",
+   "task": "Choose a card for a returning relative",
+   "result": "The family signs it on the doorstep."
+  },
+  {
+   "id": "S061",
+   "start": 40,
+   "v": 38,
+   "title": "Stair climber",
+   "task": "Test a trolley with three-wheel hubs",
+   "result": "A heavy parcel reaches the fifth floor."
+  },
+  {
+   "id": "S062",
+   "start": 36,
+   "v": 39,
+   "title": "After school",
+   "task": "Set aside a table for the chess group",
+   "result": "A shy child makes the first move."
+  },
+  {
+   "id": "S063",
+   "start": 37,
+   "v": 41,
+   "title": "Cake order",
+   "task": "Confirm the community anniversary booking",
+   "result": "The hall is booked for Saturday."
+  },
+  {
+   "id": "S064",
+   "start": 38,
+   "v": 40,
+   "title": "Lost label",
+   "task": "Find waterproof labels for the lockers",
+   "result": "Rain no longer washes off the numbers."
+  },
+  {
+   "id": "S065",
+   "start": 39,
+   "v": 37,
+   "title": "Off the pitch",
+   "task": "Bring the winning team’s meal slips",
+   "result": "The goalkeeper gets the last pancake."
+  },
+  {
+   "id": "S066",
+   "start": 41,
+   "v": 36,
+   "title": "A second copy",
+   "task": "Deliver a duplicate tenancy record",
+   "result": "A family finishes unpacking."
+  },
+  {
+   "id": "S067",
+   "start": 37,
+   "v": 38,
+   "title": "Mixer trouble",
+   "task": "Repair the dough mixer’s drive belt",
+   "result": "The baker makes the morning batch."
+  },
+  {
+   "id": "S068",
+   "start": 40,
+   "v": 41,
+   "title": "Steps and ramps",
+   "task": "Submit measurements for a portable ramp",
+   "result": "A customer enters without help."
+  },
+  {
+   "id": "S069",
+   "start": 38,
+   "v": 36,
+   "title": "Curtain rail",
+   "task": "Deliver a shortened rail to the new flat",
+   "result": "Privacy at last."
+  },
+  {
+   "id": "S070",
+   "start": 39,
+   "v": 40,
+   "title": "Board games",
+   "task": "Trade duplicate game pieces for missing ones",
+   "result": "The club can play a full round."
+  },
+  {
+   "id": "S071",
+   "start": 47,
+   "v": 46,
+   "title": "Lost in transit",
+   "task": "Check the stock number of a returned parcel",
+   "result": "The right counter receives it."
+  },
+  {
+   "id": "S072",
+   "start": 44,
+   "v": 43,
+   "title": "Reusable cups",
+   "task": "Take a prototype cup rack to the barista",
+   "result": "A shelf of disposable cups vanishes."
+  },
+  {
+   "id": "S073",
+   "start": 42,
+   "v": 45,
+   "title": "Language night",
+   "task": "Bring a Belarusian word game to the club",
+   "result": "The first round lasts an hour."
+  },
+  {
+   "id": "S074",
+   "start": 46,
+   "v": 44,
+   "title": "Little wheels",
+   "task": "Fit two spare wheels to a shopping basket",
+   "result": "The oldest customer gives it a spin."
+  },
+  {
+   "id": "S075",
+   "start": 43,
+   "v": 47,
+   "title": "Neighbourhood map",
+   "task": "Submit corrections to a printed directory",
+   "result": "The missing entrance appears on the map."
+  },
+  {
+   "id": "S076",
+   "start": 45,
+   "v": 42,
+   "title": "A knitted blanket",
+   "task": "Deliver the club’s winter donation",
+   "result": "The recipient asks to join next year."
+  },
+  {
+   "id": "S077",
+   "start": 44,
+   "v": 46,
+   "title": "Tool exchange",
+   "task": "Trade the duplicate wrench for a clamp",
+   "result": "Kirill finishes the jig."
+  },
+  {
+   "id": "S078",
+   "start": 47,
+   "v": 43,
+   "title": "Midnight coffee",
+   "task": "Take the security team’s drinks order",
+   "result": "The night crew gets a break."
+  },
+  {
+   "id": "S079",
+   "start": 43,
+   "v": 45,
+   "title": "Open microphone",
+   "task": "Deliver a list of first-time performers",
+   "result": "A poet finally takes the stage."
+  },
+  {
+   "id": "S080",
+   "start": 42,
+   "v": 47,
+   "title": "A safe shelf",
+   "task": "Register a collection point for large books",
+   "result": "A reader gets her atlas."
+  },
+  {
+   "id": "S081",
+   "start": 51,
+   "v": 49,
+   "title": "Park breakfast",
+   "task": "Bring the walking group’s breakfast order",
+   "result": "Everyone eats before the rain."
+  },
+  {
+   "id": "S082",
+   "start": 48,
+   "v": 52,
+   "title": "Seed packets",
+   "task": "Collect native flower seeds for a balcony",
+   "result": "The first planter is ready."
+  },
+  {
+   "id": "S083",
+   "start": 53,
+   "v": 50,
+   "title": "Birdhouse",
+   "task": "Cut the pieces for a nesting box",
+   "result": "A class assembles it together."
+  },
+  {
+   "id": "S084",
+   "start": 50,
+   "v": 51,
+   "title": "Bench slats",
+   "task": "Deliver sanded timber to the volunteers",
+   "result": "A footpath gains somewhere to rest."
+  },
+  {
+   "id": "S085",
+   "start": 52,
+   "v": 49,
+   "title": "Mint leaves",
+   "task": "Take fresh mint to the café",
+   "result": "A new summer drink appears."
+  },
+  {
+   "id": "S086",
+   "start": 49,
+   "v": 53,
+   "title": "Photograph credit",
+   "task": "Register the photographer’s name",
+   "result": "The exhibition label is corrected."
+  },
+  {
+   "id": "S087",
+   "start": 51,
+   "v": 48,
+   "title": "Picnic basket",
+   "task": "Bring a forgotten basket back to its owner",
+   "result": "The family finds the missing spoons."
+  },
+  {
+   "id": "S088",
+   "start": 50,
+   "v": 52,
+   "title": "Twine and stakes",
+   "task": "Collect supplies for the garden class",
+   "result": "Every seedling has support."
+  },
+  {
+   "id": "S089",
+   "start": 53,
+   "v": 51,
+   "title": "Quiet morning",
+   "task": "Reserve an early hour for the reading group",
+   "result": "The room fills before sunrise."
+  },
+  {
+   "id": "S090",
+   "start": 49,
+   "v": 50,
+   "title": "A leaky flask",
+   "task": "Replace a cracked rubber stopper",
+   "result": "The picnic bag stays dry."
+  },
+  {
+   "id": "S091",
+   "start": 58,
+   "v": 59,
+   "title": "Fair terms",
+   "task": "Submit a small retailer’s counterproposal",
+   "result": "The supplier agrees to a meeting."
+  },
+  {
+   "id": "S092",
+   "start": 57,
+   "v": 55,
+   "title": "Founders’ toast",
+   "task": "Take a list of former staff to the caterer",
+   "result": "Nobody is left off the invitation."
+  },
+  {
+   "id": "S093",
+   "start": 54,
+   "v": 56,
+   "title": "Old brass",
+   "task": "Restore the first trolley’s nameplate",
+   "result": "The original lettering shines again."
+  },
+  {
+   "id": "S094",
+   "start": 59,
+   "v": 58,
+   "title": "Open shelves",
+   "task": "Deliver a trial order for independent stock",
+   "result": "A family brand gets its first shelf."
+  },
+  {
+   "id": "S095",
+   "start": 55,
+   "v": 57,
+   "title": "The young speaker",
+   "task": "Bring a nervous apprentice’s notes to the lectern",
+   "result": "The audience lets him finish."
+  },
+  {
+   "id": "S096",
+   "start": 62,
+   "v": 60,
+   "title": "Ticket frame",
+   "task": "Return a framed paper ticket",
+   "result": "A new picture hangs above the kitchen table."
+  },
+  {
+   "id": "S097",
+   "start": 63,
+   "v": 65,
+   "title": "Shared passage",
+   "task": "File a residents’ walking route",
+   "result": "The path appears on the planning drawing."
+  },
+  {
+   "id": "S098",
+   "start": 64,
+   "v": 61,
+   "title": "Ten empty cups",
+   "task": "Supply a meeting with reusable cups",
+   "result": "The traders agree to meet again."
+  },
+  {
+   "id": "S099",
+   "start": 65,
+   "v": 62,
+   "title": "Brass key",
+   "task": "Cut a ceremonial key for the original club",
+   "result": "The founders recognise its shape."
+  },
+  {
+   "id": "S100",
+   "start": 60,
+   "v": 63,
+   "title": "Full circle",
+   "task": "Take a scuffed football to the youngest team",
+   "result": "A child calls out your old nickname."
+  }
+ ]
+}
