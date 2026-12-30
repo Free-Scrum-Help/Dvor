@@ -79,6 +79,7 @@ function buildRoom(v){
  }else{
  for(let x of [-3.4,3.4]){shelf(x,-5,false);table(x,.5);seat(x,-.7);put('#354854',x,1.42,.11,1.15,.71,.11);put('#7fabb5',x,1.42,.18,1,.56,.05)}
  }
+ furnishRoom(v)
  let id=1+(hh[k]+Math.floor(v/6)*3-1)%14
  shopkeeper=character(id,30);shopkeeper.position.set(0,.04,-3.27);furniture.add(shopkeeper)
  label(furniture,cast[id]+'  •  '+types[k],0,2.38,-3.15,c,2.6)
@@ -89,7 +90,7 @@ function addStreetLife(x,z){
  let benches=[]
  for(let [a,b,c,d,L] of footpaths.slice(0,48)){
  let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
- if(Math.hypot(u-5463,v+3936)<20||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
+ if(Math.hypot(u-archX,v-archZ)<20||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
  let g=group(street,u,.06,v);g.rotation.y=Math.atan2(b-d,c-a)
  if(benches.length%2){
  box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)

@@ -215,7 +215,7 @@
    "age": 11,
    "v": 9,
    "title": "Away fixture",
-   "brief": "A team from Uruchye accepts your challenge. Their ball leaks.",
+   "brief": "A team from Ranitsa accepts your challenge. Their ball leaks.",
    "task": "Patch the match ball",
    "choices": [
     "Share your spare",
@@ -782,7 +782,7 @@
    "age": 15,
    "v": 16,
    "title": "Route number seven",
-   "brief": "A market stall wants a regular collection at dawn.",
+   "brief": "A trader at the market in Orsha wants a regular collection at dawn.",
    "task": "Plan a handover",
    "choices": [
     "Train a second rider",
@@ -845,7 +845,7 @@
    "age": 17,
    "v": 27,
    "title": "Borrowed ice",
-   "brief": "A youth team loses its practice hour. Dasha has a spare booking.",
+   "brief": "A youth team loses its hour at the Orsha Ice Arena. Dasha has a spare booking.",
    "task": "Check the rink schedule",
    "choices": [
     "Alternate weeks",
@@ -1055,7 +1055,7 @@
    "age": 19,
    "v": 35,
    "title": "Left luggage",
-   "brief": "One station counter is vacant. An overnight courier wants it all.",
+   "brief": "A counter at Orsha Central is vacant. An overnight courier wants it all.",
    "task": "Measure the counter",
    "choices": [
     "Reserve a local shelf",
@@ -1685,7 +1685,7 @@
    "age": 29,
    "v": 51,
    "title": "Phones off",
-   "brief": "The founders meet in the park to discuss outside money.",
+   "brief": "The founders meet by the Dnieper to discuss outside money.",
    "task": "Collect the voting cards",
    "choices": [
     "Give founders a veto",
@@ -1706,7 +1706,7 @@
    "age": 29,
    "v": 53,
    "title": "A seat at the table",
-   "brief": "A fund will pay for refrigeration across Minsk.",
+   "brief": "A fund will pay for refrigeration across Orsha.",
    "task": "Evaluate the term sheet",
    "choices": [
     "Choose patient capital",
@@ -1777,11 +1777,11 @@
    ],
    "puzzle": {
     "prompt": "Where was the original pledge drafted before you left school?",
-    "answer": "Vostok",
+    "answer": "Cheryomushki",
     "options": [
-     "Vostok",
-     "Nemiga",
-     "Malinovka"
+     "Cheryomushki",
+     "Old Town",
+     "Ranitsa"
     ]
    }
   },
@@ -1818,7 +1818,7 @@
     "Sign the sole contract"
    ],
    "puzzle": {
-    "prompt": "A supplier serves seven of nine districts. How many remain outside the agreement?",
+    "prompt": "A supplier serves seven of nine delivery zones. How many remain outside the agreement?",
     "answer": "Two",
     "options": [
      "Two",
@@ -2021,7 +2021,7 @@
    "age": 35,
    "v": 62,
    "title": "A scale model",
-   "brief": "A red line crosses the courtyard where you grew up.",
+   "brief": "A red line crosses the Cheryomushki courtyard where you grew up.",
    "task": "Align the model buildings",
    "choices": [
     "Keep pedestrian access",

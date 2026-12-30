@@ -1,12 +1,23 @@
-import json,shapely as s,math,gzip
+import json,shapely as s,math,gzip,pickle
+from pyproj import Transformer
 from pathlib import Path
-root=Path('../Yard/data')
-idx=json.loads((root/'index.json').read_text())
-hubs=json.loads(Path('../Yard/story.json').read_text())[:11]
+bounds,points,rows=pickle.load(open('orsha.pkl','rb'))
+tr=Transformer.from_crs(4326,32636,always_xy=True)
+X,Y=tr.transform(30.42,54.51)
+def xy(a,b):
+ x,y=tr.transform(a,b)
+ return [round(x-X,1),round(y-Y,1)]
+border=s.geometry.shape(bounds['Орша'])
+districts=[[[[x,-y] for x,y in [xy(*p) for p in g.exterior.coords]]] for g in border.geoms]
+city=s.union_all([s.Polygon(poly[0]) for poly in districts])
+print('extent',city.bounds,city.area/1e6)
+s.prepare(city)
+hubs=json.loads(Path('src/hubs.json').read_text())
 data=[];polys=[];build=[];walk=[];roads=[];water=[]
-for tile in idx['tiles']:
- for k,i,n,t,h,src,p,holes in json.loads((root/(tile+'.json')).read_text()):
+for k,i,n,t,h,src,p,holes in rows:
   p=[[a,-b] for a,b in p]
+  if not s.contains_xy(city,*p[0]):
+   if k=='building' or not city.intersects(s.LineString(p)):continue
   if k=='rail' and t=='subway':continue
   if k=='building':
    g=s.Polygon(p)
@@ -33,12 +44,12 @@ def safe(x,y):
  raise ValueError()
 venues=[];areas=[]
 for hub in hubs:
- x,y=hub['xy'];y=-y
- areas.append([hub['place'],hub['district'],x,y]);options=[]
- for idxb in tree.query(s.Point(x,y),predicate='dwithin',distance=1100 if hub["place"]=="Loshitsa" else 700):
+ name,local,x,y=hub
+ areas.append([name,local,x,y]);options=[]
+ for idxb in tree.query(s.Point(x,y),predicate='dwithin',distance=850):
   if idxb>=len(build):continue
   g,i,p,h=build[idxb]
-  if g.area<95 or h<4:continue
+  if g.area<68 or h<4:continue
   for (a,b),(c,d) in zip(p,p[1:]):
    length=math.hypot(c-a,d-b)
    if length<5:continue
@@ -51,15 +62,25 @@ for hub in hubs:
     options.append((score,[round(t,3) for t in [u,v,dx,dy]]+[i]))
  selected=[]
  for score,q in sorted(options):
+  if len(areas)==1 and not selected:
+   if q[2]>-.55:continue
+   X0,Z0=q[0]+4*q[2]-25,q[1]+4*q[3]+13
+   if tree.query(s.box(X0-18,Z0-5,X0+13,Z0+5),predicate='intersects').size or tree.query(s.LineString([(X0+10,Z0+1),(X0+25,Z0-13)]).buffer(.9),predicate='intersects').size:continue
+  if any(q[4]==r[4] for r in venues):continue
   if any(q[4]==r[4] or math.dist(q[:2],r[:2])<28 for r in selected):continue
   selected.append(q)
   if len(selected)==6:break
  assert len(selected)==6,hub
- print(hub['place'],[round(math.dist(q[:2],(x,y))) for q in selected])
- if len(areas)==6:selected[3]=[-740,1020.35,.293,-.956,1161993902]
+ print(name,[round(math.dist(q[:2],(x,y))) for q in selected])
+
  venues.extend(selected)
-stations=[[n,*safe(x,-y)] for k,n,x,y,i in idx['points'] if k=='station']
-districts=[[[[x,-y] for x,y in g[0][::3]] for g in ps] for ps in idx['districts'].values()]
+stations=[]
+for k,n,x,y,i in points:
+ if k not in ('bus_stop','station','halt') or not n or not city.contains(s.Point(x,-y)):continue
+ if any(n==a[0] for a in stations):continue
+ stations.append([n,*safe(x,-y)])
+stations.sort()
+print('stops',len(stations))
 Path('assets/places.json').write_text(json.dumps(dict(areas=areas,venues=venues,stations=stations,districts=districts),ensure_ascii=False))
 gzip.open('assets/world.json.gz','wt',compresslevel=5).write(json.dumps(data,separators=(',',':')))
 print(len(data),len(build))

@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),panel=$('#panel'),shade=$('#shade'),key='dvor.minsk.beta1',dist=Math.hypot
+const $=s=>document.querySelector(s),panel=$('#panel'),shade=$('#shade'),key='dvor.orsha.beta1',dist=Math.hypot
 const initial=()=>({chapter:0,intro:0,evening:true,step:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null})
 let state=initial(),px=0,pz=0,yaw=0,pitch=.31,indoors=-1,last=[0,0],actor,buddy,shadowA=shadow(actors,0,0),shadowB=shadow(actors,0,0),clock=0,stride=0,keys={},action=null,mini=null,toastId,saveOK=true
 const actNames=['The arch','Away games','Market day','The workshop','Borrowed ice','Left luggage','Twelve keys','The takeover','Cold storage','Right of way']
@@ -9,10 +9,10 @@ function toast(msg){clearTimeout(toastId);$('#flash').textContent=msg;$('#flash'
 function modal(html,wide=false){keys={};panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
 function closePanel(){shade.hidden=true;panel.classList.remove("cover","speech");mini=null;keys={};hud();save()}
 function btn(label,fn,cls='',parent=panel){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.appendChild(b);return b}
-function header(title,sub='ДВОР  /  MINSK'){return '<small>'+sub+'</small><h1>'+title+'</h1>'}
+function header(title,sub='ДВОР  /  ORSHA'){return '<small>'+sub+'</small><h1>'+title+'</h1>'}
 function hud(){
  let v=destination(),q=state.active>=0?extra[state.active]:current(),d=state.active>=0?'Side quest '+q.id:state.roam||state.chapter>=100?'Free roam':'Chapter '+(state.chapter+1)+' / 100 · Age '+q.age
- $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?goal()[2]:finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Minsk · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
+ $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?goal()[2]:finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
  $('#modeBtn').textContent=state.roam?'Story R':'Roam R'
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
@@ -58,7 +58,7 @@ function finishChoice(j){
 function ending(){
  let title=state.trust>=65?'The open courtyard':state.power>=155?'The gatekeeper':'The silent partner'
  modal(header(title,'Chapter 100 · Oligarch')+'<p>Your holding company controls distribution and land across the city. '+(!state.decisions[99]?'The residents take the vote. Their first motion protects the pitch.':!state.decisions[98]?'The pitch stays, but only on your word.':'The builders move in on Monday.')+'</p><p>'+(!state.decisions[97]?'The shortcut is protected.':!state.decisions[99]?'The residents overturn the gate order.':'A child asks who opens the gate when you are away.')+'</p><p>'+state.team.length+' friends · '+state.trust+' trust · '+state.power+' influence</p>')
- btn('Keep exploring Minsk',closePanel,'hot')
+ btn('Keep exploring Orsha',closePanel,'hot')
 }
 function choice(){
  let q=current()
@@ -120,7 +120,7 @@ function service(){
  extra.forEach((q,j)=>{if(q.start===indoors&&!state.done.includes(j)&&state.active<0)btn('Side job · '+q.title,()=>{trackJob(j);if(state.stage)travel();else quest()},'full')})
  btn('Back',closePanel)
 }
-const postcards=['A skipping rope under a lit window','The first stitched badge','Lera’s numbered ticket','A gear cut from brass','A pair of blue skates','A railway clock seven minutes fast','Twelve keys on one ring','A handwritten pink slip','An old lime tree beside a path','A model of the city','A line drawn through a courtyard']
+const postcards=['A skipping rope under a lit window','The first stitched badge','Lera’s numbered ticket','A gear cut from brass','A pair of blue skates','The clock above Orsha Central','Twelve keys on one ring','A handwritten pink slip','A lime tree above the Dnieper','A model of the city','The Orshitsa meets the Dnieper']
 let delivery=null
 function roamPanel(){
  modal(header('City life','Free roam / '+(state.cards||[]).length+' of 11 postcards')+'<p>Collect the orange post box beside each club. Each postcard is worth 8 BYN. Try a timed delivery on foot or acquire collection points once you turn 19.</p>')

@@ -1,5 +1,7 @@
 // The old arch. Local east runs along x. The player approaches from the west.
-const yard=group(city,5463,0,-3936),iron='#435059',brick='#956655',stone='#b4ac9c',cream='#e7debd'
+const [homeE,homeZ,normalE,normalZ]=P.venues[0]
+const archX=homeE+4*normalE-25,archZ=homeZ+4*normalZ+13
+const yard=group(city,archX,0,archZ),iron='#435059',brick='#956655',stone='#b4ac9c',cream='#e7debd'
 let ropes=group(yard),watch=group(yard),lamps=[],lit=[],friendsAtArch=[]
 function arch(){
  for(let s of [-1,1]){
@@ -25,7 +27,7 @@ function arch(){
  box(yard,stone,0,5.04,0,2.78,.15,4.4)
  box(yard,'#cdc3ac',0,4.25,0,2.63,.16,4.18)
  box(yard,'#324b53',-1.32,4.68,0,.09,.59,3.36)
- let sign=texture(512,96,c=>{c.fillStyle='#1e3943';c.fillRect(0,0,512,96);c.strokeStyle='#c0ccc2';c.strokeRect(6,6,500,84);c.fillStyle='#f5edd8';c.textAlign='center';c.font='bold 45px Arial';c.fillText('У С Х О Д   •   1',256,64)})
+ let sign=texture(512,96,c=>{c.fillStyle='#1e3943';c.fillRect(0,0,512,96);c.strokeStyle='#c0ccc2';c.strokeRect(6,6,500,84);c.fillStyle='#f5edd8';c.textAlign='center';c.font='bold 45px Arial';c.fillText('О Р Ш А   •   1',256,64)})
  shape(yard,new T.PlaneGeometry(3.32,.56),new T.MeshBasicMaterial({map:sign}),-1.38,4.68,0,1,1,1).rotation.y=-PI/2
  for(let i=0;i<12;i++){let z=-1.32+i*.24;let r=box(ropes,'#c74629',-1.82,.71+z*z*.115,z,.049,.049,.253);r.rotation.x=-.23*z}
  let board=group(yard,-1.36,1.59,4);box(board,'#403f3a',0,0,0,.09,1.25,1.54)
@@ -39,16 +41,6 @@ function arch(){
  lamps.push(lamp)
  let glow=new T.PointLight(0xffb964,1.75,10,1.25);glow.position.set(0,4.06,0);g.add(glow);lit.push(glow)
  }
- // Staggered silver birches along both sides of the path.
- for(let j=0;j<14;j++){
- let x=j*3.1-20,z=(j%2?1:-1)*(6.4+j%3),g=group(yard,x,0,z)
- let trunk=shape(g,new T.CylinderGeometry(.081,.18,6.5,7),'#d4d1c1',0,3.25,0,1,1,1)
- for(let q=0;q<7;q++)box(g,'#565454',-.145+q*.011,.35+q*.56,.04,.054,.085,.124)
- for(let q=0;q<4;q++){
- let b=group(g,0,2.6+.39*q,0);b.rotation.z=(q%2?1:-1)*.48;b.rotation.y=q*1.75
- box(b,'#605c52',0,1.3,0,.071,2.62,.071)
- oval(b,['#8f792e','#bd933a','#c1772d','#a9903d'][q],0,2.64,0,1.23,1.78,1.1)
- }}
  for(let j=0;j<150;j++){
  let a=j*97.7,x=18*Math.cos(a),z=4.5*Math.sin(a*.158)
  let leaf=box(yard,['#9e622e','#b48b4c','#7a5537'][j%3],x,.072,z,.135,.006,.075);leaf.rotation.y=a
@@ -65,16 +57,16 @@ arch()
 function opening(){return state.chapter===0&&!state.roam&&state.active<0&&!delivery}
 function goal(){
  let n=state.intro||0
- return [[5460,-3936,'Approach the arch'],[5453,-3935,'Speak to Anya'],[5461.5,-3933.28,'Ring the intercom'],[5473,-3935,'Find Viktor'],[5488,-3949,'Walk home']][n]
+ return [[archX-3,archZ,'Approach the arch'],[archX-10,archZ+1,'Speak to Anya'],[archX-1.5,archZ+2.72,'Ring the intercom'],[archX+10,archZ+1,'Find Viktor'],[archX+25,archZ-13,'Walk home']][n]
 }
 function moveIntro(n){
  state.intro=n;navKey='';closePanel();signal(540)
- if(n===1)yaw=Math.atan2(5453-px,pz+3935)
+ if(n===1)yaw=Math.atan2(archX-10-px,pz-archZ-1)
  if(n===2||n===3){let [x,z]=goal();yaw=Math.atan2(x-px,pz-z)}
- if(n===4)yaw=Math.atan2(5488-px,pz+3949)
+ if(n===4)yaw=Math.atan2(archX+25-px,pz-archZ+13)
 }
 function conversation(speaker,text,actions){
- modal('<small>ВОСТОК &nbsp; / &nbsp; '+speaker+'</small><h2>“'+text+'”</h2>')
+ modal('<small>ЧЕРЁМУШКИ &nbsp; / &nbsp; '+speaker+'</small><h2>“'+text+'”</h2>')
  panel.classList.add('speech')
  actions.forEach(([t,next],i)=>btn(t,next,i?'':'hot'))
 }
@@ -89,7 +81,7 @@ function encounter(){
  else if(n===3)conversation('Viktor','I know who they are. Walk with me. Tomorrow, if they come back, give me three knocks.',[['Walk home together',()=>{if(!state.team.includes(3))state.team.push(3);state.buddy=3;recast();moveIntro(4)}]])
 }
 function backToStreet(){
- let n=state.intro||0;let [x,z]=goal();outside(n===0?5446:x-1.4,n===0?-3939:z,1.78);pitch=.168
+ let n=state.intro||0;let [x,z]=goal();outside(n===0?archX-17:x-1.4,n===0?archZ-3:z,1.78);pitch=.168
 }
 function onStreet(){
  let [x,z,title]=goal(),d=dist(x-px,z-pz),angle=Math.atan2(x-px,pz-z)-yaw
@@ -105,14 +97,14 @@ function onStreet(){
 }
 function season(){
  const night=indoors<0&&state.evening!==false
- yard.visible=indoors<0&&dist(px-5463,pz+3936)<210
+ yard.visible=indoors<0&&dist(px-archX,pz-archZ)<210
  ropes.visible=opening()&&![3,4].includes(state.intro)
- friendsAtArch.forEach((m,j)=>{m.visible=opening()&&m.name!=cast[state.buddy];m.rotation.y=Math.atan2(px-5463-m.position.x,pz+3936-m.position.z);m.pose(clock,0)})
+ friendsAtArch.forEach((m,j)=>{m.visible=opening()&&m.name!=cast[state.buddy];m.rotation.y=Math.atan2(px-archX-m.position.x,pz-archZ-m.position.z);m.pose(clock,0)})
  for(let l of lit)l.intensity=night?2.9:0
  if(season.last===night)return
  season.last=night
- sun.color.setHex(night?0xffb17c:0xffedd1);sun.intensity=night?.48:.83
- sky.color.setHex(night?0x829bd7:0xfffaff);sky.groundColor.setHex(night?0x665f68:0xb5aa9c);sky.intensity=night?.72:.84
+ sun.color.setHex(night?0xffb17c:0xffedd1);sun.intensity=night?.62:.83
+ sky.color.setHex(night?0xacc0e3:0xfffaff);sky.groundColor.setHex(night?0x665f68:0xb5aa9c);sky.intensity=night?.9:.84
  scene.background.setHex(night?0x596b90:0xc2d8e5);scene.fog.color.copy(scene.background)
  for(let i=0;i<6;i++)mats[i].emissiveIntensity=night?1:.03
  renderer.shadowMap.needsUpdate=true

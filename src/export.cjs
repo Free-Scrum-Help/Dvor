@@ -8,13 +8,12 @@ vm.runInThisContext(fs.readFileSync('src/cast.js','utf8')+`
 cast.forEach((name,id)=>{
  let model=character(id,[0,1,2,7].includes(id)?11:22)
  let tracks=[]
- model.traverse(a=>{if(/^(Arm|Leg|Knee)/.test(a.name)){
- let s=a.name.endsWith('L')||a.name.endsWith('-1')?-1:1
+ model.traverse(a=>{if(/^(Arm|Leg|Knee|Foot|Elbow|Spine|Head|Hips)/.test(a.name)){
  let times=Array.from({length:17},(_,i)=>i/16),values=[]
- for(let t of times){let angle=.52*s*Math.sin(t*TAU);if(a.name.startsWith('Arm'))angle*=-1;if(a.name.startsWith('Knee'))angle=Math.max(0,-s*Math.cos(t*TAU))*.7
- values.push(...new T.Quaternion().setFromEuler(new T.Euler(angle,0,a.rotation.z)).toArray())}
+ for(let t of times){
+ model.pose(t*TAU,1); values.push(...a.quaternion.toArray())}
  tracks.push(new T.QuaternionKeyframeTrack(a.uuid+'.quaternion',times,values))
  }})
- new T.GLTFExporter().parse(model,b=>requireExport(name,b),{binary:true,animations:[new T.AnimationClip('Walk',1,tracks)]})
+ let mesh=model.children[0],scale=model.scale.x;model.remove(mesh);mesh.geometry.scale(scale,scale,scale);mesh.skeleton.bones.forEach(b=>{b.position.multiplyScalar(scale);b.rotation.set(0,0,0)});mesh.updateMatrixWorld(true);mesh.skeleton.calculateInverses();mesh.bind(mesh.skeleton);new T.GLTFExporter().parse(mesh,b=>requireExport(name,b),{binary:true,animations:[new T.AnimationClip('Walk',1,tracks)]})
 })`)
 function save(name,b){fs.writeFileSync('models/'+name+'.glb',Buffer.from(b))}

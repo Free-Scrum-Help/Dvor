@@ -10,7 +10,7 @@
  px=0;pz=0;prompt();check(action,'desk '+v)
  pz=4.55;prompt();check(action,'exit '+v)
  }
- for(let [name,x,z] of P.stations)check(!blocked(x,z),'metro '+name)
+ for(let [name,x,z] of P.stations)check(!blocked(x,z),'stop '+name)
  let solve=q=>{
  let k=indoors%6,id=Number(q.id.slice(1))
  if(q.puzzle)press(q.puzzle.answer)
@@ -20,11 +20,11 @@
  else {let sum=6+id%9;for(let j=6;j>=1;j--){if(sum>=j){press('+'+j);sum-=j}}}
  }
  for(let path of [1,3]){
- state=initial();closePanel();indoors=-1;px=5460;pz=-3936;interact();press('Since when?')
+ state=initial();closePanel();indoors=-1;px=archX-3;pz=archZ;interact();press('Since when?')
  press(path===1?'Call Anya over':'Ask for the caretaker')
  if(path===3)press('Go find him')
- if(path===1){px=5453;pz=-3935;interact();press('I’ll ring. Stay with me.');px=5461.5;pz=-3933.28;interact();press('Walk home with Anya')}
- else{px=5473;pz=-3935;interact();press('Walk home together')}
+ if(path===1){px=archX-10;pz=archZ+1;interact();press('I’ll ring. Stay with me.');px=archX-1.5;pz=archZ+2.72;interact();press('Walk home with Anya')}
+ else{px=archX+10;pz=archZ+1;interact();press('Walk home together')}
  check(state.buddy===path&&state.intro===4,'escort')
  enter(0);pz=0;interact();press(current().choices[0]);check(state.chapter===1,'opening')
  }

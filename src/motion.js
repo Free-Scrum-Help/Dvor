@@ -41,7 +41,7 @@ function meet(id){
  btn('See you later',closePanel)
 }
 function interact(){if(!shade.hidden)return;prompt();if(action)action();else if(indoors<0)toast('Approach a striped entrance or a pedestrian')}
-function yardSolid(x,z){return indoors<0&&Math.abs(x-5463)<1.47&&Math.abs(z+3936)>1.71&&Math.abs(z+3936)<5.32}
+function yardSolid(x,z){return indoors<0&&Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32}
 function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
  return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)
@@ -59,13 +59,13 @@ function frame(now){
  let speed=(keys.shift?6.5+(state.items.includes(2)?2:0):3.3+(state.items.includes(1)?.85:0))*(indoors>=0?.72:1)
  let step=speed*dt/(dist(f,r)||1),dx=(f*Math.sin(yaw)+r*Math.cos(yaw))*step,dz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*step
  if(f||r){
- if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-5463)<2&&Math.abs(pz+dz+3936)<5.2)&&free(px+dx,pz))px+=dx;if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
+ if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-archX)<2&&Math.abs(pz+dz-archZ)<5.2)&&free(px+dx,pz))px+=dx;if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
  let angle=Math.atan2(dx,dz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-15*dt));stride+=dt*speed*2.4
  }
  if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
  state.pos=[px,pz,yaw]
- animateStreet(clock)
+ animateStreet(clock);outsideLife(clock,dt)
  }else shopkeeper.pose(clock,0)
  actor.position.set(px,.06,pz);shadowA.position.set(px,.078,pz);actor.pose(f||r?stride:clock,Number(!!(f||r)))
  if(buddy){
@@ -99,8 +99,9 @@ canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId)||!touch)retur
 window.addEventListener('pagehide',()=>{if(window.started)save()})
 async function boot(){
  try{state=validate(JSON.parse(localStorage.getItem(key)))}catch{}
- let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz')).arrayBuffer())
+ let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=orsha1')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
+ await loadSurfaces()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
  renderer.render(scene,camera);titleScreen(resume);window.started=true

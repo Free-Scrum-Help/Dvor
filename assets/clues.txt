@@ -82,9 +82,9 @@ Five founders attend. A simple majority requires how many votes?|Three|Two|Four
 One investor wants two of five seats. How many seats remain?|Three|Two|Four
 Sensor 3 went silent at noon. Which record should be checked against the manual reading?|Sensor 3 at noon|Sensor 1 at dawn|Sensor 2 at dusk
 A store holds 200 crates and has 165 booked. What can the vendors use?|35 spaces|45 spaces|25 spaces
-Where was the original pledge drafted before you left school?|Vostok|Nemiga|Malinovka
+Where was the original pledge drafted before you left school?|Cheryomushki|Old Town|Ranitsa
 Paint costs 200 BYN and repairs cost three times as much. Total?|800 BYN|600 BYN|1,000 BYN
-A supplier serves seven of nine districts. How many remain outside the agreement?|Two|Three|One
+A supplier serves seven of nine delivery zones. How many remain outside the agreement?|Two|Three|One
 The owner orders six packs every Tuesday for four weeks. Check the paper total.|24 packs|18 packs|30 packs
 The hinges should be replaceable without buying a new door. Pick the drawing.|Bolted hinge|Welded door|Sealed assembly
 The first trolley was repaired with a handmade replacement. Which material?|Brass|Glass|Rubber

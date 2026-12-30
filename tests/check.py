@@ -17,7 +17,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as server,syn
  res=p.evaluate(Path('src/check.js').read_text())
  print('Story, side, doors, issues:',res,flush=True)
  assert res==[100,100,66,[]] and not errors,errors
- p.evaluate("""()=>{state=initial();state.intro=1;outside(5453,-3935,1);interact();panel.querySelector('button').click();save()}""")
+ p.evaluate("""()=>{state=initial();state.intro=1;outside(archX-10,archZ+1,1);interact();panel.querySelector('button').click();save()}""")
  assert p.evaluate("[state.intro,state.buddy]")==[2,1]
  p.reload();p.wait_for_function('window.started',timeout=90000)
  assert p.evaluate('[state.intro,state.buddy]')==[2,1]

@@ -1,8 +1,10 @@
-import base64
+import base64,json
 from pathlib import Path
 def read(f):return Path(f).read_text()
-game='\n'.join(read('src/'+p+'.js') for p in ('cast','city','places','game','ui','beta','vostok','motion'))
-s=read('src/index.html')
+game='\n'.join(read('src/'+p+'.js') for p in ('cast','city','detail','places','game','ui','beta','orsha','motion'))
+photos={p.stem:str(p) for p in sorted(Path('assets/materials').glob('*.jpg'))}
+inline={k:'data:image/jpeg;base64,'+base64.b64encode(Path(v).read_bytes()).decode() for k,v in photos.items()}
+s=read('src/index.html').replace('const P=PLACES_DATA','const photoURLs='+json.dumps(inline)+',P=PLACES_DATA')
 for k,v in [('THREE_LIB',read('assets/three.min.js')),('EARCUT_LIB',read('assets/earcut.min.js')),('PLACES_DATA',read('assets/places.json')),('STORY_DATA',read('assets/story.json')),('WORLD_DATA',base64.b64encode(Path('assets/world.json.gz').read_bytes()).decode()),('GAME_CODE',game.replace('routeTable',read('assets/routes.json')))]:
  s=s.replace(k,v)
 Path('Dvor.html').write_text(s)
@@ -12,7 +14,7 @@ Path('Dvor.html').write_text(s.replace('<html lang="en">','<html lang="en">\n<!-
 web=read('src/index.html').split('<script>THREE_LIB')[0]
 for filename in ['assets/three.min.js','assets/earcut.min.js']:
  web+='<script src="'+filename+'"></script>\n'
-web+='<script>const P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
-for js in ['cast','city','places','game','ui','beta','vostok','motion']:
- web+=f'<script src="src/{js}.js"></script>\n'
+web+='<script>const photoURLs='+json.dumps(photos)+',P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
+for js in ['cast','city','detail','places','game','ui','beta','orsha','motion']:
+ web+=f'<script src="src/{js}.js?v=orsha1"></script>\n'
 Path('index.html').write_text(web+'</html>')

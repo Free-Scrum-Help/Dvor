@@ -24,22 +24,23 @@ function journal(side=false){if(delivery){toast("Finish or cancel the timed run 
  }
 }
 function mapMenu(){
- modal(header('Minsk','66 interiors / 36 metro arrivals / 11 neighbourhoods')+'<div class=row><select id=areas></select><button id=target>Objective</button><button id=back>Close</button></div><canvas id=atlas></canvas><small>Click the map to travel to open ground · Gold = objective · White = you</small><div id=choices></div><hr><select id=station></select> <button id=rail>Metro arrival</button>',true)
+ modal(header('Orsha','66 interiors / '+P.stations.length+' transport stops / 11 areas')+'<div class=row><select id=areas></select><button id=target>Objective</button><button id=back>Close</button></div><canvas id=atlas></canvas><small>Click the map to travel to open ground · Gold = objective · White = you</small><div id=choices></div><hr><select id=station></select> <button id=rail>Travel to stop</button>',true)
  let a=$('#areas'),st=$('#station'),cv=$('#atlas'),opts=$('#choices')
  a.innerHTML='<option>Urban core</option><option>Full extent</option>'+P.areas.map(q=>'<option>'+q[0]+'</option>').join('')
  st.innerHTML=P.stations.map(q=>'<option>'+q[0]+'</option>').join('')
  $('#rail').onclick=()=>{let [n,x,z]=P.stations[st.selectedIndex];outside(x,z);toast(n)}
  $('#back').onclick=closePanel;$('#target').onclick=()=>destination()>=0?travel():toast('Track a chapter or request first')
  function draw(){
- let W=cv.width=cv.clientWidth*1.5,H=cv.height=cv.clientHeight*1.5,c=cv.getContext('2d'),j=a.selectedIndex-2,A=P.areas[j],x=j>=0?A[2]:j==-2?1200:11000,z=j>=0?A[3]:1600,s=Math.min(W/(j>=0?1800:j==-2?30500:49000),H/(j>=0?1450:22200))
+ let W=cv.width=cv.clientWidth*1.5,H=cv.height=cv.clientHeight*1.5,c=cv.getContext('2d'),j=a.selectedIndex-2,A=P.areas[j],x=j>=0?A[2]:j==-2?-550:-920,z=j>=0?A[3]:-200,s=Math.min(W/(j>=0?1800:j==-2?7400:9400),H/(j>=0?1450:j==-2?6800:11800))
  let X=u=>W/2+(u-x)*s,Z=v=>H/2+(v-z)*s
  function path(p,color,fill=false){c.beginPath();p.forEach(([u,v],i)=>i?c.lineTo(X(u),Z(v)):c.moveTo(X(u),Z(v)));c.strokeStyle=color;c.fillStyle=color;fill?c.fill():c.stroke()}
  function dot(u,v,r,color,name){c.fillStyle=color;c.beginPath();c.arc(X(u),Z(v),r,0,TAU);c.fill();if(name){c.font='bold 16px system-ui';c.lineWidth=4;c.strokeStyle='#10252a';c.strokeText(name,X(u)+8,Z(v));c.fillText(name,X(u)+8,Z(v))}}
  for(let ps of P.districts)for(let p of ps)path(p,'#437371')
  if(j>=0){
  for(let [k,h,p,b,l,t,r,d] of worldRows){if(l>x+1900||t>z+1700||r<x-1900||d<z-1700)continue;path(p,({b:'#64777b',w:'#3883a2',g:'#345f4a',r:'#c0b390',t:'#b48165',p:'#6b8982'})[k],['b','w','g'].includes(k))}
- }else for(let row of major)if(row[1]>=10)path(row[2],'#5f807e')
- for(let [n,u,v] of P.stations)dot(u,v,3,'#80c4cf',j>=0?n:'')
+ }else {for(let row of worldRows)if(row[0]==='w')path(row[2],'#34738c',true)
+ for(let row of major)path(row[2],'#5f807e')}
+ for(let [n,u,v] of P.stations)dot(u,v,j>=0?3:1.7,'#80c4cf',j>=0?n:'')
  opts.replaceChildren()
  if(j<0)P.areas.forEach(([n,d,u,v],i)=>{dot(u,v,5,'#ffce7c',n);btn(n,()=>{a.selectedIndex=i+2;draw()},'',opts)})
  else for(let v=6*j;v<6*j+6;v++){let [u,r]=P.venues[v];dot(u,r,7,'#abf1cc',String(v%6+1));btn((v%6+1)+' · '+venueNames[v]+' / '+types[v%6],()=>go(v),v==destination()?'hot':'',opts)}
@@ -49,7 +50,7 @@ function mapMenu(){
  let u=x+(e.offsetX*1.5-W/2)/s,r=z+(e.offsetY*1.5-H/2)/s
  let near=P.venues.findIndex(q=>dist(u-q[0],r-q[1])*s<14)
  if(j>=0&&near>=0)return go(near)
- if(!P.districts.some(ps=>ps.some(p=>inside(u,r,p))))return toast('Select a point inside Minsk')
+ if(!P.districts.some(ps=>ps.some(p=>inside(u,r,p))))return toast('Select a point inside Orsha')
  for(let rad=0;rad<90;rad+=2)for(let n=0;n<14;n++){let xx=u+rad*Math.sin(n),zz=r+rad*Math.cos(n);if(!blocked(xx,zz))return outside(xx,zz)}
  toast('Choose open ground')
  }
@@ -57,7 +58,7 @@ function mapMenu(){
  a.onchange=draw;draw()
 }
 function help(){
- modal(header('The Courtyard','ДВОР  /  Minsk · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Vostok. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors.</p>')
+ modal(header('The Courtyard','ДВОР  /  Orsha · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Cheryomushki. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors.</p>')
  btn('Return',closePanel,'hot');btn('Export save',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Dvor-save.json';a.click()})
  btn('Import save',importGame)
  btn('Reduced graphics',()=>{renderer.setPixelRatio(.68);renderer.shadowMap.enabled=false;resize();closePanel()});btn(state.evening?'Daylight':'Dusk',()=>{state.evening=!state.evening;closePanel()});btn('Save checkpoint',snapshot)

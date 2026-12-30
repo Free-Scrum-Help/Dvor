@@ -11,7 +11,7 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 10 01 An empty chair|One of the older boys sits alone after closing. He recognises you.|Bring over the forgotten scarf|Ask what happened|Leave the scarf and go
 10 03 Two captains|Misha wants a team where nobody gets picked last.|Set out coloured bibs|Let Misha pick first|Appoint yourself captain
 10 00 Eleven minutes|Mum has an early shift again. A younger child waits at the arch.|Collect the spare umbrella|Escort the child|Ask Anya to cover
-11 13 Away fixture|A team from Uruchye accepts your challenge. Their ball leaks.|Patch the match ball|Share your spare|Insist on your own rules
+11 13 Away fixture|A team from Ranitsa accepts your challenge. Their ball leaks.|Patch the match ball|Share your spare|Insist on your own rules
 11 14 Tin of buttons|Your team has no shirts. The shop has old buttons in four colours.|Sort the buttons|Make one badge each|Sell the best badges
 11 12 The keeper|Pasha saves everything with bare hands. His gloves split weeks ago.|Stitch the palms|Give him both pairs|Hold one pair in reserve
 11 11 Half time|The smallest player has no lunch. He says he already ate.|Divide the sandwiches|Eat together|Offer food after practice
@@ -38,10 +38,10 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 15 35 Paper trail|Viktor kept every old repair slip. The dates contradict a complaint.|Find the original signature|Explain the mistake openly|Settle it quietly
 15 30 A coat on a hook|Kirill admits he quit football because he could not afford kit.|Find your spare boots|Invite him back|Offer him a job instead
 15 32 Cold hands|The workshop heater fails before a promised delivery.|Check the thermostat|Move work to the club|Postpone the order
-15 24 Route number seven|A market stall wants a regular collection at dawn.|Plan a handover|Train a second rider|Take every shift
+15 24 Route number seven|A trader at the market in Orsha wants a regular collection at dawn.|Plan a handover|Train a second rider|Take every shift
 15 25 A red stamp|Your notebook is full. Lera proposes a proper order desk.|Test the ticket stamp|Give Lera a key|Keep one signatory
 15 33 No more tolls|A new group has taken over the old arch. Kirill wants to help.|Prepare an open practice|Ask him to coach|Keep him backstage
-17 43 Borrowed ice|A youth team loses its practice hour. Dasha has a spare booking.|Check the rink schedule|Alternate weeks|Reserve the entire slot
+17 43 Borrowed ice|A youth team loses its hour at the Orsha Ice Arena. Dasha has a spare booking.|Check the rink schedule|Alternate weeks|Reserve the entire slot
 17 44 Second-hand skates|A dozen donated skates arrive with mixed sizes.|Pair the blades|Issue them by need|Rent them to visitors
 17 42 One loose rivet|A player hears a rattle before the tournament.|Inspect the boot|Check every pair|Replace the suspect pair
 17 41 The sponsor|A café offers food in return for its logo above the goal.|Lay out the sample banner|Ask the team to vote|Accept the offer
@@ -51,7 +51,7 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 17 31 Shift supper|A workshop offers to pay for food if the team delivers it.|Check the hot boxes|Share the margin|Build a cash reserve
 17 05 In writing|A friend asks whether years of unpaid work count for anything.|Draft a founding pledge|Promise equal votes|Promise performance bonuses
 17 00 The last schoolbag|A train ticket and an offer of work sit on the kitchen table.|Pack the old notebook|Invite the whole group|Make the trip alone
-19 55 Left luggage|One station counter is vacant. An overnight courier wants it all.|Measure the counter|Reserve a local shelf|Lease every shelf
+19 55 Left luggage|A counter at Orsha Central is vacant. An overnight courier wants it all.|Measure the counter|Reserve a local shelf|Lease every shelf
 19 54 Brown paper|A parcel tears in the queue. Its owner needs a replacement today.|Wrap the parcel|Cover the loss|Offer store credit
 19 51 The queue|Commuters have seven minutes between connections.|Time the collection line|Open a help desk|Install an express lane
 19 52 A second bell|The counter bell is inaudible from the stockroom.|Repair the relay|Add a visual alert|Move staff to the front
@@ -81,8 +81,8 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 25 84 Bottleneck|The new warehouse cannot take two arrivals at once.|Arrange the unloading slots|Reserve time for small shops|Sell priority windows
 25 81 Early breakfast|Night workers have no place to eat after closing.|Test a breakfast shift|Subsidise meals|Lease to a franchise
 25 75 One company|The original brand is about to disappear in the merger.|Check the new stationery|Keep both names|Launch one identity
-29 83 Phones off|The founders meet in the park to discuss outside money.|Collect the voting cards|Give founders a veto|Keep the casting vote
-29 85 A seat at the table|A fund will pay for refrigeration across Minsk.|Evaluate the term sheet|Choose patient capital|Take the largest cheque
+29 83 Phones off|The founders meet by the Dnieper to discuss outside money.|Collect the voting cards|Give founders a veto|Keep the casting vote
+29 85 A seat at the table|A fund will pay for refrigeration across Orsha.|Evaluate the term sheet|Choose patient capital|Take the largest cheque
 29 82 The first thaw|A sensor fails during the first warm weekend.|Review the temperature log|Recall the affected batch|Hold orders for inspection
 29 84 Independent stock|Small vendors want access to the new cold stores.|Calculate free capacity|Offer shared storage|Set a minimum volume
 29 81 The witness|Lera still has the founding pledge from school.|Read the kitchen copy|Honour its spirit|Follow the signed terms
@@ -97,7 +97,7 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 34 105 The holding company|Your new group now controls land, storage and retail distribution.|Examine the ownership chart|Separate the divisions|Consolidate control
 34 104 The closed shutters|Three local counters are absent from the redevelopment plan.|Count the remaining stalls|Offer protected leases|Build a flagship store
 35 101 Old friends|Anya brings a petition signed by people from your first block.|Read the signatures|Hear the residents|Meet the architect first
-35 102 A scale model|A red line crosses the courtyard where you grew up.|Align the model buildings|Keep pedestrian access|Approve a gate
+35 102 A scale model|A red line crosses the Cheryomushki courtyard where you grew up.|Align the model buildings|Keep pedestrian access|Approve a gate
 36 05 Right of way|The final land purchase includes your childhood shortcut.|Inspect the boundary drawing|Guarantee public passage|Retain private control
 36 03 One last game|Misha has painted two goals on the old wall. The builders arrive tomorrow.|Find the original football|Keep the pitch|Offer a replacement pitch
 36 00 Eleven minutes again|A child waits at the arch. “Are you the one who decides who gets through?”|Take out your first ticket|Give residents the vote|Keep the final say"""

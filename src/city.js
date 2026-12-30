@@ -6,9 +6,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;rende
 scene.background=new T.Color('#c2d8e5');scene.fog=new T.FogExp2('#c2d8e5',.0049)
 function resize(){let w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 resize();addEventListener('resize',resize)
-const paving=texture(512,512,c=>{c.fillStyle='#a29e91';c.fillRect(0,0,512,512);for(let i=0;i<33000;i++){c.fillStyle=i%2?'#0001':'#fff2';c.fillRect(Math.random()*512,Math.random()*512,2,2)}c.strokeStyle='#403c391f';for(let i=0;i<4;i++)for(let j=0;j<4;j++)c.strokeRect(i*128,j*128,128,128)})
-paving.repeat.set(132,132)
-const ground=box(city,new T.MeshLambertMaterial({map:paving}),0,-.11,0,930,.18,930)
+const ground=box(city,'#7c8352',0,-.11,0,930,.18,930)
 function texture(w,h,fn){let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 function facade(i){
  let color=['#e6dcc4','#c7c7bc','#deb393','#a8b9bc','#c1b9ac','#d1ad98'][i]
@@ -71,12 +69,8 @@ function stream(x,z){
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
  function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m<6)parts[m][1].push(0,0,1,0,1,1)}
  function quad(m,a,b,c,d,u=1,v=1){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m<6)parts[m][1].push(0,0,u,0,u,v,0,0,u,v,0,v)}
- function tree(a,b,s){
- for(let k=0;k<6;k++){let f=k*PI/3,g=f+PI/3,A=Math.sin(f),B=Math.cos(f),C=Math.sin(g),D=Math.cos(g)
- quad(14,[a+A*.14,0,b+B*.14],[a+C*.14,0,b+D*.14],[a+C*.12,3,b+D*.12],[a+A*.12,3,b+B*.12])
- let m=13+((k%3==0)?2:0),left=[a+A*s,3,b+B*s],right=[a+C*s,3,b+D*s]
- tri(m,left,right,[a,3+1.55*s,b]);tri(m,right,left,[a,1.8,b])
- }}
+ let trees=[]
+ function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
  for(let [k,h,p,b,l,t,r,d] of wanted){
  if(k=='r'||k=='p'||k=='t'){
@@ -106,6 +100,10 @@ function stream(x,z){
  }
  }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
- parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=j<7||j>=13;mesh.receiveShadow=true;city.add(mesh);loaded.set(j,mesh)})
- ground.position.set(x,-.11,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,0,z);sun.position.set(x+85,130,z+47);renderer.shadowMap.needsUpdate=true
+ parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9].includes(j)){
+ let tile=j===9?7:j===8?3:6
+ for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
+ }
+ if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=j<7||j>=13;mesh.receiveShadow=true;city.add(mesh);loaded.set(j,mesh)})
+ landscape(wanted,x,z,trees);ground.position.set(x,-.11,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,0,z);sun.position.set(x+85,130,z+47);renderer.shadowMap.needsUpdate=true
 }

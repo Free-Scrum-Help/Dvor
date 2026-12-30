@@ -1,0 +1,14 @@
+# Environment materials
+
+Resized JPEG derivatives of [Poly Haven CC0 assets](https://polyhaven.com/license).
+
+- [asphalt_02.jpg](https://polyhaven.com/a/asphalt_02)
+- [bark_brown_01.jpg](https://polyhaven.com/a/bark_brown_01)
+- [concrete_pavement.jpg](https://polyhaven.com/a/concrete_pavement)
+- [concrete_wall_004.jpg](https://polyhaven.com/a/concrete_wall_004)
+- [grass_ground.jpg](https://polyhaven.com/a/grass_ground)
+- [leaves_forest_ground.jpg](https://polyhaven.com/a/leaves_forest_ground)
+- [plastered_wall_02.jpg](https://polyhaven.com/a/plastered_wall_02)
+- [red_brick.jpg](https://polyhaven.com/a/red_brick)
+- [spruit_sunrise.jpg](https://polyhaven.com/a/spruit_sunrise)
+- [wood_floor.jpg](https://polyhaven.com/a/wood_floor)
