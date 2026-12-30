@@ -75,7 +75,7 @@ function startDelivery(){
  if(!choices.length)return toast('Select another neighbourhood')
  let [v,path]=choices[(state.runs||0)%choices.length]
  go(origin);state.roam=true;state.active=-1;state.stage=0
- delivery={v,path,end:clock+Math.ceil(routeLength(path)/2.5+30)}
+ delivery={v,path,end:clock+Math.ceil(routeLength(path)/Math.min(2.2,playerSpeed(true)*.88)+45)}
  closePanel();toast('Courier run · Follow the gold dots to '+venueNames[v])
 }
 let audioContext,muted=false

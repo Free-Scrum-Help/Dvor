@@ -20,3 +20,7 @@ python tests/release.py
 ```
 
 The standalone release check uses keyboard movement for a physical chapter task, reloads mid-task, verifies a walkable cross-city route, exercises football physics, buys and drives a hatchback, exits safely, purchases business upgrades and confirms both adult sandbox and campaign saves. For the full campaign coverage, `tests/check.py` exercises each of the 100 story chapters and 100 side requests including wrong-item rejection, correct-item collection and applicable repair steps. It uses test positioning and known solutions to cover all transitions without manually playing every route or every possible choice combination.
+
+## Beta 0.2.1 movement regression checks
+
+Run `node tests/gait.cjs` to check the skinned model's planted foot height and world-space stance stability for the child, adult and caretaker. Run `python tests/touch.py` to exercise the actual keyboard and emulated phone touch controls, walking/running transitions and stationary state. Mobile tests use Chromium touch emulation.

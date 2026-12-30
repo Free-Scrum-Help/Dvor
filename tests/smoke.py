@@ -9,7 +9,9 @@ with sync_playwright() as pw:
  p.wait_for_function('window.started',timeout=90000)
  p.screenshot(path='tests/cover.jpg')
  p.get_by_text('Play story',exact=True).click()
- p.keyboard.down('w');p.wait_for_function('px>archX-5',timeout=120000);p.keyboard.up('w')
+ # Reduced test resolution keeps the keyboard traversal practical in software-rendered Chromium.
+ p.evaluate('renderer.setPixelRatio(.65);renderer.shadowMap.enabled=false;resize()')
+ p.keyboard.down('Shift');p.keyboard.down('w');p.wait_for_function('px>archX-5',timeout=120000);p.keyboard.up('w');p.keyboard.up('Shift')
  p.keyboard.press('e')
  p.get_by_text('Since when?',exact=True).wait_for()
  p.screenshot(path='tests/encounter.png')

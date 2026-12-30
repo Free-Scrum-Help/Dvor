@@ -88,18 +88,43 @@ function character(id,age=22){
  }
  let m=new T.SkinnedMesh(g,cloth);m.name='Body';root.add(m);m.add(bones[0]);m.bind(new T.Skeleton(bones));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false
  root.scale.setScalar((age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018))
- root.pose=(t,v)=>{
- let p=Math.sin(t),q=Math.cos(t)
- bones[hip].position.y=.91+.035*v*Math.abs(q);bones[hip].rotation.y=-p*.087*v
- bones[back].rotation.set(.075*v+Math.sin(t*1.9)*.012,.16*p*v,.022*q*v)
- bones[head].rotation.y=Math.sin(t*.63+id)*.127-.1*p*v
+ // In-place gait with a distance-matched stance and a lifted swing.
+ // Solve the two leg segments to the ankle target, keeping the sole level
+ // during stance. A complete cycle covers gaitLength metres in bind space.
+ root.gaitLength=running=>running?1.82:1.18
+ root.pose=(t,v,running=false)=>{
+ v=Math.max(0,Math.min(1,v));let phase=((t/TAU)%1+1)%1,p=Math.sin(t),q=Math.cos(t)
+ const span=root.gaitLength(running),stance=running?.45:.60,reach=.791
+ let targets=[]
  for(let i=0;i<2;i++){
- let s=2*i-1
- bones[legs[i]].rotation.x=s*p*v*.56-.094*v
- bones[knees[i]].rotation.x=.027+Math.max(0,-s*q)*.85*v
- bones[feet[i]].rotation.x=-.25*v*Math.max(0,-s*q)
- bones[arms[i]].rotation.set(-s*p*v*.49+.104,0,s*.045)
- bones[hands[i]].rotation.x=-.21-v*.23
- }}
+ let f=(phase+i*.5)%1,z=0,lift=0,tilt=0,planted=f<stance||v===0
+ if(v>0){
+ if(f<stance)z=span*(stance*.5-f)
+ else {let u=(f-stance)/(1-stance),smooth=u*u*(3-2*u)
+ z=span*stance*(smooth-.5);lift=(running?.28:.155)*Math.sin(PI*u)**1.45;tilt=.24*Math.sin(TAU*u)}
+ }
+ targets.push({z:z*v,y:.103+lift*v,tilt:tilt*v,planted})
+ }
+ // A slightly flexed pelvis guarantees both ankle targets are reachable.
+ let originY=.894-(running?.067:.044)*v
+ for(let target of targets)originY=Math.min(originY,target.y+Math.sqrt(Math.max(.001,reach**2-target.z**2)))
+ bones[hip].position.set(0,originY+.016,0);bones[hip].rotation.set(0,0,0)
+ bones[back].rotation.set((running?.19:.045)*v+Math.sin(t*1.9)*.007,.11*p*v,.017*q*v)
+ bones[head].rotation.set(-(running?.09:.02)*v,Math.sin(t*.63+id)*.09-.065*p*v,0)
+ for(let i=0;i<2;i++){
+ let s=2*i-1,target=targets[i],upper=rest[knees[i]][1]-rest[legs[i]][1],upperZ=rest[knees[i]][2]-rest[legs[i]][2]
+ let lower=rest[feet[i]][1]-rest[knees[i]][1],lowerZ=rest[feet[i]][2]-rest[knees[i]][2]
+ let L1=Math.hypot(upper,upperZ),L2=Math.hypot(lower,lowerZ),down=originY-target.y
+ let d=Math.min(L1+L2-.0001,Math.hypot(down,target.z))
+ let alpha=Math.atan2(target.z,down)+Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))))
+ let beta=Math.atan2(target.z-L1*Math.sin(alpha),down-L1*Math.cos(alpha))
+ let thigh=Math.atan2(upperZ,-upper)-alpha,shin=Math.atan2(lowerZ,-lower)-beta-thigh
+ bones[legs[i]].rotation.set(thigh,0,0);bones[knees[i]].rotation.set(shin,0,0)
+ bones[feet[i]].rotation.set(-thigh-shin+target.tilt,0,0)
+ bones[arms[i]].rotation.set(-s*p*v*(running?.83:.44)+.08,0,s*.05)
+ bones[hands[i]].rotation.x=running?-.96:-.18-v*.18
+ }
+ root.gait={phase,targets,running,v}
+ }
  root.pose(0,0);return root
 }

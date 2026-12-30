@@ -41,7 +41,7 @@ function animateStreet(t){
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
- blob.position.x=g.position.x;blob.position.z=g.position.z;g.pose(t*6.1+id,.56)
+ groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1)
  }
 }
 function buildRoom(v){

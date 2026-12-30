@@ -41,7 +41,7 @@ THIS SOFTWARE.
 World database © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
 --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>ДВОР · Orsha / The Courtyard</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10282a;color:#fff7e6;font:15px/1.42 system-ui,sans-serif;overflow:hidden}canvas{touch-action:none}#world,#load{width:100%;height:100%;position:fixed;inset:0}#load{display:grid;place-items:center;z-index:20;background:#122f31;font-size:20px}h1,h2,p{margin:0 0 12px}h1{font:700 39px/1.03 Georgia;letter-spacing:-1px}h2{font:700 22px/1.1 Georgia}small{display:block;text-transform:uppercase;font:700 11px/1.55 monospace;letter-spacing:1.2px;color:#ffcd80}button,select{background:#255052;border:1px solid #ffffff1e;color:inherit;padding:10px 14px;border-radius:7px;font:600 14px/1.35 system-ui;cursor:pointer;text-align:left}button:hover,button:focus,.hot{background:#cc502c;color:#fff;outline:none}.glass{background:#102728ed;border:1px solid #fff2;box-shadow:0 5px 23px #09202025;border-radius:13px;padding:16px}#card,#controls,#hint,#radar,#keys,#pin,#credit,#flash{position:fixed}#card{top:18px;left:18px;width:min(340px,48vw);pointer-events:none}#card h2{margin:6px 0}#controls{right:18px;top:18px;display:flex;gap:5px;flex-wrap:wrap;justify-content:end;max-width:48vw}#hint,#keys,#flash,#pin{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#hint{bottom:84px;padding:9px 17px}#keys{bottom:29px;font-size:12px;padding:7px 12px}#radar{bottom:26px;left:18px;border:2px solid #faf3deaa;border-radius:50%;width:174px;height:174px;background:#153237ea;cursor:pointer}#pin{top:19px;font:bold 14px monospace;padding:9px}#flash{top:24%;background:#205853}#credit{bottom:3px;right:10px;color:white;font-size:10px;text-shadow:1px 1px 3px #000}#shade{position:fixed;inset:0;display:grid;place-items:center;background:#081e2585;padding:14px;z-index:10}#panel{width:min(550px,100%);max-height:94dvh;overflow:auto;padding:26px}#panel.wide{width:min(1020px,100%)}#panel button{margin:3px}#panel small{margin-bottom:8px}#panel p{color:#e5e9de}#panel .full{display:block;width:98%}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px}.tile{background:#ffffff0c;border-radius:8px;padding:12px}hr{border:none;border-top:1px solid #ffffff24;margin:15px 0}#atlas{width:100%;height:48vh;background:#122a30;cursor:crosshair}#progress{height:11px;background:#ffffff22;position:relative;margin:26px 0}#progress b{position:absolute;left:36%;width:28%;background:#68b489;height:100%}#needle{position:absolute;width:5px;height:23px;top:-6px;background:#ffe9af}[hidden]{display:none!important}#pad{display:none;position:fixed;left:9px;bottom:20px;width:150px;grid-template-columns:repeat(3,1fr)}#use{display:none;position:fixed;right:13px;bottom:22px}#pad button,#use{touch-action:none;text-align:center;padding:15px 9px}
+*{box-sizing:border-box}body{margin:0;background:#10282a;color:#fff7e6;font:15px/1.42 system-ui,sans-serif;overflow:hidden}canvas{touch-action:none}#world,#load{width:100%;height:100%;position:fixed;inset:0}#load{display:grid;place-items:center;z-index:20;background:#122f31;font-size:20px}h1,h2,p{margin:0 0 12px}h1{font:700 39px/1.03 Georgia;letter-spacing:-1px}h2{font:700 22px/1.1 Georgia}small{display:block;text-transform:uppercase;font:700 11px/1.55 monospace;letter-spacing:1.2px;color:#ffcd80}button,select{background:#255052;border:1px solid #ffffff1e;color:inherit;padding:10px 14px;border-radius:7px;font:600 14px/1.35 system-ui;cursor:pointer;text-align:left}button:hover,button:focus,.hot{background:#cc502c;color:#fff;outline:none}.glass{background:#102728ed;border:1px solid #fff2;box-shadow:0 5px 23px #09202025;border-radius:13px;padding:16px}#card,#controls,#hint,#radar,#keys,#pin,#credit,#flash{position:fixed}#card{top:18px;left:18px;width:min(340px,48vw);pointer-events:none}#card h2{margin:6px 0}#controls{right:18px;top:18px;display:flex;gap:5px;flex-wrap:wrap;justify-content:end;max-width:48vw}#hint,#keys,#flash,#pin{left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#hint{bottom:84px;padding:9px 17px}#keys{bottom:29px;font-size:12px;padding:7px 12px}#radar{bottom:26px;left:18px;border:2px solid #faf3deaa;border-radius:50%;width:174px;height:174px;background:#153237ea;cursor:pointer}#pin{top:19px;font:bold 14px monospace;padding:9px}#flash{top:24%;background:#205853}#credit{bottom:3px;right:10px;color:white;font-size:10px;text-shadow:1px 1px 3px #000}#shade{position:fixed;inset:0;display:grid;place-items:center;background:#081e2585;padding:14px;z-index:10}#panel{width:min(550px,100%);max-height:94dvh;overflow:auto;padding:26px}#panel.wide{width:min(1020px,100%)}#panel button{margin:3px}#panel small{margin-bottom:8px}#panel p{color:#e5e9de}#panel .full{display:block;width:98%}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px}.tile{background:#ffffff0c;border-radius:8px;padding:12px}hr{border:none;border-top:1px solid #ffffff24;margin:15px 0}#atlas{width:100%;height:48vh;background:#122a30;cursor:crosshair}#progress{height:11px;background:#ffffff22;position:relative;margin:26px 0}#progress b{position:absolute;left:36%;width:28%;background:#68b489;height:100%}#needle{position:absolute;width:5px;height:23px;top:-6px;background:#ffe9af}[hidden]{display:none!important}#pad{display:none;position:fixed;left:9px;bottom:20px;width:150px;grid-template-columns:repeat(3,1fr)}#use{display:none;position:fixed;right:13px;bottom:22px}#pad button,#use{touch-action:none;text-align:center;padding:15px 9px;user-select:none;-webkit-user-select:none}#pad button.held,#run[aria-pressed=true]{background:#d66b32;color:#fff}#run{font-size:11px;padding:10px 2px}
 @media(pointer:coarse),(max-width:800px){#keys,#pin{display:none}#pad{display:grid}#use{display:block}#radar{height:105px;width:105px;bottom:143px;left:9px}#card{left:6px;top:7px;padding:9px;font-size:12px}#card h2{font-size:17px}#controls{right:6px;top:7px}#controls button{padding:7px;font-size:12px}#hint{bottom:123px;left:62%;max-width:50vw;font-size:12px}#panel{padding:15px}}
 .mast{border-top:4px solid #e9b775;padding-top:19px;margin-bottom:18px}.mast h1{font:900 76px/1 system-ui;letter-spacing:-4px}.mast p{font:italic 22px Georgia;padding-top:8px}#panel button:hover{background:#b94726}#panel .hot:hover{background:#ea6a3e}#panel button:disabled{cursor:default}#card small:last-child{margin-top:6px}#panel{background:#0e292bfa}#flash{top:16%;z-index:14;pointer-events:none}#pin{max-width:30vw}@media(max-width:1120px){#pin{top:139px}}#shade:has(.cover){background:linear-gradient(90deg,#06101aee,transparent 85%);justify-items:start;padding-left:6vw}
 body:has(#shade:not([hidden]) .cover) :is(#card,#controls,#pin,#hint,#keys,#radar,#flash,#pad,#use){display:none}
@@ -56,7 +56,7 @@ body:has(#shade:not([hidden]) .cover) :is(#card,#controls,#pin,#hint,#keys,#rada
 .clue{background:#ffffff0b;border-left:3px solid #f4c873;padding:12px}.accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}.accounts>div{padding:12px;background:#fff1}.accounts strong{font-size:21px;display:block}
 </style>
 <canvas id=world></canvas><div id=card class=glass></div><div id=controls><button id=mapBtn>Map M</button><button id=journalBtn>Journal J</button><button id=modeBtn>Roam R</button><button id=life>City life</button><button id=helpBtn>?</button></div><canvas id=radar width=348 height=348></canvas><div class=glass id=pin></div><div id=flash class=glass hidden></div><div id=hint class=glass></div><div id=keys class=glass>WASD move &nbsp; • &nbsp; Shift run &nbsp; • &nbsp; Drag to look &nbsp; • &nbsp; E interact &nbsp; • &nbsp; F travel to objective</div>
-<div id=pad><i></i><button data-key=w>▲</button><i></i><button data-key=a>◀</button><button data-key=s>▼</button><button data-key=d>▶</button></div><button id=use class=hot>Interact</button>
+<div id=pad><i></i><button data-key=w aria-label="Forward">▲</button><button id=run aria-label="Toggle running" aria-pressed=false>Run</button><button data-key=a>◀</button><button data-key=s>▼</button><button data-key=d>▶</button></div><button id=use class=hot>Interact</button>
 <a id=credit href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a>
 <div id=shade hidden><div id=panel class=glass></div></div><div id=load>ДВОР &nbsp; / &nbsp; Loading Orsha…</div>
 <script>window.onerror=(m,url,line)=>{document.querySelector('#load').textContent=m+' · '+line;document.querySelector('#load').hidden=false}</script>
@@ -3964,19 +3964,44 @@ function character(id,age=22){
  }
  let m=new T.SkinnedMesh(g,cloth);m.name='Body';root.add(m);m.add(bones[0]);m.bind(new T.Skeleton(bones));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false
  root.scale.setScalar((age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018))
- root.pose=(t,v)=>{
- let p=Math.sin(t),q=Math.cos(t)
- bones[hip].position.y=.91+.035*v*Math.abs(q);bones[hip].rotation.y=-p*.087*v
- bones[back].rotation.set(.075*v+Math.sin(t*1.9)*.012,.16*p*v,.022*q*v)
- bones[head].rotation.y=Math.sin(t*.63+id)*.127-.1*p*v
+ // In-place gait with a distance-matched stance and a lifted swing.
+ // Solve the two leg segments to the ankle target, keeping the sole level
+ // during stance. A complete cycle covers gaitLength metres in bind space.
+ root.gaitLength=running=>running?1.82:1.18
+ root.pose=(t,v,running=false)=>{
+ v=Math.max(0,Math.min(1,v));let phase=((t/TAU)%1+1)%1,p=Math.sin(t),q=Math.cos(t)
+ const span=root.gaitLength(running),stance=running?.45:.60,reach=.791
+ let targets=[]
  for(let i=0;i<2;i++){
- let s=2*i-1
- bones[legs[i]].rotation.x=s*p*v*.56-.094*v
- bones[knees[i]].rotation.x=.027+Math.max(0,-s*q)*.85*v
- bones[feet[i]].rotation.x=-.25*v*Math.max(0,-s*q)
- bones[arms[i]].rotation.set(-s*p*v*.49+.104,0,s*.045)
- bones[hands[i]].rotation.x=-.21-v*.23
- }}
+ let f=(phase+i*.5)%1,z=0,lift=0,tilt=0,planted=f<stance||v===0
+ if(v>0){
+ if(f<stance)z=span*(stance*.5-f)
+ else {let u=(f-stance)/(1-stance),smooth=u*u*(3-2*u)
+ z=span*stance*(smooth-.5);lift=(running?.28:.155)*Math.sin(PI*u)**1.45;tilt=.24*Math.sin(TAU*u)}
+ }
+ targets.push({z:z*v,y:.103+lift*v,tilt:tilt*v,planted})
+ }
+ // A slightly flexed pelvis guarantees both ankle targets are reachable.
+ let originY=.894-(running?.067:.044)*v
+ for(let target of targets)originY=Math.min(originY,target.y+Math.sqrt(Math.max(.001,reach**2-target.z**2)))
+ bones[hip].position.set(0,originY+.016,0);bones[hip].rotation.set(0,0,0)
+ bones[back].rotation.set((running?.19:.045)*v+Math.sin(t*1.9)*.007,.11*p*v,.017*q*v)
+ bones[head].rotation.set(-(running?.09:.02)*v,Math.sin(t*.63+id)*.09-.065*p*v,0)
+ for(let i=0;i<2;i++){
+ let s=2*i-1,target=targets[i],upper=rest[knees[i]][1]-rest[legs[i]][1],upperZ=rest[knees[i]][2]-rest[legs[i]][2]
+ let lower=rest[feet[i]][1]-rest[knees[i]][1],lowerZ=rest[feet[i]][2]-rest[knees[i]][2]
+ let L1=Math.hypot(upper,upperZ),L2=Math.hypot(lower,lowerZ),down=originY-target.y
+ let d=Math.min(L1+L2-.0001,Math.hypot(down,target.z))
+ let alpha=Math.atan2(target.z,down)+Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))))
+ let beta=Math.atan2(target.z-L1*Math.sin(alpha),down-L1*Math.cos(alpha))
+ let thigh=Math.atan2(upperZ,-upper)-alpha,shin=Math.atan2(lowerZ,-lower)-beta-thigh
+ bones[legs[i]].rotation.set(thigh,0,0);bones[knees[i]].rotation.set(shin,0,0)
+ bones[feet[i]].rotation.set(-thigh-shin+target.tilt,0,0)
+ bones[arms[i]].rotation.set(-s*p*v*(running?.83:.44)+.08,0,s*.05)
+ bones[hands[i]].rotation.x=running?-.96:-.18-v*.18
+ }
+ root.gait={phase,targets,running,v}
+ }
  root.pose(0,0);return root
 }
 
@@ -4373,7 +4398,7 @@ function animateStreet(t){
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
- blob.position.x=g.position.x;blob.position.z=g.position.z;g.pose(t*6.1+id,.56)
+ groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1)
  }
 }
 function buildRoom(v){
@@ -4681,7 +4706,7 @@ function mapMenu(){
  a.onchange=draw;draw()
 }
 function help(){
- modal(header('The Courtyard','ДВОР  /  Orsha · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Cheryomushki. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors. Tasks use labelled objects you collect in the actual rooms. At age 19, buy a vehicle in the Garage and manage the business in Company accounts.</p>')
+ modal(header('The Courtyard','ДВОР  /  Orsha · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Cheryomushki. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. On touchscreens, tap Run to toggle running and hold an arrow to move. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors. Tasks use labelled objects you collect in the actual rooms. At age 19, buy a vehicle in the Garage and manage the business in Company accounts.</p>')
  btn('Return',closePanel,'hot');btn(profile==='sandbox'?'Return to campaign':'Adult free roam',()=>switchProfile(profile==='sandbox'?'story':'sandbox'));btn('Garage',garageMenu);btn('Company accounts',companyMenu);btn('Export save',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Dvor-save.json';a.click()})
  btn('Import save',importGame)
  btn('Reduced graphics',()=>{renderer.setPixelRatio(.68);renderer.shadowMap.enabled=false;resize();closePanel()});btn(state.evening?'Daylight':'Dusk',()=>{state.evening=!state.evening;closePanel()});btn('Save checkpoint',snapshot)
@@ -4790,7 +4815,7 @@ function startDelivery(){
  if(!choices.length)return toast('Select another neighbourhood')
  let [v,path]=choices[(state.runs||0)%choices.length]
  go(origin);state.roam=true;state.active=-1;state.stage=0
- delivery={v,path,end:clock+Math.ceil(routeLength(path)/2.5+30)}
+ delivery={v,path,end:clock+Math.ceil(routeLength(path)/Math.min(2.2,playerSpeed(true)*.88)+45)}
  closePanel();toast('Courier run · Follow the gold dots to '+venueNames[v])
 }
 let audioContext,muted=false
@@ -5458,7 +5483,7 @@ function updateSound(distanceMoved){
  wind.wg.gain.setTargetAtTime(enabled&&indoors<0?.017:0,t,.25)
  if(!enabled||driving){lastStep=0;return}
  lastStep+=distanceMoved
- if(lastStep>(keys.shift?.87:.66)){lastStep=0;soundBurst('step',.05)}
+ if(lastStep>(actor.scale.x*actor.gaitLength(isRunning())/2)){lastStep=0;soundBurst('step',.05)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&engine){let t=audioContext.currentTime;engine.g.gain.setTargetAtTime(0,t,.04);wind.wg.gain.setTargetAtTime(0,t,.04)}})
 
@@ -5514,7 +5539,34 @@ function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
  return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)
 }
-let lastFrame=performance.now(),hudTime=0,storeTime=0
+let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0
+function isRunning(){return !driving&&!!(keys.shift||mobileRun)}
+function playerSpeed(running){
+ let base=running?3.65+(state.items.includes(2)?.55:0):1.82+(state.items.includes(1)?.25:0)
+ return base*Math.min(1.04,actor.scale.x)*(indoors>=0?.78:1)
+}
+function surfaceHeight(x,z){
+ if(indoors>=0)return Math.abs(x)<=1.88&&z>=.46&&z<=3.9?.0445:0
+ let y=-.02
+ if(Math.abs(x-(archX-3))<=19.5&&Math.abs(z-archZ)<=1.625)y=.033
+ for(let [a,b] of P.courts||[]){
+ if(Math.abs(x-a)<=8.5&&Math.abs(z-b)<=13)y=Math.max(y,.035)
+ if(Math.abs(x-a)<=7.8&&Math.abs(z-b)<=12)y=Math.max(y,.048)
+ }
+ let cx=x-Math.floor(x/cell)*cell,cz=z-Math.floor(z/cell)*cell,ax0=cx<6?-1:0,ax1=cx>cell-6?1:0,az0=cz<6?-1:0,az1=cz>cell-6?1:0
+ for(let ax=ax0;ax<=ax1;ax++)for(let az=az0;az<=az1;az++)for(let [k,w,p,b,l,t,r,d] of grid.get(cellId(x,z)+ax*10000+az)||[]){
+ if(k==='r'||k==='p'||k==='t'){
+ if(x<l-w/2||x>r+w/2||z<t-w/2||z>d+w/2)continue
+ if(nearLine(x,z,p,w/2))y=Math.max(y,k==='r'?.048:k==='p'?.029:.053)
+ }else if(k==='g'&&y<.004&&x>=l&&x<=r&&z>=t&&z<=d&&inside(x,z,p)&&!b.some(o=>inside(x,z,o)))y=.004
+ }
+ return y
+}
+function groundPerson(person,x,z,blob){
+ let y=surfaceHeight(x,z)
+ person.position.set(x,y-.012*person.scale.y,z)
+ if(blob)blob.position.set(x,y+.004,z)
+}
 function frame(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
  if(!shade.hidden){
@@ -5524,21 +5576,22 @@ function frame(now){
  clock+=dt;season();let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(!driving){if(keys.q)yaw-=dt*2;if(keys.c)yaw+=dt*2}
- let speed=(keys.shift?6.5+(state.items.includes(2)?2:0):3.3+(state.items.includes(1)?.85:0))*(indoors>=0?.72:1)
+ let running=isRunning(),speed=playerSpeed(running)
  let step=speed*dt/(dist(f,r)||1),dx=(f*Math.sin(yaw)+r*Math.cos(yaw))*step,dz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*step
  if(driving)driveFrame(dt,f,r);else if(f||r){
  if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-archX)<2&&Math.abs(pz+dz-archZ)<5.2)&&free(px+dx,pz))px+=dx;if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
- let angle=Math.atan2(dx,dz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-15*dt));stride+=dt*speed*2.4
+ let vx=px-prevX,vz=pz-prevZ,moved=dist(vx,vz);if(moved>1e-6){let angle=Math.atan2(vx,vz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-22*dt));stride+=moved/(actor.scale.x*actor.gaitLength(running))*TAU}
  }
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
  state.pos=[px,pz,yaw]
  animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
- actor.position.set(px,.06,pz);shadowA.position.set(px,.078,pz);shadowA.visible=!driving;actor.pose(f||r?stride:clock,Number(!!(f||r)&&!driving));updateParcel()
+ let moved=driving?0:dist(px-prevX,pz-prevZ)
+ groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,Number(moved>1e-5),running);updateParcel()
  if(buddy){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
- buddy.visible=shadowB.visible=!driving&&free(x,z);buddy.position.set(x,.06,z);buddy.rotation.y=actor.rotation.y;buddy.pose(stride+.4,Number(!!(f||r)));shadowB.position.set(x,.078,z)
+ buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(running))*TAU;buddy.pose(buddyStride,Number(moved>1e-5),running)
  }
  let distance=driving?8.6:indoors>=0?3.15:5.6,h=driving?2.0:actor.scale.y*1.52
  for(let n=.35;n<=distance;n+=.21){
@@ -5560,7 +5613,14 @@ addEventListener('keydown',e=>{
  if(k=='e')interact();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
-document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onlostpointercapture=()=>keys[b.dataset.key]=false})
+document.querySelectorAll('[data-key]').forEach(b=>{
+ let pointers=new Set(),k=b.dataset.key
+ b.onpointerdown=e=>{e.preventDefault();pointers.add(e.pointerId);b.setPointerCapture(e.pointerId);keys[k]=true;b.classList.add('held')}
+ let release=e=>{pointers.delete(e.pointerId);if(!pointers.size){keys[k]=false;b.classList.remove('held')}}
+ b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release
+})
+$('#run').onclick=()=>{mobileRun=!mobileRun;$('#run').setAttribute('aria-pressed',String(mobileRun));$('#run').textContent=mobileRun?'Running':'Run'}
+addEventListener('blur',()=>document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('held')))
 let touch
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touch=[e.clientX,e.clientY]}
 canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId)||!touch)return;yaw+=(e.clientX-touch[0])*.007;pitch=Math.max(.02,Math.min(.71,pitch+(e.clientY-touch[1])*.004));touch=[e.clientX,e.clientY]}

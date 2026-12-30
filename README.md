@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.2.0** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.2.1** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta2). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta2walk). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -31,7 +31,7 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
-## Playable beta 0.2.0
+## Playable beta 0.2.1
 
 The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions, outdoor act finales and decisions with financial, trust and influence consequences. The ending changes with those choices. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 
@@ -43,6 +43,8 @@ The story follows Sasha from age 10 to 36. There are 100 narrative chapters acro
 - New photographic-style facade atlas, gabled roofs on suitable small footprints, better sky and lighting, water texture, detailed interior furniture and spatial game sound effects.
 
 The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. There is no recorded dialogue, multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
+
+On desktop, hold Shift to run. On mobile, tap **Run** on the directional pad to toggle running. Walking and running use distance-matched, grounded foot placement. Both clips are included in the exported GLB character models.
 
 ## Develop
 

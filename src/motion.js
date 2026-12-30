@@ -50,7 +50,34 @@ function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
  return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)
 }
-let lastFrame=performance.now(),hudTime=0,storeTime=0
+let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0
+function isRunning(){return !driving&&!!(keys.shift||mobileRun)}
+function playerSpeed(running){
+ let base=running?3.65+(state.items.includes(2)?.55:0):1.82+(state.items.includes(1)?.25:0)
+ return base*Math.min(1.04,actor.scale.x)*(indoors>=0?.78:1)
+}
+function surfaceHeight(x,z){
+ if(indoors>=0)return Math.abs(x)<=1.88&&z>=.46&&z<=3.9?.0445:0
+ let y=-.02
+ if(Math.abs(x-(archX-3))<=19.5&&Math.abs(z-archZ)<=1.625)y=.033
+ for(let [a,b] of P.courts||[]){
+ if(Math.abs(x-a)<=8.5&&Math.abs(z-b)<=13)y=Math.max(y,.035)
+ if(Math.abs(x-a)<=7.8&&Math.abs(z-b)<=12)y=Math.max(y,.048)
+ }
+ let cx=x-Math.floor(x/cell)*cell,cz=z-Math.floor(z/cell)*cell,ax0=cx<6?-1:0,ax1=cx>cell-6?1:0,az0=cz<6?-1:0,az1=cz>cell-6?1:0
+ for(let ax=ax0;ax<=ax1;ax++)for(let az=az0;az<=az1;az++)for(let [k,w,p,b,l,t,r,d] of grid.get(cellId(x,z)+ax*10000+az)||[]){
+ if(k==='r'||k==='p'||k==='t'){
+ if(x<l-w/2||x>r+w/2||z<t-w/2||z>d+w/2)continue
+ if(nearLine(x,z,p,w/2))y=Math.max(y,k==='r'?.048:k==='p'?.029:.053)
+ }else if(k==='g'&&y<.004&&x>=l&&x<=r&&z>=t&&z<=d&&inside(x,z,p)&&!b.some(o=>inside(x,z,o)))y=.004
+ }
+ return y
+}
+function groundPerson(person,x,z,blob){
+ let y=surfaceHeight(x,z)
+ person.position.set(x,y-.012*person.scale.y,z)
+ if(blob)blob.position.set(x,y+.004,z)
+}
 function frame(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
  if(!shade.hidden){
@@ -60,21 +87,22 @@ function frame(now){
  clock+=dt;season();let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(!driving){if(keys.q)yaw-=dt*2;if(keys.c)yaw+=dt*2}
- let speed=(keys.shift?6.5+(state.items.includes(2)?2:0):3.3+(state.items.includes(1)?.85:0))*(indoors>=0?.72:1)
+ let running=isRunning(),speed=playerSpeed(running)
  let step=speed*dt/(dist(f,r)||1),dx=(f*Math.sin(yaw)+r*Math.cos(yaw))*step,dz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*step
  if(driving)driveFrame(dt,f,r);else if(f||r){
  if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-archX)<2&&Math.abs(pz+dz-archZ)<5.2)&&free(px+dx,pz))px+=dx;if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
- let angle=Math.atan2(dx,dz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-15*dt));stride+=dt*speed*2.4
+ let vx=px-prevX,vz=pz-prevZ,moved=dist(vx,vz);if(moved>1e-6){let angle=Math.atan2(vx,vz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-22*dt));stride+=moved/(actor.scale.x*actor.gaitLength(running))*TAU}
  }
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
  state.pos=[px,pz,yaw]
  animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
- actor.position.set(px,.06,pz);shadowA.position.set(px,.078,pz);shadowA.visible=!driving;actor.pose(f||r?stride:clock,Number(!!(f||r)&&!driving));updateParcel()
+ let moved=driving?0:dist(px-prevX,pz-prevZ)
+ groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,Number(moved>1e-5),running);updateParcel()
  if(buddy){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
- buddy.visible=shadowB.visible=!driving&&free(x,z);buddy.position.set(x,.06,z);buddy.rotation.y=actor.rotation.y;buddy.pose(stride+.4,Number(!!(f||r)));shadowB.position.set(x,.078,z)
+ buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(running))*TAU;buddy.pose(buddyStride,Number(moved>1e-5),running)
  }
  let distance=driving?8.6:indoors>=0?3.15:5.6,h=driving?2.0:actor.scale.y*1.52
  for(let n=.35;n<=distance;n+=.21){
@@ -96,7 +124,14 @@ addEventListener('keydown',e=>{
  if(k=='e')interact();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
-document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onlostpointercapture=()=>keys[b.dataset.key]=false})
+document.querySelectorAll('[data-key]').forEach(b=>{
+ let pointers=new Set(),k=b.dataset.key
+ b.onpointerdown=e=>{e.preventDefault();pointers.add(e.pointerId);b.setPointerCapture(e.pointerId);keys[k]=true;b.classList.add('held')}
+ let release=e=>{pointers.delete(e.pointerId);if(!pointers.size){keys[k]=false;b.classList.remove('held')}}
+ b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release
+})
+$('#run').onclick=()=>{mobileRun=!mobileRun;$('#run').setAttribute('aria-pressed',String(mobileRun));$('#run').textContent=mobileRun?'Running':'Run'}
+addEventListener('blur',()=>document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('held')))
 let touch
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touch=[e.clientX,e.clientY]}
 canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId)||!touch)return;yaw+=(e.clientX-touch[0])*.007;pitch=Math.max(.02,Math.min(.71,pitch+(e.clientY-touch[1])*.004));touch=[e.clientX,e.clientY]}

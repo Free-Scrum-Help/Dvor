@@ -16,5 +16,5 @@ for filename in ['assets/three.min.js','assets/earcut.min.js']:
  web+='<script src="'+filename+'"></script>\n'
 web+='<script>const photoURLs='+json.dumps(photos)+',P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
 for js in ['cast','city','detail','places','game','ui','beta','orsha','activities','drive','navigation','sport','sfx','motion']:
- web+=f'<script src="src/{js}.js?v=beta2"></script>\n'
+ web+=f'<script src="src/{js}.js?v=beta2walk"></script>\n'
 Path('index.html').write_text(web+'</html>')

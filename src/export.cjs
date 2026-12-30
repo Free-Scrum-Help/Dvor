@@ -6,14 +6,22 @@ global.FileReader=class{readAsArrayBuffer(blob){blob.arrayBuffer().then(b=>{this
 vm.runInThisContext(fs.readFileSync(process.argv[2],'utf8'))
 vm.runInThisContext(fs.readFileSync('src/cast.js','utf8')+`
 cast.forEach((name,id)=>{
- let model=character(id,[0,1,2,7].includes(id)?11:22)
- let tracks=[]
- model.traverse(a=>{if(/^(Arm|Leg|Knee|Foot|Elbow|Spine|Head|Hips)/.test(a.name)){
- let times=Array.from({length:17},(_,i)=>i/16),values=[]
- for(let t of times){
- model.pose(t*TAU,1); values.push(...a.quaternion.toArray())}
- tracks.push(new T.QuaternionKeyframeTrack(a.uuid+'.quaternion',times,values))
- }})
- let mesh=model.children[0],scale=model.scale.x;model.remove(mesh);mesh.geometry.scale(scale,scale,scale);mesh.skeleton.bones.forEach(b=>{b.position.multiplyScalar(scale);b.rotation.set(0,0,0)});mesh.updateMatrixWorld(true);mesh.skeleton.calculateInverses();mesh.bind(mesh.skeleton);new T.GLTFExporter().parse(mesh,b=>requireExport(name,b),{binary:true,animations:[new T.AnimationClip('Walk',1,tracks)]})
+ let model=character(id,[0,1,2,7].includes(id)?11:22),mesh=model.children[0],scale=model.scale.x
+ let bones=mesh.skeleton.bones,rest=bones.map(b=>b.position.clone()),hips=bones.find(b=>b.name==='Hips'),animations=[]
+ for(let run of [false,true]){
+  let duration=model.gaitLength(run)/(run?3.65:1.82),times=Array.from({length:33},(_,i)=>duration*i/32),quats=bones.map(()=>[]),positions=[]
+  for(let i=0;i<times.length;i++){
+   model.pose(i/32*TAU,1,run)
+   bones.forEach((bone,j)=>quats[j].push(...bone.quaternion.toArray()))
+   positions.push(hips.position.x*scale,hips.position.y*scale,hips.position.z*scale)
+  }
+  let tracks=bones.map((bone,i)=>new T.QuaternionKeyframeTrack(bone.uuid+'.quaternion',times,quats[i]))
+  tracks.push(new T.VectorKeyframeTrack(hips.uuid+'.position',times,positions))
+  animations.push(new T.AnimationClip(run?'Run':'Walk',duration,tracks))
+ }
+ model.remove(mesh);mesh.geometry.scale(scale,scale,scale)
+ bones.forEach((bone,i)=>{bone.position.copy(rest[i]).multiplyScalar(scale);bone.rotation.set(0,0,0)})
+ mesh.updateMatrixWorld(true);mesh.skeleton.calculateInverses();mesh.bind(mesh.skeleton)
+ new T.GLTFExporter().parse(mesh,b=>requireExport(name,b),{binary:true,animations})
 })`)
 function save(name,b){fs.writeFileSync('models/'+name+'.glb',Buffer.from(b))}

@@ -26,6 +26,6 @@ function updateSound(distanceMoved){
  wind.wg.gain.setTargetAtTime(enabled&&indoors<0?.017:0,t,.25)
  if(!enabled||driving){lastStep=0;return}
  lastStep+=distanceMoved
- if(lastStep>(keys.shift?.87:.66)){lastStep=0;soundBurst('step',.05)}
+ if(lastStep>(actor.scale.x*actor.gaitLength(isRunning())/2)){lastStep=0;soundBurst('step',.05)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&engine){let t=audioContext.currentTime;engine.g.gain.setTargetAtTime(0,t,.04);wind.wg.gain.setTargetAtTime(0,t,.04)}})
