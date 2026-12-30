@@ -50,10 +50,10 @@ function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
  return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)
 }
-let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0
+let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0,runBlend=0,moveBlend=0,velocityX=0,velocityZ=0,lastMotionActor=null
 function isRunning(){return !driving&&!!(keys.shift||mobileRun)}
 function playerSpeed(running){
- let base=running?3.65+(state.items.includes(2)?.55:0):1.82+(state.items.includes(1)?.25:0)
+ let base=running?3.45+(state.items.includes(2)?.55:0):1.62+(state.items.includes(1)?.25:0)
  return base*Math.min(1.04,actor.scale.x)*(indoors>=0?.78:1)
 }
 function surfaceHeight(x,z){
@@ -80,7 +80,7 @@ function groundPerson(person,x,z,blob){
 }
 function footGround(person){
  let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=surfaceHeight(x,z)
- return (i,d)=>{let a=(i*2-1)*.103*sc,b=d*sc;return (surfaceHeight(x+c*a+s*b,z-s*a+c*b)-h)/sc}
+ return (i,d,lateral=(i*2-1)*.103)=>{let a=lateral*sc,b=d*sc;return (surfaceHeight(x+c*a+s*b,z-s*a+c*b)-h)/sc}
 }
 function frame(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
@@ -91,22 +91,37 @@ function frame(now){
  clock+=dt;season();let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(!driving){if(keys.q)yaw-=dt*2;if(keys.c)yaw+=dt*2}
- let running=isRunning(),speed=playerSpeed(running)
- let step=speed*dt/(dist(f,r)||1),dx=(f*Math.sin(yaw)+r*Math.cos(yaw))*step,dz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*step
- if(driving)driveFrame(dt,f,r);else if(f||r){
- if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-archX)<2&&Math.abs(pz+dz-archZ)<5.2)&&free(px+dx,pz))px+=dx;if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
- let vx=px-prevX,vz=pz-prevZ,moved=dist(vx,vz);if(moved>1e-6){let angle=Math.atan2(vx,vz)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-22*dt));stride+=moved/(actor.scale.x*actor.gaitLength(running))*TAU}
+ if(actor!==lastMotionActor){lastMotionActor=actor;velocityX=velocityZ=moveBlend=runBlend=0}
+ let running=isRunning()
+ runBlend+=((running?1:0)-runBlend)*(1-Math.exp(-11*dt))
+ if(runBlend<.001)runBlend=0;if(runBlend>.999)runBlend=1
+ let speed=playerSpeed(false)+(playerSpeed(true)-playerSpeed(false))*runBlend,mag=dist(f,r)||1
+ let vx=(f*Math.sin(yaw)+r*Math.cos(yaw))*speed/mag,vz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*speed/mag
+ let response=1-Math.exp(-(f||r?12:19)*dt)
+ velocityX+=(vx-velocityX)*response;velocityZ+=(vz-velocityZ)*response
+ if(!f&&!r&&dist(velocityX,velocityZ)<.035)velocityX=velocityZ=0
+ let dx=velocityX*dt,dz=velocityZ*dt
+ if(driving){velocityX=velocityZ=0;driveFrame(dt,f,r)}
+ else if(dx||dz){
+  if(!yardSolid(px+dx,pz)&&!(opening()&&state.intro<3&&Math.abs(px+dx-archX)<2&&Math.abs(pz+dz-archZ)<5.2)&&free(px+dx,pz))px+=dx
+  if(!yardSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
+  let X=px-prevX,Z=pz-prevZ,moved=dist(X,Z)
+  if(moved>1e-6){
+   let angle=Math.atan2(X,Z)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-19*dt))
+   stride+=moved/(actor.scale.x*actor.gaitLength(runBlend))*TAU
+  }
  }
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
  state.pos=[px,pz,yaw]
  animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
- let moved=driving?0:dist(px-prevX,pz-prevZ)
- groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,Number(moved>1e-5),running,footGround(actor));updateParcel()
+ let moved=driving?0:dist(px-prevX,pz-prevZ),want=moved>1e-5?Math.min(1,moved/(dt*speed||1)*1.12):0
+ moveBlend+=(want-moveBlend)*(1-Math.exp(-18*dt));if(moveBlend>.985)moveBlend=1;if(moveBlend<.015)moveBlend=0
+ groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,moveBlend,running,footGround(actor),runBlend,clock);updateParcel()
  if(buddy){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
- buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(running))*TAU;buddy.pose(buddyStride,Number(moved>1e-5),running,footGround(buddy))
+ buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(runBlend))*TAU;buddy.pose(buddyStride,moveBlend,running,footGround(buddy),runBlend,clock)
  }
  let distance=driving?8.6:indoors>=0?3.15:(innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
  for(let n=.35;n<=distance;n+=.21){

@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.3.0** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.3.1** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta3orsha). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta31human). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -31,6 +31,12 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## Human locomotion update (0.3.1)
+
+- Replaced the synthetic gait with distance-normalised, retargeted human motion capture for walking and jogging. Natural pelvis height and sway, shoulder counter-rotation, bent arms, heel strikes, foot rolls and relaxed idle breathing are preserved. Foot-contact IK adapts the clips to the player, adult and companions, including uneven terrain.
+- Movement accelerates and settles, blends between walking and jogging, and follows input direction without resetting the gait phase.
+- Motion data: Carnegie Mellon University Graphics Lab Motion Capture Database, NSF grant #0196217, subject 35 trials 35_01 (walk) and 35_25 (run/jog). Data is free for all uses, including games; it may not be resold as a standalone dataset. [CMU database](https://mocap.cs.cmu.edu/) and [BVH conversion mirror](https://github.com/una-dinosauria/cmu-mocap) (Bruce Hahne conversion). Dvor uses retargeted curves only, not the original recording files. Rebuild them with `python src/import_motion.py 35_01.bvh 35_25.bvh` after obtaining the source clips.
+
 ## Orsha realism and character rendering update (0.3.0)
 
 - Fixed the Three.js r128 material's disabled skinning flag. NPCs use the skinning shader; the player and companion use CPU-deformed visible vertex buffers on both mobile and desktop. Walking and running keep planted soles at the local ground surface.
@@ -40,7 +46,7 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 - Terrain data: Copernicus DEM GLO-30, source tile [N54 E030](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N54_00_E030_00_DEM/Copernicus_DSM_COG_10_N54_00_E030_00_DEM.tif). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under the Copernicus DEM licence. Download the tile and run `python src/enrich.py <tile.tif>` after the OSM import. No reference photographs are shipped as landmark textures.
 - References: [Orsha Central](https://trainfoto.ru/photo/76918/), [Jesuit College](https://depositphotos.com/stock-photos/%D0%BE%D1%80%D1%88%D0%B0.html), [St Joseph's Church](https://pikabu.ru/story/fotobrodilka_orsha_belarus_10470988), [Ice Arena](https://izocomplast.ru/kompaniya/nashi-obekti/36-ledovyj-dvorets-v-orshe).
 
-## Playable beta 0.3.0
+## Playable beta 0.3.1
 
 The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions, outdoor act finales and decisions with financial, trust and influence consequences. The ending changes with those choices. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 

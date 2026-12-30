@@ -88,43 +88,107 @@ function character(id,age=22){
  }
  let m=new T.SkinnedMesh(g,cloth);m.name='Body';root.add(m);m.add(bones[0]);m.bind(new T.Skeleton(bones));m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false
  root.scale.setScalar((age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018))
- // In-place gait with a distance-matched stance and a lifted swing.
- // Solve the two leg segments to the ankle target, keeping the sole level
- // during stance. A complete cycle covers gaitLength metres in bind space.
- root.gaitLength=running=>running?1.82:1.18
- root.pose=(t,v,running=false,ground=null)=>{
- v=Math.max(0,Math.min(1,v));let phase=((t/TAU)%1+1)%1,p=Math.sin(t),q=Math.cos(t)
- const span=root.gaitLength(running),stance=running?.45:.60,reach=.791
- let targets=[]
- for(let i=0;i<2;i++){
- let f=(phase+i*.5)%1,z=0,lift=0,tilt=0,planted=f<stance||v===0
- if(v>0){
- if(f<stance)z=span*(stance*.5-f)
- else {let u=(f-stance)/(1-stance),smooth=u*u*(3-2*u)
- z=span*stance*(smooth-.5);lift=(running?.28:.155)*Math.sin(PI*u)**1.45;tilt=.24*Math.sin(TAU*u)}
+ // The gait is sampled from optical human motion capture. Contact-aware
+ // inverse kinematics adapts the recording to this body's proportions and
+ // the actual pavement height, rather than copying the mocap root travel.
+ const walk=capturedGait.walk,jog=capturedGait.run,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
+ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),E=(x,y,z)=>new T.Euler(x,y,z,'YXZ')
+ const point=i=>V(...rest[i]),vector=(i,j)=>point(j).sub(point(i))
+ const upperLeg=legs.map((l,i)=>vector(l,knees[i])),lowerLeg=knees.map((k,i)=>vector(k,feet[i]))
+ const hipOffsets=legs.map(l=>vector(hip,l))
+ const upperArm=arms.map((a,i)=>vector(a,hands[i])),lowerArm=arms.map((_,i)=>V((i*2-1)*.016,-.333,.091))
+ const sole=[[],[]],attr=g.attributes
+ for(let j=0;j<attr.position.count;j++){
+  const i=feet.indexOf(attr.skinIndex.getX(j));if(i<0||attr.skinWeight.getX(j)<.999)continue
+  sole[i].push(V().fromBufferAttribute(attr.position,j).sub(point(feet[i])))
  }
- targets.push({z:z*v,y:.103+lift*v+(ground?ground(i,z*v):0),tilt:tilt*v,planted})
+ const footQ=[Q(),Q()],supportTemp=V()
+ function sample(track,phase){
+  let f=((phase%1+1)%1)*track.length,i=Math.floor(f),u=f-i,a=track[i%track.length],b=track[(i+1)%track.length]
+  return a.map((n,j)=>lerp(n,b[j],u))
  }
- // A slightly flexed pelvis guarantees both ankle targets are reachable.
- let originY=.894-(running?.067:.044)*v
- for(let target of targets)originY=Math.min(originY,target.y+Math.sqrt(Math.max(.001,reach**2-target.z**2)))
- bones[hip].position.set(0,originY+.016,0);bones[hip].rotation.set(0,0,0)
- bones[back].rotation.set((running?.19:.045)*v+Math.sin(t*1.9)*.007,.11*p*v,.017*q*v)
- bones[head].rotation.set(-(running?.09:.02)*v,Math.sin(t*.63+id)*.09-.065*p*v,0)
- for(let i=0;i<2;i++){
- let s=2*i-1,target=targets[i],upper=rest[knees[i]][1]-rest[legs[i]][1],upperZ=rest[knees[i]][2]-rest[legs[i]][2]
- let lower=rest[feet[i]][1]-rest[knees[i]][1],lowerZ=rest[feet[i]][2]-rest[knees[i]][2]
- let L1=Math.hypot(upper,upperZ),L2=Math.hypot(lower,lowerZ),down=originY-target.y
- let d=Math.min(L1+L2-.0001,Math.hypot(down,target.z))
- let alpha=Math.atan2(target.z,down)+Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))))
- let beta=Math.atan2(target.z-L1*Math.sin(alpha),down-L1*Math.cos(alpha))
- let thigh=Math.atan2(upperZ,-upper)-alpha,shin=Math.atan2(lowerZ,-lower)-beta-thigh
- bones[legs[i]].rotation.set(thigh,0,0);bones[knees[i]].rotation.set(shin,0,0)
- bones[feet[i]].rotation.set(-thigh-shin+target.tilt,0,0)
- bones[arms[i]].rotation.set(-s*p*v*(running?.83:.44)+.08,0,s*.05)
- bones[hands[i]].rotation.x=running?-.96:-.18-v*.18
+ function blendTrack(track,phase,mix){
+  let a=sample(walk[track],phase),b=sample(jog[track],phase);return a.map((n,j)=>lerp(n,b[j],mix))
  }
- root.gait={phase,targets,running,v}
+ // Foot roll pivots at the lowest point of the real shoe geometry; its
+ // flat-space projection is stationary throughout stance.
+ function contact(i,pitch,yaw){
+  let q=Q().setFromEuler(E(pitch,yaw,0)),min=Infinity,pivot=null
+  for(let r of sole[i]){supportTemp.copy(r).applyQuaternion(q);if(supportTemp.y<min){min=supportTemp.y;pivot=r}}
+  let rotated=pivot.clone().applyQuaternion(q)
+  return {q,dy:.012-min,dx:pivot.x-rotated.x,dz:pivot.z-rotated.z,pivot:pivot.clone()}
+ }
+ function redirect(restDir,parentQ,desired){
+  let current=restDir.clone().normalize().applyQuaternion(parentQ),dest=desired.clone().normalize()
+  return Q().setFromUnitVectors(current,dest).multiply(parentQ)
+ }
+ root.gaitLength=running=>lerp(walk.length,jog.length,Number(running))
+ root.pose=(t,v,running=false,ground=null,runMix=Number(running),idleClock=t)=>{
+  v=Math.max(0,Math.min(1,v));runMix=Math.max(0,Math.min(1,runMix));const phase=((t/TAU)%1+1)%1
+  const length=root.gaitLength(runMix),stance=lerp(walk.stance,jog.stance,runMix),targets=[]
+  let body=blendTrack('body',phase,runMix)
+  for(let i=0;i<2;i++){
+   let side=i*2-1,f=(phase+i*.5)%1,track=i?'right':'left'
+   let trackAt=h=>blendTrack(track,h-i*.5,runMix)
+   let r=trackAt(f),start=trackAt(0),finish=trackAt(stance)
+   let yaw=side*.09,tilt=a=>{let p=Math.max(-.45,Math.min(lerp(1.05,1.32,runMix),a[3]-.035));return Math.abs(p)<.075?0:p}
+   let c=contact(i,tilt(r)*v,yaw),c0=contact(i,tilt(start)*v,yaw),c1=contact(i,tilt(finish)*v,yaw)
+   let sideX=a=>side*Math.max(.065,Math.min(.15,.097+(Math.abs(a[0])-.07)*.62))
+   let x0=sideX(start)-c0.dx,z0=start[1]-c0.dz,planted=f<stance||v===0
+   // Exact distance-matched contact reference, including heel-to-toe roll.
+   let x=x0+c.dx,z=z0-length*f+c.dz,lift=0
+   if(f>=stance){
+    let u=smooth((f-stance)/(1-stance)),gate=smooth((f-stance)/.07)*smooth((1-f)/.10)
+    x=sideX(r)+lerp(x0+c1.dx-sideX(finish),0,u)
+    z=r[1]+lerp(z0-length*stance+c1.dz-finish[1],0,u)
+    lift=Math.min(lerp(.12,.27,runMix),r[2])*gate
+   }
+   x=lerp(side*.103,x,v);z=lerp(side*.014,z,v)
+   let y=c.dy+lift*v+(ground?ground(i,z,x):0)
+   targets.push({x,y,z,pitch:tilt(r)*v,planted,correctionZ:c.dz,correctionX:c.dx,pivot:c.pivot,localContact:c.q})
+   footQ[i].copy(c.q)
+  }
+  // Real pelvis sway, vertical spring and counter-rotating shoulders.
+  let hipYaw=body[0]*v,hipRoll=body[1]*v,hipPitch=lerp(.012,.065,runMix)*v
+  let bodyPitch=body[3]*v,bodyYaw=body[2]*v,bodyRoll=body[4]*v
+  let sway=body[6]*v,breath=.003*Math.sin(idleClock*2.35+id)*(1-v)
+  const pelvisQ=Q().setFromEuler(E(hipPitch,hipYaw,hipRoll))
+  let hipY=lerp(.887,.854,runMix*v)+body[5]*v+breath
+  // Determine the highest pelvis that makes both ankle targets reachable.
+  for(let i=0;i<2;i++){
+   let off=hipOffsets[i].clone().applyQuaternion(pelvisQ),target=targets[i],dX=target.x-sway-off.x,dZ=target.z-off.z
+   let reach=upperLeg[i].length()+lowerLeg[i].length()-.002
+   hipY=Math.min(hipY,target.y+Math.sqrt(Math.max(.003,reach*reach-dX*dX-dZ*dZ))-off.y)
+  }
+  bones[hip].position.set(sway,hipY,0);bones[hip].quaternion.copy(pelvisQ)
+  let chestQ=Q().setFromEuler(E(bodyPitch+breath,bodyYaw,bodyRoll))
+  bones[back].quaternion.copy(pelvisQ.clone().invert().multiply(chestQ))
+  let headQ=Q().setFromEuler(E(bodyPitch*.32,bodyYaw*.20+.018*Math.sin(idleClock*1.1+id),bodyRoll*.15))
+  bones[head].quaternion.copy(chestQ.clone().invert().multiply(headQ))
+  for(let i=0;i<2;i++){
+   const target=targets[i],side=i*2-1
+   const ankle=V(target.x,target.y,target.z),start=bones[hip].position.clone().add(hipOffsets[i].clone().applyQuaternion(pelvisQ))
+   let delta=ankle.clone().sub(start),d=Math.max(.001,delta.length()),dir=delta.clone().divideScalar(d)
+   let L1=upperLeg[i].length(),L2=lowerLeg[i].length(),reach=Math.min(d,L1+L2-.00005)
+   let along=(L1*L1-L2*L2+reach*reach)/(2*reach),bend=Math.sqrt(Math.max(0,L1*L1-along*along))
+   let pole=V(side*.065,0,1).applyQuaternion(pelvisQ);pole.addScaledVector(dir,-pole.dot(dir)).normalize()
+   let knee=start.clone().addScaledVector(dir,along).addScaledVector(pole,bend)
+   let thighQ=redirect(upperLeg[i],pelvisQ,knee.clone().sub(start)),shinQ=redirect(lowerLeg[i],thighQ,ankle.clone().sub(knee))
+   bones[legs[i]].quaternion.copy(pelvisQ.clone().invert().multiply(thighQ))
+   bones[knees[i]].quaternion.copy(thighQ.clone().invert().multiply(shinQ))
+   bones[feet[i]].quaternion.copy(shinQ.clone().invert().multiply(footQ[i]))
+   // Retarget the captured shoulder/elbow vectors instead of swinging rigid
+   // arms on one hinge. The relaxed idle blend keeps a slight elbow bend.
+   let r=blendTrack(i?'right':'left',phase,runMix)
+   let upper=V(side*.17,-.98,0).lerp(V(r[4],r[5],r[6]),v)
+   let lower=V(side*.025,-.97,.23).lerp(V(r[7],r[8],r[9]),v)
+   // Keep the arms outside the coat throughout the cycle.
+   upper.x=side*Math.max(.055,side*upper.x);lower.x=Math.max(-.62,Math.min(.62,lower.x))
+   let armQ=redirect(upperArm[i],chestQ,upper),elbowQ=redirect(lowerArm[i],armQ,lower)
+   bones[arms[i]].quaternion.copy(chestQ.clone().invert().multiply(armQ))
+   bones[hands[i]].quaternion.copy(armQ.clone().invert().multiply(elbowQ))
+  }
+  root.gait={phase,targets,running,v,runMix,stance,length}
  }
  root.pose(0,0);return root
 }
