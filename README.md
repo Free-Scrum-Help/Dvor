@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.2.1** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.3.0** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta2walk). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta3orsha). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -31,7 +31,16 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
-## Playable beta 0.2.1
+## Orsha realism and character rendering update (0.3.0)
+
+- Fixed the Three.js r128 material's disabled skinning flag. NPCs use the skinning shader; the player and companion use CPU-deformed visible vertex buffers on both mobile and desktop. Walking and running keep planted soles at the local ground surface.
+- The city uses 16,692 mapped building footprints. Building use and documented heights are imported from OpenStreetMap; where tags are absent, height and type are inferred from the footprint. Detached homes, garages, factories, commercial/public buildings and apartment blocks now have separate facade materials.
+- The complete mapped extent uses a smoothed Copernicus GLO-30 elevation grid in the same UTM frame as the roads and buildings. Streets, railways, character motion, traffic, entrances and world props follow terrain. The fictional opening courtyard and courts have level foundations for gameplay.
+- Orsha Central, the Jesuit College, St Joseph's Church and the Ice Arena have bespoke original external models at their mapped footprints, informed by architectural reference images. Named street signs and rail sleepers/rails use mapped real routes. Landmark models and untagged facades remain approximations, not survey-grade digital twins. Existing quest venues are fictional and unchanged.
+- Terrain data: Copernicus DEM GLO-30, source tile [N54 E030](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N54_00_E030_00_DEM/Copernicus_DSM_COG_10_N54_00_E030_00_DEM.tif). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under the Copernicus DEM licence. Download the tile and run `python src/enrich.py <tile.tif>` after the OSM import. No reference photographs are shipped as landmark textures.
+- References: [Orsha Central](https://trainfoto.ru/photo/76918/), [Jesuit College](https://depositphotos.com/stock-photos/%D0%BE%D1%80%D1%88%D0%B0.html), [St Joseph's Church](https://pikabu.ru/story/fotobrodilka_orsha_belarus_10470988), [Ice Arena](https://izocomplast.ru/kompaniya/nashi-obekti/36-ledovyj-dvorets-v-orshe).
+
+## Playable beta 0.3.0
 
 The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions, outdoor act finales and decisions with financial, trust and influence consequences. The ending changes with those choices. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 

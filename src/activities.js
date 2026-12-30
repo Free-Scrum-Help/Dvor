@@ -134,7 +134,7 @@ function updateParcel(){
  if(kind!==carrySig){parcelGroup.clear();carrySig=kind;if(kind)prop(parcelGroup,kind,'#b2a270',.82)}
  parcelGroup.visible=!!kind&&!driving
  if(parcelGroup.visible){let a=actor.rotation.y,r=.39*actor.scale.y
- parcelGroup.position.set(px+Math.sin(a)*r,.72*actor.scale.y,pz+Math.cos(a)*r);parcelGroup.rotation.y=a}
+ parcelGroup.position.set(px+Math.sin(a)*r,surfaceHeight(px,pz)+.72*actor.scale.y,pz+Math.cos(a)*r);parcelGroup.rotation.y=a}
 }
 // Fictional business progression. Profits are paid for operating completed
 // jobs rather than for leaving the game open or repeatedly opening a menu.

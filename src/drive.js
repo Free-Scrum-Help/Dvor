@@ -53,7 +53,7 @@ function allowedCar(x,z,a){
 }
 function showCar(){
  carGroup.visible=!!state.car&&indoors<0&&dist(px-state.car[0],pz-state.car[1])<190
- if(state.car){carGroup.position.set(state.car[0],.045,state.car[1]);carGroup.rotation.y=state.car[2]}
+ if(state.car){carGroup.position.set(state.car[0],terrainY(state.car[0],state.car[1])+.048,state.car[1]);carGroup.rotation.y=state.car[2]}
 }
 function locateCar(){
  if(driving)return toast('You are already driving')

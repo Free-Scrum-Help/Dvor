@@ -11,7 +11,7 @@ def run(b,mobile):
  p.get_by_text('Play story',exact=True).click()
  p.evaluate("()=>{renderer.setPixelRatio(.65);renderer.shadowMap.enabled=false;resize();state.roam=true;outside(archX-16,archZ,Math.PI/2)}")
  def step(running):
-  p.evaluate("window.gaitStart=[px,pz,stride]")
+  p.evaluate("window.gaitStart=[px,pz,stride];window.initialMesh=Array.from(actor.cpuMesh.geometry.attributes.position.array)")
   if mobile:
    if running:p.locator('#run').tap()
    assert p.locator('#run').get_attribute('aria-pressed')==('true' if running else 'false')
@@ -23,11 +23,13 @@ def run(b,mobile):
    p.keyboard.down('w')
   try:
    p.wait_for_function('Math.hypot(px-gaitStart[0],pz-gaitStart[1])>.65&&actor.gait.v===1',timeout=90000)
-   result=p.evaluate("""()=>{let m=actor.children[0],o=new T.Vector3(),height=surfaceHeight(px,pz),f=m.skeleton.bones.map((b,i)=>b.name.startsWith('Foot')?i:-1).filter(i=>i>=0);actor.updateMatrixWorld(true);m.skeleton.update();let min=[Infinity,Infinity];for(let j=0;j<m.geometry.attributes.position.count;j++){let k=f.indexOf(m.geometry.attributes.skinIndex.getX(j));if(k<0)continue;o.fromBufferAttribute(m.geometry.attributes.position,j);m.boneTransform(j,o);min[k]=Math.min(min[k],actor.position.y+o.y*actor.scale.y-height)}return {running:actor.gait.running,planted:actor.gait.targets.map(t=>t.planted),sole:min,stride:stride-gaitStart[2],speed:playerSpeed(isRunning())}}""")
+   result=p.evaluate("""()=>{let m=actor.children[0],display=actor.cpuMesh,o=new T.Vector3(),height=surfaceHeight(px,pz),f=m.skeleton.bones.map((b,i)=>b.name.startsWith('Foot')?i:-1).filter(i=>i>=0);actor.updateMatrixWorld(true);let min=[Infinity,Infinity],diff=0;for(let j=0;j<m.geometry.attributes.position.count;j++){let k=f.indexOf(m.geometry.attributes.skinIndex.getX(j));if(k<0)continue;o.fromBufferAttribute(display.geometry.attributes.position,j);diff=Math.max(diff,Math.hypot(o.x-initialMesh[j*3],o.y-initialMesh[j*3+1],o.z-initialMesh[j*3+2]));display.localToWorld(o);min[k]=Math.min(min[k],o.y-height)}return {running:actor.gait.running,planted:actor.gait.targets.map(t=>t.planted),sole:min,stride:stride-gaitStart[2],speed:playerSpeed(isRunning()),rendered:display.visible&&!m.visible&&display.isMesh&&actor.visible&&display.geometry.attributes.position.version>0,diff,npcSkin:m.material.skinning}}""")
+   assert result['rendered'] and result['diff']>.07 and result['npcSkin'],result
    assert result['running']==running and result['stride']>0,result
    for k,planted in enumerate(result['planted']):
     if planted:assert abs(result['sole'][k])<.004,result
    print(('Touch' if mobile else 'Desktop'),result,flush=True)
+   if mobile:p.screenshot(path='/tmp/dvor-mobile-'+('run' if running else 'walk')+'.png')
   finally:
    if mobile:c.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
    else:

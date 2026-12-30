@@ -1,7 +1,6 @@
 // All world-space texture scales are in metres.
 const photos={},surfaces={},streetDetail=group(city),fleet=group(city)
 let skyDome,traffic=[],rain,elapsed=0
-function seeded(n){return ()=>((n=(1664525*n+1013904223)>>>0)/4294967296)}
 function tiled(name,u,v,col='#ffffff'){
  let key=[name,u,v,col].join()
  if(!surfaces[key]){
@@ -15,7 +14,7 @@ async function loadSurfaces(){
  await Promise.all(Object.entries(photoURLs).map(async([name,url])=>{
  let a=await loader.loadAsync(url);a.encoding=T.sRGBEncoding;a.anisotropy=4;a.wrapS=a.wrapT=T.RepeatWrapping;photos[name]=a
  }))
- ground.material=tiled('grass_ground',123,123,'#b9ad89')
+ ground.material=tiled('grass_ground',1,1,'#b9ad89')
  box(yard,tiled('concrete_pavement',11,1),-3,.013,0,39,.04,3.25).receiveShadow=true
  for(let side of [-1,1])box(yard,'#928778',-3,.026,side*1.69,39,.06,.13)
  barkMat.map=photos.bark_brown_01;barkMat.color.set(0xffffff);barkMat.needsUpdate=true
@@ -83,12 +82,12 @@ function landscape(wanted,x,z,trees){
  function grow(a,b,h,seed){
  if(inCourt(a,b))return
  let R=seeded(seed),tone=['#b68b40','#8a762e','#f4ac43','#c26721','#967347','#bba554'][Math.floor(R()*6)]
- instance(wood,a,h*.39,b,.032*h,h*.78,.034*h,0,.024,.025,'#f4ece1')
+ let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.032*h,h*.78,.034*h,0,.024,.025,'#f4ece1')
  let near=dist(a-x,b-z)<65
  for(let j=0;j<(near?10:4);j++){
  let angle=j*2.4+R()*.47,r=h*(.08+R()*.24),u=Math.sin(angle),v=Math.cos(angle),top=h*(.51+R()*.36)
- if(near)instance(wood,a+u*r*.46,top-h*.12,b+v*r*.46,.009*h,Math.hypot(r,h*.24),.008*h,angle,Math.atan2(r,h*.24),0,'#ab987b')
- for(let k=0;k<2;k++)instance(leaves,a+r*u,top,b+r*v,h*.52,h*.56,1,angle+k*1.88,R()*.94-.47,(R()-.5)*1.93,tone)
+ if(near)instance(wood,a+u*r*.46,base+top-h*.12,b+v*r*.46,.009*h,Math.hypot(r,h*.24),.008*h,angle,Math.atan2(r,h*.24),0,'#ab987b')
+ for(let k=0;k<2;k++)instance(leaves,a+r*u,base+top,b+r*v,h*.52,h*.56,1,angle+k*1.88,R()*.94-.47,(R()-.5)*1.93,tone)
  }
  }
  for(let [a,b,s] of trees.slice(0,260))grow(a,b,4.3+s*1.45,Math.abs(Math.floor(a*12+b*53)))
@@ -101,7 +100,8 @@ function landscape(wanted,x,z,trees){
  if(blocked(u,v)||dist(u-yard.position.x,v-yard.position.z)<25||P.venues.some(p=>dist(p[0]-u,p[1]-v)<9))continue
  if(R()<.61){grow(u,v,5+R()*4,Math.abs(Math.round(u*53+v)));count++}
  }
- for(let [kind,h,p,id,l,t,r,d] of wanted){
+ for(let row of wanted){
+ let [kind,h,p,id,l,t,r,d]=row
  if(kind==='r'&&h>=7&&id===0){
  for(let i=1;i<p.length&&cars.length<60;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
@@ -110,16 +110,16 @@ function landscape(wanted,x,z,trees){
  }
  }
  if(kind!='b'||r<x-120||l>x+120||d<z-120||t>z+120)continue
- let levels=Math.max(1,Math.round(h/3.1)),dy=h/levels
+ let base=foundation(row),levels=Math.max(1,Math.round(h/3.1)),dy=h/levels
  for(let i=1;i<p.length;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
  if(L<3.4)continue
  let dx=(u-a)/L,dz=(v-b)/L,nx=-dz,nz=dx,angle=-Math.atan2(dz,dx)
  if(inside((a+u)/2+nx*.1,(b+v)/2+nz*.1,p)){nx=-nx;nz=-nz}
- function block(s,y,n,w,H,D,col){instance(facades,a+dx*s+nx*n,y,b+dz*s+nz*n,w,H,D,angle,0,0,col)}
+ function block(s,y,n,w,H,D,col){instance(facades,a+dx*s+nx*n,base+y,b+dz*s+nz*n,w,H,D,angle,0,0,col)}
  block(L/2,.34,.04,L,.69,.12,'#746e64')
  block(L/2,h+.11,.05,L+.13,.28,.26,'#b2aba1')
- if(h<7){
+ if(h<7||row.style!=='apartment'){
  continue
  }
  if(L<7)continue
@@ -173,16 +173,16 @@ function streetCars(segments){
  box(g,'#ccccbc',0,.625,2.119,.51,.116,.036)
  shadow(g,0,0,1.38).scale.set(1.35,2.56,1)
  let distance=3+R()*(L-6)
- g.position.set(a+dx*distance-dz*offset,.04,b+dz*distance+dx*offset)
+ let X=a+dx*distance-dz*offset,Z=b+dz*distance+dx*offset;g.position.set(X,terrainY(X,Z)+.048,Z)
  if(moving)traffic.push({g,a,b,dx,dz,L,distance})
  }
 }
 function outsideLife(t,dt){
  if(indoors>=0)return
- skyDome.position.set(px,-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
+ skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
  for(let q of traffic){
  q.distance+=dt*7.5;if(q.distance>q.L-2)q.distance=2
- q.g.position.set(q.a+q.dx*q.distance-q.dz*1.54,.04,q.b+q.dz*q.distance+q.dx*1.54)
+ let X=q.a+q.dx*q.distance-q.dz*1.54,Z=q.b+q.dz*q.distance+q.dx*1.54;q.g.position.set(X,terrainY(X,Z)+.048,Z)
  }
 }
 function furnishRoom(v){

@@ -1,3 +1,4 @@
+function seeded(n){return ()=>((n=(1664525*n+1013904223)>>>0)/4294967296)}
 const canvas=document.querySelector('#world'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.outputEncoding=T.sRGBEncoding
 let scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.045,540)
@@ -7,7 +8,7 @@ const roomLights=group(scene);roomLights.visible=false;for(let x of [-3,0,3]){le
 scene.background=new T.Color('#c2d8e5');scene.fog=new T.FogExp2('#c2d8e5',.0049)
 function resize(){let w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 resize();addEventListener('resize',resize)
-const ground=box(city,'#7c8352',0,-.11,0,930,.18,930)
+const ground=new T.Mesh(new T.BufferGeometry(),mat('#7c8352'));city.add(ground)
 function texture(w,h,fn){let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 function facade(i){
  let color=['#e6dcc4','#c7c7bc','#deb393','#a8b9bc','#c1b9ac','#d1ad98'][i]
@@ -39,11 +40,47 @@ function facade(i){
 }
 let mats=Array.from({length:6},(_,j)=>facade(j))
 for(let c of ['#6c7273','#606568','#bfb9ac','#84a469','#5794a7','#514d48','#dcd8bf','#5c8349','#786049','#9db86d','#b2bd83'])mats.push(new T.MeshLambertMaterial({color:new T.Color(c).convertSRGBToLinear(),side:T.DoubleSide}))
+
+// Materials are keyed by actual OSM use, with inferred types only where tags
+// are absent. Each type has its own scale and fenestration.
+const styleIds={}
+function styleFacade(style,color,windowColor='#59717b'){
+ let tex=texture(256,256,c=>{
+  c.fillStyle=color;c.fillRect(0,0,256,256)
+  let r=seeded(323+style.length)
+  for(let i=0;i<2200;i++){c.fillStyle=i%2?'#00000009':'#ffffff09';c.fillRect(r()*256,r()*256,2+r()*13,1+r()*5)}
+  if(['house','religious','college','station','public','church'].includes(style)){
+   const brick=['house','college'].includes(style)
+   if(brick)for(let y=0;y<256;y+=16){c.fillStyle='#efe4ca22';c.fillRect(0,y,256,1);for(let x=(y%32?16:0);x<256;x+=32)c.fillRect(x,y,1,16)}
+   let arched=['religious','church','college','station'].includes(style)
+   for(let x of [68,188]){
+    c.fillStyle='#4b433b33';c.fillRect(x-35,65,70,122);c.fillStyle='#e7e2d2';c.fillRect(x-33,61,66,119)
+    c.fillStyle=windowColor;if(arched){c.beginPath();c.arc(x,78,27,PI,TAU);c.fill();c.fillRect(x-27,78,54,94)}else c.fillRect(x-27,68,54,104)
+    c.fillStyle='#e2ded1';c.fillRect(x-2,66,4,107);c.fillRect(x-27,118,54,4);c.fillRect(x-38,178,76,6)
+    if(style==='house'){c.fillStyle='#bec6b2';c.fillRect(x-29,66,5,111)}
+   }
+   c.fillStyle='#716c62';c.fillRect(0,230,256,26)
+  }else if(style==='garage'){
+   c.fillStyle='#777b75';c.fillRect(20,34,216,216);for(let y=41;y<250;y+=17){c.fillStyle='#535b59';c.fillRect(20,y,216,2)}c.fillStyle='#343b3c';c.fillRect(120,34,3,216);c.fillRect(105,144,12,4);c.fillRect(140,144,12,4)
+  }else if(style==='industrial'){
+   c.fillStyle='#777b79';c.fillRect(0,6,256,14);c.fillRect(0,219,256,37)
+   for(let x=10;x<250;x+=48){c.fillStyle='#a1b0ae';c.fillRect(x,57,38,86);c.fillStyle='#536471';c.fillRect(x+4,62,30,74);c.fillStyle='#d3d4c7';c.fillRect(x+18,60,2,78);c.fillRect(x+4,103,30,2)}
+  }else{
+   c.fillStyle='#384d5a';c.fillRect(9,43,238,167);for(let x=15;x<250;x+=58){c.fillStyle='#728e99';c.fillRect(x,47,51,158);c.fillStyle='#d5dad3';c.fillRect(x,43,4,167);c.fillRect(x,132,51,3)}
+   c.fillStyle='#deded2';c.fillRect(0,11,256,23);c.fillRect(0,216,256,30)
+  }
+ })
+ styleIds[style]=mats.length;mats.push(new T.MeshLambertMaterial({map:tex,side:T.DoubleSide}))
+}
+for(let [s,c,w] of [['house','#bda489','#536e80'],['garage','#ada698'],['industrial','#c2c6be'],['public','#e1d8c6'],['shop','#d4d0c3'],['religious','#ede5cd'],['church','#e2cfad'],['college','#eee0b9'],['station','#e8d9b4'],['bus','#b7c3ca'],['arena','#a6b8bf']])styleFacade(s,c,w)
+function styleMaterial(style,id){return style==='apartment'?Math.abs(id)%6:styleIds[style]??styleIds.public}
+function styleRoof(style){return style==='house'?14:style==='garage'||style==='industrial'?11:6}
 const grid=new Map(),loaded=new Map(),cell=100,cellId=(x,z)=>Math.floor(x/cell)*10000+Math.floor(z/cell)
-let worldRows,major=[],footpaths=[]
+let worldRows,major=[],footpaths=[],buildingsById=new Map()
 function indexWorld(rows){
  worldRows=rows
- for(let row of rows){
+ for(let [ri,row] of rows.entries()){
+  if(row[0]==='b'){buildingsById.set(row[3],row);row.style=cityDetail.styles[row[3]]||'public';row.realName=cityDetail.names[row[3]]||'';row[1]=cityDetail.heights[row[3]]??row[1]}else if(cityDetail.roads[ri]) [row.realName,row.roadType]=cityDetail.roads[ri]
   let [k,h,p,b]=row,x=Infinity,y=Infinity,X=-Infinity,Y=-Infinity
   for(let a of p){x=Math.min(x,a[0]);X=Math.max(X,a[0]);y=Math.min(y,a[1]);Y=Math.max(Y,a[1])}
   row.push(x,y,X,Y)
@@ -59,7 +96,7 @@ function blocked(x,z,height=0,buildOnly=false){
  let rows=grid.get(cellId(x,z))||[],wet=false
  for(let [k,h,p,b,l,t,r,d] of rows){
  if(x<l||z<t||x>r||z>d)continue
- if(k=='b'&&h>height&&inside(x,z,p))return true
+ if(k=='b'&&(!buildOnly||h+terrainY((l+r)/2,(t+d)/2)>height)&&inside(x,z,p))return true
  if(!buildOnly&&k=='w'&&inside(x,z,p)&&!b.some(q=>inside(x,z,q)))wet=true
  }
  if(wet)return !rows.some(([k,h,p])=>(k=='r'||k=='p')&&nearLine(x,z,p,h/2+.5))
@@ -68,41 +105,59 @@ function blocked(x,z,height=0,buildOnly=false){
 function stream(x,z){
  let wanted=new Set(),parts=Array.from(mats,()=>[[],[]])
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
- function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m<6)parts[m][1].push(0,0,1,0,1,1)}
- function quad(m,a,b,c,d,u=1,v=1){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m<6)parts[m][1].push(0,0,u,0,u,v,0,0,u,v,0,v)}
+ function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
+ function quad(m,a,b,c,d,u=1,v=1){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m<6||m>=17)parts[m][1].push(0,0,u,0,u,v,0,0,u,v,0,v)}
  let trees=[]
  function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
- for(let [k,h,p,b,l,t,r,d] of wanted){
+ for(let row of wanted){
+ let [k,h,p,b,l,t,r,d]=row,style=row.style,base=k==='b'?foundation(row):0
  if(k=='r'||k=='p'||k=='t'){
   for(let i=1;i<p.length;i++){
    let [a,c]=p[i-1],[e,f]=p[i],u=e-a,v=f-c,L=Math.hypot(u,v);if(L<.05)continue
    let A=-v*h*.5/L,B=u*h*.5/L,y=k=='r'?.048:k=='t'?.053:.029
-   quad(k=='r'?7:k=='p'?8:11,[a+A,y,c+B],[e+A,y,f+B],[e-A,y,f-B],[a-A,y,c-B])
-   if(k=='p'&&L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L])
-   if(k=='r'&&h>=7)for(let j=0;j<L-3;j+=7){
-    let X=a+u*j/L,Z=c+v*j/L
-    quad(12,[X,.057,Z],[X+u*3/L,.057,Z+v*3/L],[X+u*3/L+.035*A,.057,Z+v*3/L+.035*B],[X+.035*A,.057,Z+.035*B])
+   let count=Math.max(1,Math.ceil(L/7)),m=k==='r'?7:k==='p'?8:11
+   const pt=(q,n,Y)=>{let X=a+u*q+A*n,Z=c+v*q+B*n;return [X,terrainY(X,Z)+Y,Z]}
+   for(let j=0;j<count;j++){
+    let q=j/count,Q=(j+1)/count
+    quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
+    if(k==='r'&&h>=7&&row.roadType!=='residential'&&row.roadType!=='unclassified')quad(12,pt(q,0,.063),pt(q+(Q-q)*.44,0,.063),pt(q+(Q-q)*.44,.032,.063),pt(q,.032,.063))
+    if(k==='t'){
+     for(let side of [-.56,.56])quad(6,pt(q,side,.119),pt(Q,side,.119),pt(Q,side+.065,.119),pt(q,side+.065,.119))
+     for(let j2=0;j2<Math.ceil(L/count/1.1);j2++){let r=q+j2*1.1/L;if(r>=Q)break;quad(14,pt(r,-.94,.085),pt(Math.min(Q,r+.2/L),-.94,.085),pt(Math.min(Q,r+.2/L),.94,.085),pt(r,.94,.085))}
+    }
+    if(b===1&&k==='r')for(let side of [-1,1])quad(6,pt(q,side,.36),pt(Q,side,.36),pt(Q,side,.05),pt(q,side,.05))
    }
+   if(k=='p'&&L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L])
   }continue
  }
  let hole=k=='b'?[]:b,coords=p.flat(),indices=[]
  for(let ring of hole){indices.push(coords.length/2);for(let q of ring)coords.push(...q)}
- let e=earcut(coords,indices),top=k=='b'?h:k=='w'?.021:.004
- for(let i=0;i<e.length;i+=3){let a=e[i]*2,c=e[i+1]*2,f=e[i+2]*2;tri(k=='b'?6:k=='w'?10:9,[coords[a],top,coords[a+1]],[coords[c],top,coords[c+1]],[coords[f],top,coords[f+1]])}
+ let e=k==='g'?[]:earcut(coords,indices),top=k==='b'?base+h:.16
+ function waterTri(a,b,c,depth=0){
+  if(Math.min(a[0],b[0],c[0])>x+480||Math.max(a[0],b[0],c[0])<x-480||Math.min(a[1],b[1],c[1])>z+480||Math.max(a[1],b[1],c[1])<z-480)return
+  let d=[dist(a[0]-b[0],a[1]-b[1]),dist(b[0]-c[0],b[1]-c[1]),dist(c[0]-a[0],c[1]-a[1])],i=d.indexOf(Math.max(...d))
+  if(d[i]>14&&depth<22){let v=[a,b,c],p=v[i],q=v[(i+1)%3],r=v[(i+2)%3],mid=[(p[0]+q[0])/2,(p[1]+q[1])/2];waterTri(p,mid,r,depth+1);waterTri(mid,q,r,depth+1);return}
+  tri(10,...[a,b,c].map(([X,Z])=>[X,terrainY(X,Z)+.024,Z]))
+ }
+ for(let i=0;i<e.length;i+=3){let a=e[i]*2,c=e[i+1]*2,f=e[i+2]*2;
+  if(k==='b')tri(styleRoof(style),[coords[a],top,coords[a+1]],[coords[c],top,coords[c+1]],[coords[f],top,coords[f+1]])
+  else waterTri([coords[a],coords[a+1]],[coords[c],coords[c+1]],[coords[f],coords[f+1]])
+ }
  if(k=='b'){
  // Gabled roofs for compact rectangular low-rise residential buildings.
- if(p.length===5&&h>=2.7&&h<4.8){
+ if(p.length===5&&style==='house'){
  let pts=p.slice(0,4),E=pts.map((a,i)=>dist(a[0]-pts[(i+1)%4][0],a[1]-pts[(i+1)%4][1]))
  if(Math.min(...E)>3&&Math.max(...E)<24&&Math.min(...E)*Math.max(...E)>38){
  let j=E[0]>=E[1]?0:1,A=pts[j],B=pts[(j+1)%4],C=pts[(j+2)%4],D=pts[(j+3)%4]
- let r1=[(A[0]+D[0])/2,h+Math.min(E[(j+1)%4]*.28,2.4),(A[1]+D[1])/2],r2=[(B[0]+C[0])/2,r1[1],(B[1]+C[1])/2]
- let a=[A[0],h,A[1]],b=[B[0],h,B[1]],c=[C[0],h,C[1]],d=[D[0],h,D[1]]
- quad(14,a,b,r2,r1);quad(14,d,c,r2,r1);tri(6,a,d,r1);tri(6,b,c,r2)
+ let r1=[(A[0]+D[0])/2,top+Math.min(E[(j+1)%4]*.28,2.4),(A[1]+D[1])/2],r2=[(B[0]+C[0])/2,r1[1],(B[1]+C[1])/2]
+ let a=[A[0],top,A[1]],b=[B[0],top,B[1]],c=[C[0],top,C[1]],d=[D[0],top,D[1]]
+ quad(14,a,b,r2,r1);quad(14,d,c,r2,r1);tri(styleMaterial(style,b),a,d,r1);tri(styleMaterial(style,b),b,c,r2)
  }}
  for(let j=1;j<p.length;j++){
    let [a,c]=p[j-1],[u,v]=p[j],L=Math.hypot(a-u,c-v)
-   quad(h<2.2?6:b%6,[a,0,c],[u,0,v],[u,h,v],[a,h,c],Math.max(.5,Math.round(L/1.75)/4),Math.max(.5,Math.round(h/3.1)/2))
+   let m=styleMaterial(style,b),tile=style==='garage'?3:style==='industrial'?6:style==='apartment'?7:4
+   quad(m,[a,Math.min(base,terrainY(a,c))-.3,c],[u,Math.min(base,terrainY(u,v))-.3,v],[u,top,v],[a,top,c],Math.max(.5,L/tile),Math.max(.5,h/(style==='apartment'?6.2:3.1)))
   }
  }else if(k=='g'){
  let seed=Math.abs(Math.round(l*91+t*73)),rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -115,5 +170,5 @@ function stream(x,z){
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
  if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=j<7||j>=13;mesh.receiveShadow=true;city.add(mesh);loaded.set(j,mesh)})
- landscape(wanted,x,z,trees);ground.position.set(x,-.11,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,0,z);sun.position.set(x+85,130,z+47);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82});sun.shadow.camera.updateProjectionMatrix();roomLights.visible=false;renderer.shadowMap.needsUpdate=true
+ landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,terrainY(x,z),z);sun.position.set(x+85,terrainY(x,z)+130,z+47);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82});sun.shadow.camera.updateProjectionMatrix();roomLights.visible=false;renderer.shadowMap.needsUpdate=true
 }

@@ -9,7 +9,7 @@ function box(g,c,...args){return shape(g,cube,c,...args)}
 function oval(g,c,...args){return shape(g,ball,c,...args)}
 // Single vertex-coloured skinned mesh per person. Profiles are in bind-space metres.
 const outfits=['#c14a27','#385862','#bd8a3b','#48503d','#8a514a','#283345','#97443d','#455f53','#826851','#596679','#633941','#393f48','#743343','#82664c','#535976','#303742']
-const skins=new Map(),cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
+const skins=new Map(),cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,skinning:true})
 function character(id,age=22){
  let root=group(null,0,0,0,cast[id]),kid=age<15,school=age<19,long=[1,4,6,8,10,12,14].includes(id)
  let bones=[],rest=[],arms=[],legs=[],knees=[],hands=[],feet=[]
@@ -86,13 +86,13 @@ function character(id,age=22){
  g=new T.BufferGeometry();for(let [n,arr,size] of [['position',pos,3],['color',colors,3],['skinWeight',bw,4]])g.setAttribute(n,new T.Float32BufferAttribute(arr,size))
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(bi,4));g.setIndex(ix);g.computeVertexNormals();skins.set(key,g)
  }
- let m=new T.SkinnedMesh(g,cloth);m.name='Body';root.add(m);m.add(bones[0]);m.bind(new T.Skeleton(bones));m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false
+ let m=new T.SkinnedMesh(g,cloth);m.name='Body';root.add(m);m.add(bones[0]);m.bind(new T.Skeleton(bones));m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false
  root.scale.setScalar((age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018))
  // In-place gait with a distance-matched stance and a lifted swing.
  // Solve the two leg segments to the ankle target, keeping the sole level
  // during stance. A complete cycle covers gaitLength metres in bind space.
  root.gaitLength=running=>running?1.82:1.18
- root.pose=(t,v,running=false)=>{
+ root.pose=(t,v,running=false,ground=null)=>{
  v=Math.max(0,Math.min(1,v));let phase=((t/TAU)%1+1)%1,p=Math.sin(t),q=Math.cos(t)
  const span=root.gaitLength(running),stance=running?.45:.60,reach=.791
  let targets=[]
@@ -103,7 +103,7 @@ function character(id,age=22){
  else {let u=(f-stance)/(1-stance),smooth=u*u*(3-2*u)
  z=span*stance*(smooth-.5);lift=(running?.28:.155)*Math.sin(PI*u)**1.45;tilt=.24*Math.sin(TAU*u)}
  }
- targets.push({z:z*v,y:.103+lift*v,tilt:tilt*v,planted})
+ targets.push({z:z*v,y:.103+lift*v+(ground?ground(i,z*v):0),tilt:tilt*v,planted})
  }
  // A slightly flexed pelvis guarantees both ankle targets are reachable.
  let originY=.894-(running?.067:.044)*v
@@ -125,6 +125,35 @@ function character(id,age=22){
  bones[hands[i]].rotation.x=running?-.96:-.18-v*.18
  }
  root.gait={phase,targets,running,v}
+ }
+ root.pose(0,0);return root
+}
+
+// Render the playable characters as ordinary dynamic meshes. This deliberately
+// avoids the mobile GPU skinning path, while NPCs use the enabled skin shader.
+const playerCloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
+function enableCPUSkin(root){
+ const source=root.children[0],g=source.geometry.clone(),p=g.attributes.position,n=g.attributes.normal
+ const restP=source.geometry.attributes.position.array,restN=source.geometry.attributes.normal.array
+ const ids=g.attributes.skinIndex.array,weights=g.attributes.skinWeight.array
+ p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage)
+ const display=new T.Mesh(g,playerCloth);display.name='Visible character';display.frustumCulled=false;display.castShadow=false;display.receiveShadow=true
+ root.add(display);source.visible=false;root.cpuMesh=display
+ const inv=new T.Matrix4(),matrices=source.skeleton.bones.map(()=>new T.Matrix4()),pose=root.pose
+ root.pose=(...args)=>{
+  pose(...args);root.updateMatrixWorld(true);inv.copy(source.matrixWorld).invert()
+  matrices.forEach((m,i)=>m.multiplyMatrices(inv,source.skeleton.bones[i].matrixWorld).multiply(source.skeleton.boneInverses[i]))
+  for(let i=0,j=0,k=0;i<p.count;i++,j+=3,k+=4){
+   let x=restP[j],y=restP[j+1],z=restP[j+2],nx=restN[j],ny=restN[j+1],nz=restN[j+2],a=0,b=0,c=0,d=0,e=0,f=0
+   for(let q=0;q<4;q++){
+    let w=weights[k+q];if(!w)continue
+    let m=matrices[ids[k+q]].elements
+    a+=w*(m[0]*x+m[4]*y+m[8]*z+m[12]);b+=w*(m[1]*x+m[5]*y+m[9]*z+m[13]);c+=w*(m[2]*x+m[6]*y+m[10]*z+m[14])
+    d+=w*(m[0]*nx+m[4]*ny+m[8]*nz);e+=w*(m[1]*nx+m[5]*ny+m[9]*nz);f+=w*(m[2]*nx+m[6]*ny+m[10]*nz)
+   }
+   p.array[j]=a;p.array[j+1]=b;p.array[j+2]=c;n.array[j]=d;n.array[j+1]=e;n.array[j+2]=f
+  }
+  p.needsUpdate=n.needsUpdate=true
  }
  root.pose(0,0);return root
 }

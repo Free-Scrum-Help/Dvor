@@ -71,12 +71,16 @@ function surfaceHeight(x,z){
  if(nearLine(x,z,p,w/2))y=Math.max(y,k==='r'?.048:k==='p'?.029:.053)
  }else if(k==='g'&&y<.004&&x>=l&&x<=r&&z>=t&&z<=d&&inside(x,z,p)&&!b.some(o=>inside(x,z,o)))y=.004
  }
- return y
+ return y+terrainY(x,z)
 }
 function groundPerson(person,x,z,blob){
  let y=surfaceHeight(x,z)
  person.position.set(x,y-.012*person.scale.y,z)
  if(blob)blob.position.set(x,y+.004,z)
+}
+function footGround(person){
+ let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=surfaceHeight(x,z)
+ return (i,d)=>{let a=(i*2-1)*.103*sc,b=d*sc;return (surfaceHeight(x+c*a+s*b,z-s*a+c*b)-h)/sc}
 }
 function frame(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
@@ -99,18 +103,18 @@ function frame(now){
  animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
  let moved=driving?0:dist(px-prevX,pz-prevZ)
- groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,Number(moved>1e-5),running);updateParcel()
+ groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,Number(moved>1e-5),running,footGround(actor));updateParcel()
  if(buddy){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
- buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(running))*TAU;buddy.pose(buddyStride,Number(moved>1e-5),running)
+ buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(running))*TAU;buddy.pose(buddyStride,Number(moved>1e-5),running,footGround(buddy))
  }
- let distance=driving?8.6:indoors>=0?3.15:5.6,h=driving?2.0:actor.scale.y*1.52
+ let distance=driving?8.6:indoors>=0?3.15:(innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
  for(let n=.35;n<=distance;n+=.21){
  let x=px-n*Math.sin(yaw),z=pz+n*Math.cos(yaw)
- if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):blocked(x,z,h+n*pitch,true)){distance=n-.21;break}
+ if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):(blocked(x,z,h+n*pitch,true)||terrainY(x,z)>h+n*pitch-.15)){distance=n-.21;break}
  }
  actor.visible=!driving&&distance>1.25
- camera.position.set(px-distance*Math.sin(yaw),h+distance*pitch,pz+distance*Math.cos(yaw));camera.lookAt(px,h,pz)
+ let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:terrainY(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
  if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
  renderer.render(scene,camera);requestAnimationFrame(frame)
@@ -134,7 +138,7 @@ $('#run').onclick=()=>{mobileRun=!mobileRun;$('#run').setAttribute('aria-pressed
 addEventListener('blur',()=>document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('held')))
 let touch
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touch=[e.clientX,e.clientY]}
-canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId)||!touch)return;yaw+=(e.clientX-touch[0])*.007;pitch=Math.max(.02,Math.min(.71,pitch+(e.clientY-touch[1])*.004));touch=[e.clientX,e.clientY]}
+canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId)||!touch)return;yaw+=(e.clientX-touch[0])*.007;pitch=Math.max(-.56,Math.min(.71,pitch+(e.clientY-touch[1])*.004));touch=[e.clientX,e.clientY]}
 window.addEventListener('pagehide',()=>{if(window.started)save()})
 async function boot(){
  try{state=validate(JSON.parse(localStorage.getItem(saveKey())))}catch{}

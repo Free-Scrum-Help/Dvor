@@ -13,7 +13,7 @@ function makeBall(parent){
 function inCourt(x,z){return (P.courts||[]).some(([a,b])=>Math.abs(x-a)<10&&Math.abs(z-b)<15)}
 function setupCourts(){
  for(let [i,[x,z,area]] of (P.courts||[]).entries()){
- let g=group(courts,x,0,z)
+ let g=group(courts,x,terrainY(x,z),z)
  box(g,tiled('concrete_pavement',4,6,'#b9b9ab'),0,.01,0,17,.05,26)
  box(g,'#526f60',0,.039,0,15.6,.018,24)
  for(let s of [-1,1]){
@@ -40,7 +40,7 @@ function setupCourts(){
  let ball=makeBall(g),keeper=character(2,18);g.add(keeper);ball.visible=keeper.visible=false
  courtViews.push({g,ball,keeper,x,z,area})
  }
- for(let [name,x,z,h] of P.landmarks||[]){let g=group(landmarkGroup,x,0,z);label(g,name,0,h+2.4,0,'#43565d',Math.max(5,name.length*.27))}
+ for(let [name,x,z,h] of P.landmarks||[]){let g=group(landmarkGroup,x,terrainY(x,z),z);label(g,name,0,h+2.4,0,'#43565d',Math.max(5,name.length*.27))}
 }
 function practiceMenu(){
  modal(header('Courtyard football','Free roam')+'<p>Score three goals in 90 seconds. Approach the ball, turn to aim, then press E to kick. Avoid the moving keeper.</p>')

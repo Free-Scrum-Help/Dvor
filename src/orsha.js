@@ -1,7 +1,7 @@
 // The old arch. Local east runs along x. The player approaches from the west.
 const [homeE,homeZ,normalE,normalZ]=P.venues[0]
 const archX=homeE+4*normalE-25,archZ=homeZ+4*normalZ+13
-const yard=group(city,archX,0,archZ),iron='#435059',brick='#956655',stone='#b4ac9c',cream='#e7debd'
+const yard=group(city,archX,terrainY(archX,archZ),archZ),iron='#435059',brick='#956655',stone='#b4ac9c',cream='#e7debd'
 let ropes=group(yard),watch=group(yard),lamps=[],lit=[],friendsAtArch=[]
 function arch(){
  for(let s of [-1,1]){
@@ -89,7 +89,7 @@ function onStreet(){
  if(d>5&&d<180){
  let nx=(x-px)/d,nz=(z-pz)/d
  trail.visible=true
- beads.forEach((b,i)=>{b.visible=i*1.75+2<d;if(b.visible)b.position.set(px+nx*(2+i*1.75),.126,pz+nz*(2+i*1.75))})
+ beads.forEach((b,i)=>{b.visible=i*1.75+2<d;if(b.visible){let x=px+nx*(2+i*1.75),z=pz+nz*(2+i*1.75);b.position.set(x,terrainY(x,z)+.126,z)}})
  }
  if(state.intro===4)return
  action=d<3.25?encounter:null

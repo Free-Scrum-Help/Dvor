@@ -40,7 +40,7 @@ function navigation(){
  if(id!=navKey){
  navKey=id;navIndex=0;travelPath=f?f.p:delivery?delivery.path:localRoute(v)
  if(f){
- guide.clear();guide.position.set(f.pt[0],0,f.pt[1])
+ guide.clear();guide.position.set(f.pt[0],surfaceHeight(f.pt[0],f.pt[1]),f.pt[1])
  if(!f.i){contact=character(f.e[1],f.e[1]==3?53:current().age);guide.add(contact);shadow(guide,0,0)}
  else{contact=null;box(guide,'#be5826',0,.43,0,.74,.76,.55);box(guide,'#ffe299',0,.47,0,.14,.82,.59)}
  label(guide,f.title,0,2.4,0,'#99411e',3.4)
@@ -53,7 +53,7 @@ function navigation(){
  for(let i=0;i<=last;i++){let r=dist(px-p[i][0],pz-p[i][1]);if(r<d){d=r;navIndex=i}}
  if(d>35){if(!f&&!delivery&&clock>navigationRetry){navigationRetry=clock+3;travelPath=localRoute(v)}return}
  trail.visible=true
- for(let i=0;i<beads.length;i++){let a=p[navIndex+i+1],b=beads[i];b.visible=navIndex+i+1<=last;if(b.visible)b.position.set(a[0],.14,a[1])}
+ for(let i=0;i<beads.length;i++){let a=p[navIndex+i+1],b=beads[i];b.visible=navIndex+i+1<=last;if(b.visible)b.position.set(a[0],terrainY(a[0],a[1])+.14,a[1])}
  if(navIndex+3<last)aim=p[navIndex+3]
 }
 function fieldAction(){
@@ -126,7 +126,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.3.0</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440);toast('Q and C turn the camera · Shift to run')},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
