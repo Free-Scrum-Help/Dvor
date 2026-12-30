@@ -106,7 +106,7 @@ function landscape(wanted,x,z,trees){
  release(grove);release(streetDetail)
  let wood=[],leaves=[],facades=[],poles=[],cars=[]
  function grow(a,b,h,seed){
- if(inCourt(a,b)||dist(a-x,b-z)>330)return
+ if(inCourt(a,b)||inStationIsland(a,b)||dist(a-x,b-z)>330)return
  let R=seeded(seed),tone=['#f1e4c3','#b7c8a9','#e9d8b8','#d8b089','#c6bd92','#e9e0ca'][Math.floor(R()*6)]
  let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.029*h,h*.78,.031*h,0,.024,.025,'#e7ded2')
  let near=dist(a-x,b-z)<75
@@ -135,7 +135,7 @@ function landscape(wanted,x,z,trees){
  cars.push([a,b,u,v,L])
  }
  }
- if(kind!='b'||r<x-120||l>x+120||d<z-120||t>z+120)continue
+ if(kind!='b'||row.style==='station'||stationKiosk(id)||r<x-120||l>x+120||d<z-120||t>z+120)continue
  let base=foundation(row),plinth=plinthHeight(row),levels=buildingLevels(row),dy=(h-plinth)/levels
  for(let i=1;i<p.length;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)

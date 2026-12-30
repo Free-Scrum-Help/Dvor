@@ -30,7 +30,7 @@ function mapMenu(){
  let a=$('#areas'),st=$('#station'),cv=$('#atlas'),opts=$('#choices')
  a.innerHTML='<option>Urban core</option><option>Full extent</option>'+P.areas.map(q=>'<option>'+q[0]+'</option>').join('')
  st.innerHTML=P.stations.map(q=>'<option>'+q[0]+'</option>').join('')
- $('#rail').onclick=()=>{let [n,x,z]=P.stations[st.selectedIndex];outside(x,z);toast(n)}
+ $('#rail').onclick=()=>{let [n,x,z]=P.stations[st.selectedIndex];outside(x,z,n==='Орша-Центральная'?Math.atan2(stationCos,stationSin):0);toast(n)}
  $('#back').onclick=closePanel;$('#target').onclick=()=>destination()>=0?travel():toast('Track a chapter or request first')
  function draw(){
  let W=cv.width=cv.clientWidth*1.5,H=cv.height=cv.clientHeight*1.5,c=cv.getContext('2d'),j=a.selectedIndex-2,A=P.areas[j],x=j>=0?A[2]:j==-2?-550:-920,z=j>=0?A[3]:-200,s=Math.min(W/(j>=0?1800:j==-2?7400:9400),H/(j>=0?1450:j==-2?6800:11800))

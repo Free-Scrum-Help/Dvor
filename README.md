@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.3.2** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.3.3** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta32facades). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta33station). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -30,6 +30,10 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Orsha-Central station (0.3.3)
+
+Rebuilt the station on its exact mapped footprint, distinguishing the short western entrance and taller eastern headhouse. The island plaza, low platform edges, mapped planted beds, kiosks and original static passenger coaches replace the generic grass and building façades. See [station references](docs/orsha-central.md).
 
 ## Terrain-safe façades and streets (0.3.2)
 

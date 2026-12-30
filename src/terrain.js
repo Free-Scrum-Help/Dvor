@@ -9,12 +9,42 @@ function rawTerrain(x,z){
 // The playable fictional arch and training courts need level foundations.
 const [startX,startZ,startNX,startNZ]=P.venues[0]
 const terrainPads=[[startX+4*startNX-28,startZ+4*startNZ+13,26,48],...(P.courts||[]).map(([x,z])=>[x,z,16,33])].map(([x,z,a,b])=>[x,z,a,b,rawTerrain(x,z)])
+// Railway island grade reconstructed from the mapped footprint and DEM.
+// The DEM is a surface model and picks up roofs; do not make platform
+// passengers climb those roof-shaped terrain artefacts.
+const stationSite={x:-2760.7872816479594,z:-1334.8048224593986,a:.3624244165169201}
+const stationCos=Math.cos(stationSite.a),stationSin=Math.sin(stationSite.a)
+function stationLocal(x,z){let a=x-stationSite.x,b=z-stationSite.z;return [a*stationCos-b*stationSin,a*stationSin+b*stationCos]}
+function inStationIsland(x,z){if(Math.abs(x-stationSite.x)>220||Math.abs(z-stationSite.z)>130)return false;let [a,b]=stationLocal(x,z);return a>=-149&&a<=182&&b>=-19.45+Math.max(0,a)*.015&&b<=25.25}
+function stationKiosk(id){return id>=299545004&&id<=299545007}
+function stationBridgeOffset(x,z){
+ if(Math.abs(x-stationSite.x)>240||Math.abs(z-stationSite.z)>185)return 0
+ let [a,b]=stationLocal(x,z)
+ if(Math.abs(a+146)<=1.80&&b>=-87.5&&b<=96.5)return 5.85*Math.max(0,Math.min(1,(b+87)/29,(96-b)/29))
+ if(a>=-144.5&&a<=-117.3&&Math.abs(b-1.6)<=1.55)return 5.85*Math.max(0,Math.min(1,(-117.4-a)/27))
+ return 0
+}
+function stationPlatformY(x,z){
+ let bridge=stationBridgeOffset(x,z);if(bridge>0)return bridge+.072
+ if(!inStationIsland(x,z))return -.02
+ for(let row of grid.get(cellId(x,z))||[])if(row[0]==='g'&&inside(x,z,row[2])&&!row[3].some(h=>inside(x,z,h)))return .272
+ return .072
+}
+function stationTrainObstacle(x,z){
+ if(Math.abs(x-stationSite.x)>110||Math.abs(z-stationSite.z)>100)return false
+ let [a,b]=stationLocal(x,z)
+ return (a>-74.96&&a<-26.94&&Math.abs(b+26.65)<1.56)||(a>-49.96&&a<22.16&&Math.abs(b-33.13)<1.56)
+}
 function terrainY(x,z){
  let h=rawTerrain(x,z)
  for(let [a,b,r,R,y] of terrainPads){
   if(Math.abs(x-a)>R||Math.abs(z-b)>R)continue
   let d=Math.hypot(x-a,z-b);if(d>=R)continue
   let t=Math.max(0,(d-r)/(R-r));t=t*t*(3-2*t);h=y+(h-y)*t
+ }
+ if(Math.abs(x-stationSite.x)<245&&Math.abs(z-stationSite.z)<170){
+  let [a,b]=stationLocal(x,z),w=Math.max(0,Math.abs(a)-182)/50,v=Math.max(0,Math.abs(b)-48)/35,t=Math.min(1,Math.max(w,v));t=t*t*(3-2*t)
+  let grade=20.92+.0011*(a+100);h=grade+(h-grade)*t
  }
  return h
 }

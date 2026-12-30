@@ -18,7 +18,7 @@ function prompt(){
  }
  if(v>=0){let [x,z]=aim||P.venues[v],angle=Math.atan2(x-px,pz-z)-yaw
  pin=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(angle/TAU*8)%8+8)%8]+'  '+Math.round(dist(x-px,z-pz))+' m · '+(finale()?field().title:venueNames[v])}
- else pin=closestArea()
+ else pin=inStationIsland(px,pz)?'':closestArea()
  if(courtyard)courtyard.visible=state.chapter===0&&!state.roam&&state.active<0
  for(let s of special){
  s.g.visible=!(state.cards||[]).includes(s.j)
@@ -35,7 +35,7 @@ function prompt(){
  if(delivery){msg='Delivery · '+Math.ceil(delivery.end-clock)+' s · '+venueNames[delivery.v]+(near===delivery.v?' · E to deliver':'');if(clock>delivery.end){delivery=null;toast('Time up · Try again from City life');hud()}}
  }
  if(driving&&indoors<0){[msg,action]=carPrompt()}
- $('#keys').textContent=driving?'W accelerate · S reverse/brake · A/D steer · E exit when stopped':'WASD move · Shift run · Drag to look · E interact · F travel to objective';$('#hint').hidden=!msg;$('#hint').textContent=msg;$('#pin').textContent=pin;if(opening()&&indoors<0)onStreet()
+ $('#keys').textContent=driving?'W accelerate · S reverse/brake · A/D steer · E exit when stopped':'WASD move · Shift run · Drag to look · E interact · F travel to objective';$('#hint').hidden=!msg;$('#hint').textContent=msg;$('#pin').textContent=pin;$('#pin').hidden=!pin;if(opening()&&indoors<0)onStreet()
 }
 function meet(id){
  let lines=['','I always count the lit windows.','We still need a keeper.','Every door has a story.','Two tickets. One stays with you.','A good hinge should last a lifetime.','Meet me after practice.','Got a spare pair of gloves?','Look for striped awnings. Those doors open.','Try the workshop for faster shoes.','Office shifts pay six rubles.','The map lets you travel across town.','There’s always tea at the café.','Every club has room for one more.','Check the requests in your journal.']
@@ -58,7 +58,7 @@ function playerSpeed(running){
 }
 function surfaceHeight(x,z){
  if(indoors>=0)return Math.abs(x)<=1.88&&z>=.46&&z<=3.9?.0445:0
- let y=-.02
+ let y=stationPlatformY(x,z)
  if(Math.abs(x-(archX-3))<=19.5&&Math.abs(z-archZ)<=1.625)y=.033
  for(let [a,b] of P.courts||[]){
  if(Math.abs(x-a)<=8.5&&Math.abs(z-b)<=13)y=Math.max(y,.035)

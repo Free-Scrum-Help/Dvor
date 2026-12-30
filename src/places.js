@@ -1,6 +1,6 @@
 const types=['Flat','Café','Workshop','Club','Shop','Office'],signs=['ПОДЪЕЗД','КАФЕ','МАСТЕРСКАЯ','КЛУБ','ПРОДУКТЫ','ОФИС'],colors=['#50868a','#bb5633','#4d6381','#4a7963','#967444','#46475d']
-const venueNames=['First landing','Two Sugars','Brass Gear','Arch Eleven','Blue Bag','Window Three','Birch House','Half Time','The Stitch','Goal Line','Buttons','The Rota','Aunt Mila’s','Market Tea','Axle Works','Ticket Club','Dill & Pear','The Ledger','Shift Flat','Tin Cup','Red Vice','Evening Class','Box Room','Stamp Desk','Riverside Flat','Extra Time','Steel Edge','Blue Scarves','Skate Rack','Ice Time','Platform Flat','Last Train','Relay','Rehearsal Room','Brown Paper','Parcel Zero','Twelfth Floor','Lunch Rush','Seal & Spring','New Leads','Rain Check','Key House','West Landing','The Quiet Table','Spare Parts','Open Mic','Pink Slips','Two Chains','Park House','Mint Leaf','Cold Store','Sunday Walk','The Orchard','Founders’ Room','High Window','The Long Table','New Standard','First Capital','Open Shelf','The Board','River View','Old Friends','Scale Model','Public Room','The Arcade','The Holding']
-const venue=v=>P.areas[Math.floor(v/6)][0]+' / '+venueNames[v]+' · '+types[v%6]
+const venueNames=['First landing','Two Sugars','Brass Gear','Arch Eleven','Blue Bag','Window Three','Birch House','Half Time','The Stitch','Goal Line','Buttons','The Rota','Aunt Mila’s','Market Tea','Axle Works','Ticket Club','Dill & Pear','The Ledger','Shift Flat','Tin Cup','Red Vice','Evening Class','Box Room','Stamp Desk','Riverside Flat','Extra Time','Steel Edge','Blue Scarves','Skate Rack','Ice Time','Station waiting hall','Last Train','Relay','Rehearsal Room','Brown Paper','Parcel Zero','Twelfth Floor','Lunch Rush','Seal & Spring','New Leads','Rain Check','Key House','West Landing','The Quiet Table','Spare Parts','Open Mic','Pink Slips','Two Chains','Park House','Mint Leaf','Cold Store','Sunday Walk','The Orchard','Founders’ Room','High Window','The Long Table','New Standard','First Capital','Open Shelf','The Board','River View','Old Friends','Scale Model','Public Room','The Arcade','The Holding']
+const venue=v=>P.areas[Math.floor(v/6)][0]+' / '+venueNames[v]+' · '+(v===30?'Station':types[v%6])
 const hh=[8,10,5,2,4,11]
 let street=group(city),markers=[],walkers=[],shopkeeper,visitor,interactPos,roomObstacles=[],furniture=group(room),spriteCache={}
 function label(g,text,x,y,z,color='#193139',w=2){
@@ -19,6 +19,7 @@ function refreshStreet(x,z){
  P.venues.forEach(([u,v,dx,dz,id],i)=>{
  if(Math.hypot(x-u,z-v)>330)return
  let g=group(street,u,terrainY(u,v),v);g.rotation.y=Math.atan2(dx,dz)
+ if(id!==42176429){
  box(g,'#363d40',0,1.22,.11,1.86,2.52,.27)
  box(g,colors[i%6],0,1.2,.28,1.48,2.39,.09)
  box(g,'#2c3d44',0,1.62,.34,1.16,.94,.045)
@@ -31,6 +32,7 @@ function refreshStreet(x,z){
  box(g,colors[i%6],0,2.63,1.24,2.72,.24,.075)
  for(let s of [-1,1])box(g,'#737d7e',s*1.14,2.47,.53,.074,.42,1.1)
  label(g,signs[i%6],0,2.32,1.18,colors[i%6],2.42)
+ }
  let tag=label(g,venueNames[i],0,3.37,1.2,'#102e38',3.5)
  let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(terrainY(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.10,1.85,1,1,1);ring.rotation.x=PI/2
  markers.push({tag,i,ring})
@@ -50,7 +52,7 @@ function animateStreet(t){
  }
 }
 function buildRoom(v){
- furniture.clear();roomObstacles=[];let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
+ furniture.clear();roomObstacles=[];if(P.venues[v][4]===42176429){buildStationRoom();return}let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
  let put=(color,x,y,z,w,h,d)=>box(furniture,color,x,y,z,w,h,d)
  function solid(color,x,y,z,w,h,d){roomObstacles.push([x,z,w/2+.28,d/2+.28]);return put(color,x,y,z,w,h,d)}
  put(wood,0,-.08,0,11,.16,12)
@@ -112,7 +114,7 @@ function addStreetLife(x,z){
  let benches=[]
  for(let [a,b,c,d,L] of footpaths.slice(0,48)){
  let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
- if(Math.hypot(u-archX,v-archZ)<20||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
+ if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
  let g=group(street,u,terrainY(u,v)+.06,v);g.rotation.y=Math.atan2(b-d,c-a)
  if(benches.length%2){
  box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)

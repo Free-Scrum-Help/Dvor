@@ -41,41 +41,6 @@ function pave(parent,x,z,w,d,angle,color='#c6beb0'){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
  let a=new T.Mesh(geo,tiled('concrete_pavement',1,1,color));a.receiveShadow=true;parent.add(a)
 }
-function station(row,parent){
- let f=localFootprint(row),h=row[1],g=group(parent,f.x,foundation(row),f.z);g.rotation.y=f.angle
- const ivory='#e9e3ce',red='#aa5946',roofC='#8d999a'
- for(let s of [-1,1]){let off=s*(f.d/2+3);pave(parent,f.x+Math.sin(f.angle)*off,f.z+Math.cos(f.angle)*off,f.w+6,6,f.angle)}
- box(g,roofC,0,h+.25,0,f.w-.3,.5,f.d*.86)
- for(let s of [-1,1]){
-  let Z=s*f.d*.51
-  // Projecting white entrance and red recessed wings.
-  box(g,ivory,0,h*.53,Z,25,h*1.05,1.3)
-  box(g,red,0,h*.46,Z+s*.73,15,h*.83,.14)
-  box(g,'#34414a',0,2.1,Z+s*.85,8.2,4.2,.22);for(let n=-2;n<=2;n++)box(g,'#88765c',n*1.65,2.1,Z+s*1.01,.12,4.2,.12);box(g,'#88765c',0,2.5,Z+s*1.01,8.2,.11,.11)
-  box(g,'#233c52',0,5.1,Z+s*.85,8.2,1.45,.16)
-  for(let x of [-10.1,-7.7,7.7,10.1]){
-   cylinder(g,ivory,x,h*.45,Z+s*1.3,.55,h*.87,.47)
-   box(g,ivory,x,.31,Z+s*1.3,1.25,.62,1.25)
-   box(g,ivory,x,h*.89,Z+s*1.3,1.27,.39,1.27)
-  }
-  box(g,ivory,0,h*1.02,Z+s*.8,29,1.25,1.9)
-  signPlane(g,'ОРША',0,h*1.07,Z+s*1.8,11,1.5,ivory,'#a27a2a',s<0?PI:0)
-  for(let a of [-1,1]){
-   for(let j=0;j<7;j++){
-    let X=a*(16+j*(f.w/2-19)/7)
-    box(g,red,X,h*.5,Z+s*.13,3.8,h*.82,.19)
-    box(g,ivory,X-1.9,h*.5,Z+s*.24,.34,h*.95,.37)
-    box(g,'#c7c7b5',X,h*.54,Z+s*.26,2.64,3.18,.16);box(g,'#526976',X,h*.54,Z+s*.38,2.3,2.9,.12);box(g,'#dcd5c3',X,h*.54,Z+s*.47,.11,2.9,.07);box(g,'#dcd5c3',X,h*.54,Z+s*.47,2.3,.11,.07)
-   }
-  }
- }
- for(let s of [-1,1]){
-  let x=s*(f.w*.43)
-  box(g,ivory,x,h+1.35,0,10.5,2.9,f.d*.83)
-  box(g,roofC,x,h+3.01,0,11.1,.42,f.d*.88)
-  for(let j=-2;j<=2;j++)for(let k of [-1,1])box(g,ivory,x+j*2,h+3.4,k*f.d*.39,1.05,1.0,1)
- }
-}
 function clockFace(g,x,y,z,angle){
  let key='clock'
  if(!civicMat[key])civicMat[key]=new T.MeshBasicMaterial({map:texture(128,128,c=>{c.fillStyle='#eee6c5';c.fillRect(0,0,128,128);c.fillStyle='#504c3d';c.strokeStyle='#504c3d';c.lineWidth=4;c.beginPath();c.arc(64,64,59,0,TAU);c.stroke();for(let i=0;i<12;i++){let a=i*TAU/12;c.beginPath();c.moveTo(64+49*Math.sin(a),64-49*Math.cos(a));c.lineTo(64+55*Math.sin(a),64-55*Math.cos(a));c.stroke()}c.lineWidth=5;c.beginPath();c.moveTo(64,64);c.lineTo(37,49);c.moveTo(64,64);c.lineTo(94,90);c.stroke()})})
@@ -133,11 +98,12 @@ function arena(row,parent){
 }
 function refreshLandmarks(wanted,x,z){
  // No persistent giant models or collision changes: stream local detail.
- for(let group of [civicModels,signModels]){group.traverse(o=>{if(o.isMesh&&![cube,ball,roofGeo,signGeo].includes(o.geometry))o.geometry.dispose()});group.clear()}
+ for(let group of [civicModels,signModels]){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh&&![cube,ball,roofGeo,signGeo].includes(o.geometry))o.geometry.dispose()});group.clear()}
  for(let row of wanted){
   if(row[0]!=='b'||dist((row[4]+row[6])/2-x,(row[5]+row[7])/2-z)>420)continue
   const style=row.style
-  if(style==='station')station(row,civicModels)
+  if(style==='station')buildOrshaStation(row,civicModels,wanted)
+  else if(stationKiosk(row[3]))continue
   else if(style==='college')college(row,civicModels)
   else if(style==='church')church(row,civicModels)
   else if(style==='arena')arena(row,civicModels)

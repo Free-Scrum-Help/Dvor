@@ -116,6 +116,7 @@ function indexWorld(rows){
 function inside(x,z,p){let inPoly=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inPoly=!inPoly}return inPoly}
 function nearLine(x,z,p,d){for(let j=1;j<p.length;j++){let [a,b]=p[j-1],u=p[j][0]-a,v=p[j][1]-b,f=Math.min(1,Math.max(0,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));if((x-a-u*f)**2+(z-b-v*f)**2<d*d)return true}return false}
 function blocked(x,z,height=0,buildOnly=false){
+ if(stationTrainObstacle(x,z)&&(!buildOnly||height<terrainY(x,z)+3.95))return true
  let rows=grid.get(cellId(x,z))||[],wet=false
  for(let row of rows){let [k,h,p,b,l,t,r,d]=row
  if(x<l||z<t||x>r||z>d)continue
@@ -155,6 +156,7 @@ function stream(x,z){
    if(k=='p'&&L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L])
   }continue
  }
+ if(k==='b'&&(style==='station'||stationKiosk(b)))continue
  let hole=k=='b'?[]:b,coords=p.flat(),indices=[]
  for(let ring of hole){indices.push(coords.length/2);for(let q of ring)coords.push(...q)}
  let e=k==='g'?[]:earcut(coords,indices),top=k==='b'?base+h:.16
@@ -205,7 +207,7 @@ function stream(x,z){
  // Small paved aprons connect the fictional accessible venues to their
  // mapped surroundings. Keep them on the actual terrain and out of buildings.
  for(let [a,b,nx,nz] of P.venues){
-  if(dist(a-x,b-z)>320)continue
+  if(dist(a-x,b-z)>320||inStationIsland(a,b))continue
   const pt=(q,k)=>{let X=a+nx*q-nz*k,Z=b+nz*q+nx*k;return [X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.085,Z]}
   for(let q=.7;q<6;q+=.85){
    if(blocked(a+nx*(q+.43),b+nz*(q+.43)))break
