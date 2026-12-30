@@ -1,9 +1,10 @@
 function seeded(n){return ()=>((n=(1664525*n+1013904223)>>>0)/4294967296)}
 const canvas=document.querySelector('#world'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.outputEncoding=T.sRGBEncoding
+const mobileGraphics=matchMedia('(pointer:coarse)').matches||innerWidth<700
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1.15:1.45));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12
 let scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.045,540)
 let city=group(scene),room=group(scene),actors=group(scene),sun=new T.DirectionalLight(0xffedd1,.82),sky=new T.HemisphereLight(0xfffaff,0xb5aa9c,.84)
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82,near:1,far:350});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;scene.add(sun.target);sun.position.set(85,130,47);scene.add(sun,sky)
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(mobileGraphics?1024:2048,mobileGraphics?1024:2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:300});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00035;sun.shadow.normalBias=.035;sun.shadow.radius=2;scene.add(sun.target);sun.position.set(85,130,47);scene.add(sun,sky)
 const roomLights=group(scene);roomLights.visible=false;for(let x of [-3,0,3]){let l=new T.PointLight(0xffe7c2,.64,8,1.3);l.position.set(x,3.2,-.6);roomLights.add(l)}
 scene.background=new T.Color('#c2d8e5');scene.fog=new T.FogExp2('#c2d8e5',.0049)
 function resize(){let w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -73,8 +74,30 @@ function styleFacade(style,color,windowColor='#59717b'){
  styleIds[style]=mats.length;mats.push(new T.MeshLambertMaterial({map:tex,side:T.DoubleSide}))
 }
 for(let [s,c,w] of [['house','#bda489','#536e80'],['garage','#ada698'],['industrial','#c2c6be'],['public','#e1d8c6'],['shop','#d4d0c3'],['religious','#ede5cd'],['church','#e2cfad'],['college','#eee0b9'],['station','#e8d9b4'],['bus','#b7c3ca'],['arena','#a6b8bf']])styleFacade(s,c,w)
-function styleMaterial(style,id){return style==='apartment'?Math.abs(id)%6:styleIds[style]??styleIds.public}
+const houseVariants=[styleIds.house];for(let i=0;i<2;i++){houseVariants.push(mats.length);mats.push(mats[styleIds.house].clone())}
+function styleMaterial(style,id){return style==='apartment'?Math.abs(id)%6:style==='house'?houseVariants[Math.abs(id)%3]:styleIds[style]??styleIds.public}
 function styleRoof(style){return style==='house'?14:style==='garage'||style==='industrial'?11:6}
+const foundationMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x9a968b,side:T.DoubleSide}))
+const blankWallMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0xb8b3a5,side:T.DoubleSide}))
+const roofMetalMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x65686a,side:T.DoubleSide}))
+const roofTileMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x84634e,side:T.DoubleSide}))
+const curbMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x92918a,side:T.DoubleSide}))
+const contactMat=mats.length;mats.push(new T.MeshBasicMaterial({map:texture(8,64,c=>{let g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b242500');g.addColorStop(.32,'#1b242510');g.addColorStop(1,'#1b24258f');c.fillStyle=g;c.fillRect(0,0,8,64)}),transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false}))
+function roofMaterial(style,id){return style==='house'?(Math.abs(id)%4===0?roofTileMat:roofMetalMat):roofMetalMat}
+function facadeBays(style,L){return Math.max(1,Math.round(L/(style==='garage'?3.2:style==='industrial'?3.1:style==='apartment'?3.2:2.8)))}
+function facadeRepeat(style,bays,levels){
+ if(style==='apartment')return [bays/2,levels/2]
+ if(style==='garage')return [bays,levels]
+ if(['industrial','shop','bus','arena'].includes(style))return [bays/3,levels]
+ return [bays/2,levels]
+}
+let shadowCentre=[Infinity,Infinity]
+function updateCityShadow(x,z,force=false){
+ if(!force&&dist(x-shadowCentre[0],z-shadowCentre[1])<21)return
+ shadowCentre=[x,z];let y=terrainY(x,z),span=mobileGraphics?49:66
+ sun.target.position.set(x,y,z);sun.position.set(x+65,y+105,z+38)
+ Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
+}
 const grid=new Map(),loaded=new Map(),cell=100,cellId=(x,z)=>Math.floor(x/cell)*10000+Math.floor(z/cell)
 let worldRows,major=[],footpaths=[],buildingsById=new Map()
 function indexWorld(rows){
@@ -94,9 +117,9 @@ function inside(x,z,p){let inPoly=false;for(let i=0,j=p.length-1;i<p.length;j=i+
 function nearLine(x,z,p,d){for(let j=1;j<p.length;j++){let [a,b]=p[j-1],u=p[j][0]-a,v=p[j][1]-b,f=Math.min(1,Math.max(0,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));if((x-a-u*f)**2+(z-b-v*f)**2<d*d)return true}return false}
 function blocked(x,z,height=0,buildOnly=false){
  let rows=grid.get(cellId(x,z))||[],wet=false
- for(let [k,h,p,b,l,t,r,d] of rows){
+ for(let row of rows){let [k,h,p,b,l,t,r,d]=row
  if(x<l||z<t||x>r||z>d)continue
- if(k=='b'&&(!buildOnly||h+terrainY((l+r)/2,(t+d)/2)>height)&&inside(x,z,p))return true
+ if(k=='b'&&(!buildOnly||h+foundation(row)>height)&&inside(x,z,p))return true
  if(!buildOnly&&k=='w'&&inside(x,z,p)&&!b.some(q=>inside(x,z,q)))wet=true
  }
  if(wet)return !rows.some(([k,h,p])=>(k=='r'||k=='p')&&nearLine(x,z,p,h/2+.5))
@@ -105,8 +128,8 @@ function blocked(x,z,height=0,buildOnly=false){
 function stream(x,z){
  let wanted=new Set(),parts=Array.from(mats,()=>[[],[]])
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
- function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
- function quad(m,a,b,c,d,u=1,v=1){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m<6||m>=17)parts[m][1].push(0,0,u,0,u,v,0,0,u,v,0,v)}
+ function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat)for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
+ function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m<6||m>=17)parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
  let trees=[]
  function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
@@ -122,6 +145,7 @@ function stream(x,z){
     let q=j/count,Q=(j+1)/count
     quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
     if(k==='r'&&h>=7&&row.roadType!=='residential'&&row.roadType!=='unclassified')quad(12,pt(q,0,.063),pt(q+(Q-q)*.44,0,.063),pt(q+(Q-q)*.44,.032,.063),pt(q,.032,.063))
+    if(k==='r'&&h>=5&&row.roadType!=='service'&&L>11&&b===0)for(let side of [-1,1]){let q0=Math.max(q,1.2/L),q1=Math.min(Q,1-1.2/L);if(q0<q1){let edge=side*(1+.024);quad(curbMat,pt(q0,side,.057),pt(q1,side,.057),pt(q1,edge,.07),pt(q0,edge,.07))}}
     if(k==='t'){
      for(let side of [-.56,.56])quad(6,pt(q,side,.119),pt(Q,side,.119),pt(Q,side+.065,.119),pt(q,side+.065,.119))
      for(let j2=0;j2<Math.ceil(L/count/1.1);j2++){let r=q+j2*1.1/L;if(r>=Q)break;quad(14,pt(r,-.94,.085),pt(Math.min(Q,r+.2/L),-.94,.085),pt(Math.min(Q,r+.2/L),.94,.085),pt(r,.94,.085))}
@@ -141,7 +165,7 @@ function stream(x,z){
   tri(10,...[a,b,c].map(([X,Z])=>[X,terrainY(X,Z)+.024,Z]))
  }
  for(let i=0;i<e.length;i+=3){let a=e[i]*2,c=e[i+1]*2,f=e[i+2]*2;
-  if(k==='b')tri(styleRoof(style),[coords[a],top,coords[a+1]],[coords[c],top,coords[c+1]],[coords[f],top,coords[f+1]])
+  if(k==='b')tri(roofMaterial(style,b),[coords[a],top,coords[a+1]],[coords[c],top,coords[c+1]],[coords[f],top,coords[f+1]])
   else waterTri([coords[a],coords[a+1]],[coords[c],coords[c+1]],[coords[f],coords[f+1]])
  }
  if(k=='b'){
@@ -152,23 +176,47 @@ function stream(x,z){
  let j=E[0]>=E[1]?0:1,A=pts[j],B=pts[(j+1)%4],C=pts[(j+2)%4],D=pts[(j+3)%4]
  let r1=[(A[0]+D[0])/2,top+Math.min(E[(j+1)%4]*.28,2.4),(A[1]+D[1])/2],r2=[(B[0]+C[0])/2,r1[1],(B[1]+C[1])/2]
  let a=[A[0],top,A[1]],b=[B[0],top,B[1]],c=[C[0],top,C[1]],d=[D[0],top,D[1]]
- quad(14,a,b,r2,r1);quad(14,d,c,r2,r1);tri(styleMaterial(style,b),a,d,r1);tri(styleMaterial(style,b),b,c,r2)
+ quad(roofMaterial(style,row[3]),a,b,r2,r1);quad(roofMaterial(style,row[3]),d,c,r2,r1);tri(blankWallMat,a,d,r1);tri(blankWallMat,b,c,r2)
  }}
  for(let j=1;j<p.length;j++){
    let [a,c]=p[j-1],[u,v]=p[j],L=Math.hypot(a-u,c-v)
-   let m=styleMaterial(style,b),tile=style==='garage'?3:style==='industrial'?6:style==='apartment'?7:4
-   quad(m,[a,Math.min(base,terrainY(a,c))-.3,c],[u,Math.min(base,terrainY(u,v))-.3,v],[u,top,v],[a,top,c],Math.max(.5,L/tile),Math.max(.5,h/(style==='apartment'?6.2:3.1)))
+   if(L<.02)continue
+   const first=base+plinthHeight(row),bottom=row.groundLow-.32,levels=buildingLevels(row),bays=facadeBays(style,L)
+   const [U,V]=facadeRepeat(style,bays,levels)
+   // Windowless foundation down to below the lowest terrace; every window
+   // sits on a horizontal storey band above the highest sampled ground.
+   quad(foundationMat,[a,bottom,c],[u,bottom,v],[u,first,v],[a,first,c],L/3,Math.max(.3,(first-bottom)/2.3))
+   let m=(L<1.6||h<1.8)?blankWallMat:styleMaterial(style,b)
+   quad(m,[a,first,c],[u,first,v],[u,top,v],[a,top,c],U,V)
+   // Real-time ambient grounding along the wall even away from sun shadows.
+   if(dist((a+u)/2-x,(c+v)/2-z)<145){
+    let nx=-(v-c)/L,nz=(u-a)/L
+    if(inside((a+u)/2+nx*.12,(c+v)/2+nz*.12,p)){nx=-nx;nz=-nz}
+    let n=Math.max(1,Math.ceil(L/4))
+    const pt=(q,o)=>{let X=a+(u-a)*q+nx*o,Z=c+(v-c)*q+nz*o;return [X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.077,Z]}
+    for(let i=0;i<n;i++)quad(contactMat,pt(i/n,.015),pt((i+1)/n,.015),pt((i+1)/n,.84),pt(i/n,.84))
+   }
   }
  }else if(k=='g'){
  let seed=Math.abs(Math.round(l*91+t*73)),rand=()=>((seed=seed*16807%2147483647)/2147483647)
  for(let j=0;j<Math.min(80,Math.ceil((r-l)*(d-t)/90));j++){let a=l+(r-l)*rand(),c=t+(d-t)*rand();if(Math.abs(a-x)<320&&Math.abs(c-z)<320&&inside(a,c,p)&&!hole.some(q=>inside(a,c,q))&&!blocked(a,c)&&!P.venues.some(q=>Math.hypot(q[0]-a,q[1]-c)<8))tree(a,c,1.5+rand()*1.45)}
  }
  }
+ // Small paved aprons connect the fictional accessible venues to their
+ // mapped surroundings. Keep them on the actual terrain and out of buildings.
+ for(let [a,b,nx,nz] of P.venues){
+  if(dist(a-x,b-z)>320)continue
+  const pt=(q,k)=>{let X=a+nx*q-nz*k,Z=b+nz*q+nx*k;return [X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.085,Z]}
+  for(let q=.7;q<6;q+=.85){
+   if(blocked(a+nx*(q+.43),b+nz*(q+.43)))break
+   quad(8,pt(q,-.91),pt(q+.85,-.91),pt(q+.85,.91),pt(q,.91))
+  }
+ }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
  parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10].includes(j)){
  let tile=j===10?18:j===9?7:j===8?3:6
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
- if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=j<7||j>=13;mesh.receiveShadow=true;city.add(mesh);loaded.set(j,mesh)})
- landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,terrainY(x,z),z);sun.position.set(x+85,terrainY(x,z)+130,z+47);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82});sun.shadow.camera.updateProjectionMatrix();roomLights.visible=false;renderer.shadowMap.needsUpdate=true
+ if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=(j<7||j>=13)&&j!==contactMat&&j!==curbMat;mesh.receiveShadow=j!==contactMat;mesh.renderOrder=j===contactMat?2:0;city.add(mesh);loaded.set(j,mesh)})
+ landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;updateCityShadow(x,z,true);roomLights.visible=false;renderer.shadowMap.needsUpdate=true
 }

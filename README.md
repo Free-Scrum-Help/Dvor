@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.3.1** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.3.2** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta31human). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta32facades). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -30,6 +30,12 @@ Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Terrain-safe façades and streets (0.3.2)
+
+- Sample the complete building footprint and triangulated ground; extend windowless plinths down to low ground and align the façade with the horizontal storeys.
+- Original photographic-style house, garage, factory and shop surface textures; varied roofs and façade details, new foliage cards, terrain colours, contact shadows, lighting and kerbs.
+- Preserve real mapped footprints, campaign routes and locomotion. Building appearances remain artistic approximations rather than a surveyed replica.
 
 ## Human locomotion update (0.3.1)
 

@@ -14,3 +14,5 @@ Resized JPEG derivatives of [Poly Haven CC0 assets](https://polyhaven.com/licens
 - [wood_floor.jpg](https://polyhaven.com/a/wood_floor)
 
 - `orsha_facades.jpg` — original AI-generated orthographic facade atlas created for Dvor. The four material variants are artistic reconstructions, with no claim to depict specific buildings.
+
+- `orsha_street_facades.jpg` and `autumn_foliage.png` — original AI-generated Dvor game textures, based on generic regional architecture and autumn foliage, not photographs of specific buildings.

@@ -2,8 +2,8 @@ import base64,json
 from pathlib import Path
 def read(f):return Path(f).read_text()
 game='\n'.join(read('src/'+p+'.js') for p in ('gait-data','cast','terrain','city','detail','landmarks','places','game','ui','beta','orsha','activities','drive','navigation','sport','sfx','motion'))
-photos={p.stem:str(p) for p in sorted(Path('assets/materials').glob('*.jpg'))}
-inline={k:'data:image/jpeg;base64,'+base64.b64encode(Path(v).read_bytes()).decode() for k,v in photos.items()}
+photos={p.stem:str(p) for p in sorted(Path('assets/materials').iterdir()) if p.suffix.lower() in ('.jpg','.png')}
+inline={k:('data:image/png;base64,' if v.endswith('.png') else 'data:image/jpeg;base64,')+base64.b64encode(Path(v).read_bytes()).decode() for k,v in photos.items()}
 s=read('src/index.html').replace('const cityDetail=CITY_DETAIL_DATA','const photoURLs='+json.dumps(inline)+',cityDetail=CITY_DETAIL_DATA')
 for k,v in [('THREE_LIB',read('assets/three.min.js')),('EARCUT_LIB',read('assets/earcut.min.js')),('CITY_DETAIL_DATA',read('assets/city-detail.json')),('PLACES_DATA',read('assets/places.json')),('STORY_DATA',read('assets/story.json')),('WORLD_DATA',base64.b64encode(Path('assets/world.json.gz').read_bytes()).decode()),('GAME_CODE',game.replace('routeTable',read('assets/routes.json')))]:
  s=s.replace(k,v)
@@ -16,5 +16,5 @@ for filename in ['assets/three.min.js','assets/earcut.min.js']:
  web+='<script src="'+filename+'"></script>\n'
 web+='<script>const photoURLs='+json.dumps(photos)+',cityDetail='+read('assets/city-detail.json')+',P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
 for js in ['gait-data','cast','terrain','city','detail','landmarks','places','game','ui','beta','orsha','activities','drive','navigation','sport','sfx','motion']:
- web+=f'<script src="src/{js}.js?v=beta31human"></script>\n'
+ web+=f'<script src="src/{js}.js?v=beta32facades"></script>\n'
 Path('index.html').write_text(web+'</html>')

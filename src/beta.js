@@ -126,7 +126,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.3.1</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.3.2</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440);toast('Q and C turn the camera · Shift to run')},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }

@@ -103,9 +103,9 @@ function season(){
  for(let l of lit)l.intensity=night?2.9:0
  if(season.last===night)return
  season.last=night
- sun.color.setHex(night?0xffb17c:0xffedd1);sun.intensity=night?.62:.83
- sky.color.setHex(night?0xacc0e3:0xfffaff);sky.groundColor.setHex(night?0x665f68:0xb5aa9c);sky.intensity=night?.9:.84
- scene.background.setHex(night?0x596b90:0xc2d8e5);scene.fog.color.copy(scene.background)
+ sun.color.setHex(night?0xffb17c:0xffedd1);sun.intensity=night?.83:1.28
+ sky.color.setHex(night?0xacc0e3:0xfffaff);sky.groundColor.setHex(night?0x665f68:0xb5aa9c);sky.intensity=night?.77:.71
+ scene.background.setHex(night?0x596b90:0xc2d8e5);scene.fog.color.copy(scene.background);scene.fog.density=night?.0041:.0036
  for(let i=0;i<6;i++)mats[i].emissiveIntensity=night?1:.03
  renderer.shadowMap.needsUpdate=true
 }

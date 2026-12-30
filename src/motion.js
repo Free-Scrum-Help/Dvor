@@ -114,7 +114,7 @@ function frame(now){
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
  state.pos=[px,pz,yaw]
- animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
+ updateCityShadow(px,pz);animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
  let moved=driving?0:dist(px-prevX,pz-prevZ),want=moved>1e-5?Math.min(1,moved/(dt*speed||1)*1.12):0
  moveBlend+=(want-moveBlend)*(1-Math.exp(-18*dt));if(moveBlend>.985)moveBlend=1;if(moveBlend<.015)moveBlend=0

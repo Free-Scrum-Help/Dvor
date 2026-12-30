@@ -26,3 +26,7 @@ The standalone release check uses keyboard movement for a physical chapter task,
 Run `node tests/gait.cjs` to check the skinned model's planted foot height and world-space stance stability for the child, adult and caretaker. Run `python tests/touch.py` to exercise the actual keyboard and emulated phone touch controls, walking/running transitions and stationary state. The browser test now inspects the visible CPU-deformed mesh vertex buffers and checks NPC skinning, rather than only testing the invisible skeleton. Mobile tests use Chromium touch emulation.
 
 The gait regression now tests the actual CPU-deformed mesh throughout complete human-motion cycles and the heel/toe rolling contact reference. Keyboard and mobile touch tests cover acceleration, running, stopping and the rendered mesh.
+
+## Beta 0.3.2 building regression
+
+Run `python tests/facades.py` to audit every mapped building footprint, including slopes, and actual generated window-bearing wall vertices at several locations. It also checks the foundation mesh and foliage/terrain materials.

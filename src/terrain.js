@@ -18,20 +18,49 @@ function terrainY(x,z){
  }
  return h
 }
+const groundStep=10
+// Match the exact triangulation of the rendered terrain, not just the DEM.
+function renderedTerrainY(x,z){
+ let a=Math.floor(x/groundStep)*groundStep,b=Math.floor(z/groundStep)*groundStep,u=(x-a)/groundStep,v=(z-b)/groundStep
+ let h00=terrainY(a,b),h10=terrainY(a+groundStep,b),h01=terrainY(a,b+groundStep),h11=terrainY(a+groundStep,b+groundStep)
+ return (u+v<=1?h00+(h10-h00)*u+(h01-h00)*v:h11+(h01-h11)*(1-u)+(h10-h11)*(1-v))-.02
+}
 function foundation(row){
  if(row.base!==undefined)return row.base
- let p=row[2],x=0,z=0;for(let a of p){x+=a[0];z+=a[1]}
- return row.base=terrainY(x/p.length,z/p.length)
+ const p=row[2];let high=-Infinity,low=Infinity
+ function sample(x,z){let a=terrainY(x,z),b=renderedTerrainY(x,z);high=Math.max(high,a,b);low=Math.min(low,a,b)}
+ // A hillside building must stand above every part of its footprint. Its
+ // continuous, windowless masonry skirt descends into the actual ground.
+ for(let i=1;i<p.length;i++){
+  let [x,z]=p[i-1],[u,v]=p[i],n=Math.max(1,Math.ceil(Math.hypot(u-x,v-z)/2))
+  for(let j=0;j<=n;j++)sample(x+(u-x)*j/n,z+(v-z)*j/n)
+  // The rendered surface is piecewise linear. Its extrema on the edge are
+  // at intersections with horizontal, vertical and diagonal mesh edges.
+  for(let [a,b] of [[x,u],[z,v],[x+z,u+v]])if(Math.abs(b-a)>1e-8){
+   for(let q=Math.ceil(Math.min(a,b)/groundStep)*groundStep;q<Math.max(a,b);q+=groundStep){
+    let f=(q-a)/(b-a);if(f>0&&f<1)sample(x+(u-x)*f,z+(v-z)*f)
+   }
+  }
+ }
+ let [l,t,r,d]=row.slice(4,8)
+ if(Number.isFinite(l))for(let x=Math.ceil(l/10)*10;x<r;x+=10)for(let z=Math.ceil(t/10)*10;z<d;z+=10)if(inside(x,z,p))sample(x,z)
+ row.groundLow=low;row.groundHigh=high
+ return row.base=high+.16
 }
-const groundStep=10
+function plinthHeight(row){
+ const h=row[1],s=row.style
+ return Math.min(h*.30,s==='garage'?.15:s==='shop'?.20:s==='house'?.48:s==='apartment'?.64:.50)
+}
+function buildingLevels(row){return Math.max(1,Math.round(row[1]/3.1))}
 function rebuildGround(x,z){
  const step=groundStep,N=94
  let l=Math.floor(x/step)*step-N/2*step,t=Math.floor(z/step)*step-N/2*step
- let pos=[],uv=[],ix=[]
+ let pos=[],uv=[],ix=[],colors=[]
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
-  let a=l+i*step,b=t+j*step;pos.push(a,terrainY(a,b)-.02,b);uv.push(a/7.5,b/7.5)
+  let a=l+i*step,b=t+j*step;pos.push(a,terrainY(a,b)-.02,b);uv.push(a/6.1,b/6.1)
+  let n=.5+.24*Math.sin(a*.019+b*.013)+.17*Math.sin(a*.041-b*.026),v2=.5+.5*Math.sin(a*.007-b*.009);colors.push(.79+n*.21,.86+n*.14,.75+v2*.17)
   if(i<N&&j<N){let k=j*(N+1)+i;ix.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}
  }
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals()
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(ix);geo.computeVertexNormals()
  ground.geometry.dispose();ground.geometry=geo
 }

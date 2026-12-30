@@ -16,7 +16,7 @@ body:has(#shade:not([hidden]) .cover) :is(#card,#controls,#pin,#hint,#keys,#rada
 </style>
 <canvas id=world></canvas><div id=card class=glass></div><div id=controls><button id=mapBtn>Map M</button><button id=journalBtn>Journal J</button><button id=modeBtn>Roam R</button><button id=life>City life</button><button id=helpBtn>?</button></div><canvas id=radar width=348 height=348></canvas><div class=glass id=pin></div><div id=flash class=glass hidden></div><div id=hint class=glass></div><div id=keys class=glass>WASD move &nbsp; • &nbsp; Shift run &nbsp; • &nbsp; Drag to look &nbsp; • &nbsp; E interact &nbsp; • &nbsp; F travel to objective</div>
 <div id=pad><i></i><button data-key=w aria-label="Forward">▲</button><button id=run aria-label="Toggle running" aria-pressed=false>Run</button><button data-key=a>◀</button><button data-key=s>▼</button><button data-key=d>▶</button></div><button id=use class=hot>Interact</button>
-<a id=credit href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL · Copernicus DEM · 0.3.1</a>
+<a id=credit href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL · Copernicus DEM · 0.3.2</a>
 <div id=shade hidden><div id=panel class=glass></div></div><div id=load>ДВОР &nbsp; / &nbsp; Loading Orsha…</div>
 <script>window.onerror=(m,url,line)=>{document.querySelector('#load').textContent=m+' · '+line;document.querySelector('#load').hidden=false}</script>
 <script>THREE_LIB</script><script>EARCUT_LIB</script><script>

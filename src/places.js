@@ -7,7 +7,7 @@ function label(g,text,x,y,z,color='#193139',w=2){
  let key=text+color
  if(!spriteCache[key]){
  let t=texture(512,96,c=>{c.fillStyle=color;c.fillRect(0,0,512,96);c.fillStyle='#fff9e8';c.textAlign='center';c.font='bold 45px Arial';c.fillText(text,256,64,482)})
- spriteCache[key]=new T.SpriteMaterial({map:t,depthTest:true,transparent:true})
+ spriteCache[key]=new T.SpriteMaterial({map:t,depthTest:true,transparent:true,toneMapped:false})
  }
  let a=new T.Sprite(spriteCache[key]);a.position.set(x,y,z);a.scale.set(w,w*.1875,1);g.add(a);return a
 }
@@ -19,15 +19,20 @@ function refreshStreet(x,z){
  P.venues.forEach(([u,v,dx,dz,id],i)=>{
  if(Math.hypot(x-u,z-v)>330)return
  let g=group(street,u,terrainY(u,v),v);g.rotation.y=Math.atan2(dx,dz)
- box(g,'#363d40',0,1.24,.11,1.87,2.52,.27)
- box(g,colors[i%6],0,1.22,.28,1.46,2.4,.09)
- box(g,'#aec9cf',0,1.59,.34,1.19,1.04,.035)
- box(g,'#f6dc9d',.54,1,.38,.057,.31,.08)
- box(g,colors[i%6],0,2.68,.61,2.87,.19,1.52)
- for(let n=-3;n<=3;n++)box(g,'#fff4d7',n*.42,2.68,.65,.13,.2,1.47)
- label(g,signs[i%6],0,2.2,1.18,colors[i%6],2.62)
+ box(g,'#363d40',0,1.22,.11,1.86,2.52,.27)
+ box(g,colors[i%6],0,1.2,.28,1.48,2.39,.09)
+ box(g,'#2c3d44',0,1.62,.34,1.16,.94,.045)
+ box(g,'#b9d1d6',0,1.66,.37,1.04,.82,.018)
+ box(g,'#7c9097',0,1.66,.385,.034,.82,.021)
+ box(g,'#373f42',.53,1.02,.38,.055,.29,.08)
+ let threshold=Math.max(terrainY(u+dx*.6,v+dz*.6),renderedTerrainY(u+dx*.6,v+dz*.6))-g.position.y
+ box(g,'#a29e94',0,threshold+.06,.57,1.9,.13,1.1)
+ box(g,'#626b6d',0,2.69,.55,2.7,.16,1.38)
+ box(g,colors[i%6],0,2.63,1.24,2.72,.24,.075)
+ for(let s of [-1,1])box(g,'#737d7e',s*1.14,2.47,.53,.074,.42,1.1)
+ label(g,signs[i%6],0,2.32,1.18,colors[i%6],2.42)
  let tag=label(g,venueNames[i],0,3.37,1.2,'#102e38',3.5)
- let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,.088,1.85,1,1,1);ring.rotation.x=PI/2
+ let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(terrainY(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.10,1.85,1,1,1);ring.rotation.x=PI/2
  markers.push({tag,i,ring})
  })
  let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))

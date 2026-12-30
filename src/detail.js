@@ -14,9 +14,24 @@ async function loadSurfaces(){
  await Promise.all(Object.entries(photoURLs).map(async([name,url])=>{
  let a=await loader.loadAsync(url);a.encoding=T.sRGBEncoding;a.anisotropy=4;a.wrapS=a.wrapT=T.RepeatWrapping;photos[name]=a
  }))
- ground.material=tiled('grass_ground',1,1,'#b9ad89')
+ ground.material=tiled('grass_ground',1,1,'#c7ccae');ground.material.vertexColors=true;ground.material.needsUpdate=true
  box(yard,tiled('concrete_pavement',11,1),-3,.013,0,39,.04,3.25).receiveShadow=true
  for(let side of [-1,1])box(yard,'#928778',-3,.026,side*1.69,39,.06,.13)
+ mats[foundationMat]=tiled('concrete_wall_004',1,1,'#e1ded4')
+ mats[blankWallMat]=tiled('plastered_wall_02',1,1,'#d7cdb5')
+ mats[curbMat]=tiled('concrete_pavement',1,1,'#a8a6a0')
+ function roofTexture(tile){
+  return texture(512,512,c=>{
+   let R=seeded(tile?487:610),base=tile?'#795949':'#626c71'
+   c.fillStyle=base;c.fillRect(0,0,512,512)
+   for(let i=0;i<9000;i++){c.fillStyle=i%3?'#131a2210':'#e9dfcf16';c.fillRect(R()*512,R()*512,1+R()*7,1+R()*3)}
+   if(tile){for(let y=0;y<512;y+=32){c.fillStyle='#25242a6c';c.fillRect(0,y,512,3);c.fillStyle='#c3977355';c.fillRect(0,y+3,512,2);for(let x=(y%64?16:-16);x<512;x+=32){c.fillStyle='#28232b44';c.fillRect(x,y+3,2,29)}}}
+   else for(let x=0;x<512;x+=32){c.fillStyle='#2d343b77';c.fillRect(x,0,3,512);c.fillStyle='#bfccd040';c.fillRect(x+3,0,2,512)}
+  })
+ }
+ mats[roofMetalMat]=new T.MeshLambertMaterial({map:roofTexture(false),side:T.DoubleSide})
+ mats[roofTileMat]=new T.MeshLambertMaterial({map:roofTexture(true),side:T.DoubleSide})
+ leafMat.map=photos.autumn_foliage;leafMat.alphaTest=.42;leafMat.needsUpdate=true
  barkMat.map=photos.bark_brown_01;barkMat.color.set(0xffffff);barkMat.needsUpdate=true
  mats[7]=tiled('asphalt_02',1,1,'#c4c3c5')
  mats[8]=tiled('concrete_pavement',1,1,'#eee9da')
@@ -27,6 +42,17 @@ async function loadSurfaces(){
  if(i===1||i===4){c.fillStyle=i===1?'#bed5dc26':'#e3cc9d20';c.fillRect(0,0,512,512)}
  mats[i].map.needsUpdate=true
  }
+ function photoPanel(index,atlas,quad,half=null,tint=null){
+  let im=photos[atlas].image,w=im.width/2,h=im.height/2
+  mats[index].map=texture(512,512,c=>{
+   c.drawImage(im,(quad%2)*w,Math.floor(quad/2)*h+(half===null?0:half*h/2),w,half===null?h:h/2,0,0,512,512)
+   if(tint){c.fillStyle=tint;c.fillRect(0,0,512,512)}
+  });mats[index].needsUpdate=true
+ }
+ for(let [style,q] of [['house',0],['garage',1],['industrial',2],['shop',3],['bus',3],['arena',3]])photoPanel(styleIds[style],'orsha_street_facades',q)
+ photoPanel(houseVariants[1],'orsha_facades',2,1,'#88603c16')
+ photoPanel(houseVariants[2],'orsha_facades',1,0,'#e4d7b01c')
+ photoPanel(styleIds.public,'orsha_facades',1,1)
  const atmosphere=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{dusk:{value:1}},
  vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
  fragmentShader:`varying vec3 dir; uniform float dusk;
@@ -80,14 +106,14 @@ function landscape(wanted,x,z,trees){
  release(grove);release(streetDetail)
  let wood=[],leaves=[],facades=[],poles=[],cars=[]
  function grow(a,b,h,seed){
- if(inCourt(a,b))return
- let R=seeded(seed),tone=['#b68b40','#8a762e','#f4ac43','#c26721','#967347','#bba554'][Math.floor(R()*6)]
- let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.032*h,h*.78,.034*h,0,.024,.025,'#f4ece1')
- let near=dist(a-x,b-z)<65
- for(let j=0;j<(near?10:4);j++){
- let angle=j*2.4+R()*.47,r=h*(.08+R()*.24),u=Math.sin(angle),v=Math.cos(angle),top=h*(.51+R()*.36)
- if(near)instance(wood,a+u*r*.46,base+top-h*.12,b+v*r*.46,.009*h,Math.hypot(r,h*.24),.008*h,angle,Math.atan2(r,h*.24),0,'#ab987b')
- for(let k=0;k<2;k++)instance(leaves,a+r*u,base+top,b+r*v,h*.52,h*.56,1,angle+k*1.88,R()*.94-.47,(R()-.5)*1.93,tone)
+ if(inCourt(a,b)||dist(a-x,b-z)>330)return
+ let R=seeded(seed),tone=['#f1e4c3','#b7c8a9','#e9d8b8','#d8b089','#c6bd92','#e9e0ca'][Math.floor(R()*6)]
+ let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.029*h,h*.78,.031*h,0,.024,.025,'#e7ded2')
+ let near=dist(a-x,b-z)<75
+ for(let j=0;j<(near?12:5);j++){
+ let angle=j*2.4+R()*.47,r=h*(.055+R()*.20),u=Math.sin(angle),v=Math.cos(angle),top=h*(.53+R()*.37)
+ if(near&&j%2===0)instance(wood,a+u*r*.46,base+top-h*.12,b+v*r*.46,.007*h,Math.hypot(r,h*.24),.007*h,angle,Math.atan2(r,h*.24),0,'#c7b9a2')
+ for(let k=0;k<2;k++)instance(leaves,a+r*u,base+top,b+r*v,h*.46,h*.48,1,angle+k*1.88,R()*.7-.35,(R()-.5)*1.3,tone)
  }
  }
  for(let [a,b,s] of trees.slice(0,260))grow(a,b,4.3+s*1.45,Math.abs(Math.floor(a*12+b*53)))
@@ -110,38 +136,46 @@ function landscape(wanted,x,z,trees){
  }
  }
  if(kind!='b'||r<x-120||l>x+120||d<z-120||t>z+120)continue
- let base=foundation(row),levels=Math.max(1,Math.round(h/3.1)),dy=h/levels
+ let base=foundation(row),plinth=plinthHeight(row),levels=buildingLevels(row),dy=(h-plinth)/levels
  for(let i=1;i<p.length;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
  if(L<3.4)continue
  let dx=(u-a)/L,dz=(v-b)/L,nx=-dz,nz=dx,angle=-Math.atan2(dz,dx)
  if(inside((a+u)/2+nx*.1,(b+v)/2+nz*.1,p)){nx=-nx;nz=-nz}
  function block(s,y,n,w,H,D,col){instance(facades,a+dx*s+nx*n,base+y,b+dz*s+nz*n,w,H,D,angle,0,0,col)}
- block(L/2,.34,.04,L,.69,.12,'#746e64')
- block(L/2,h+.11,.05,L+.13,.28,.26,'#b2aba1')
- if(h<7||row.style!=='apartment'){
- continue
+ block(L/2,plinth+.02,.035,L,.085,.12,'#b3a99b')
+ // Tall exposed retaining plinths receive small ventilation grilles, never
+ // below ground; sample the entire width independently for each opening.
+ if(row.style==='apartment'&&dist((a+u)/2-x,(b+v)/2-z)<85){
+  let n=Math.max(1,Math.floor(L/4.5))
+  for(let j=0;j<n;j++){
+   let m=(j+.5)*L/n,max=-Infinity
+   for(let delta of [-.65,-.325,0,.325,.65]){let X=a+dx*(m+delta)+nx*.09,Z=b+dz*(m+delta)+nz*.09;max=Math.max(max,terrainY(X,Z),renderedTerrainY(X,Z))}
+   let y=max-base+1.23
+   if(y+.34>plinth-.24)continue
+   block(m,y,.035,1.22,.57,.11,'#767a78')
+   block(m,y,.096,1.04,.43,.042,'#3b4548')
+   for(let k=-2;k<=2;k++)block(m+k*.18,y,.128,.045,.43,.035,'#8e9491')
+  }
  }
- if(L<7)continue
- block(.22,h/2,.13,.105,h,.139,'#696969')
- let bays=Math.max(1,Math.round(L/7))
+
+ if(row.style!=='house')block(L/2,h+.055,.05,L+.13,.16,.24,'#aaa9a1')
+ if(L<4.2||dist((a+u)/2-x,(b+v)/2-z)>88)continue
+ if(h>4.5&&row.style!=='garage')block(.22,(plinth+h)/2,.095,.082,h-plinth,.095,'#767a78')
+ if(row.style!=='apartment'||h<6)continue
+ let bays=facadeBays('apartment',L),bw=L/bays
  for(let j=0;j<bays;j++){
- let m=(j+.5)*L/bays,shade=['#819291','#a38c77','#8d8274','#c7b696','#75848c'][id%5]
- if(dist(a+dx*m-x,b+dz*m-z)>100)continue
- for(let level=1;level<levels;level++){
- let y=level*dy
- if((j+id)%3==0){
- block(m,y,.41,3.47,.18,1.13,'#aea699')
- block(m,y+.61,.93,3.38,1.05,.085,shade)
- block(m,y+1.16,.93,3.45,.074,.121,'#454b4d')
- for(let sign of [-1,1])block(m+sign*1.65,y+.58,.45,.09,1.06,.95,shade)
- if((level+j+id)%4!==0){
- block(m,y+1.9,.876,3.25,1.44,.046,'#526271')
- for(let q=-2;q<=2;q++)block(m+q*.812,y+1.9,.931,.056,1.54,.06,'#ded8ca')
- block(m,y+2.68,.9,3.45,.12,.14,'#c8c4b8')
- }
- }else if((j*level+id)%5===0){
- block(m,y+.83,.21,.81,.55,.39,'#bbb8af');block(m,y+.83,.42,.43,.38,.034,'#676b68')
+ let m=(j+.5)*bw
+ if(dist(a+dx*m-x,b+dz*m-z)>76)continue
+ for(let level=0;level<levels;level++){
+ let y=plinth+level*dy
+ block(m,y+.27*dy,.055,bw*.63,.075,.18,'#b5b4ab')
+ if(level>0&&[1,3].includes(Math.abs(id)%6)&&j%2===1){
+  block(m,y+.14,.26,bw*.92,.14,.56,'#9b9b93')
+  for(let sign of [-1,1])block(m+sign*bw*.44,y+.48,.24,.055,.68,.48,'#a3aaab')
+  block(m,y+.77,.51,bw*.91,.06,.085,'#7b8587')
+ }else if(level>0&&(j*level+id)%11===0){
+  block(m,y+.18*dy,.17,.69,.43,.29,'#c1c0b9');block(m,y+.18*dy,.322,.42,.25,.034,'#777c7b')
  }
  }
  }
