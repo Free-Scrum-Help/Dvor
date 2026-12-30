@@ -21,7 +21,7 @@ function field(){
 }
 const trail=group(city),beads=[],guide=group(city)
 for(let i=0;i<40;i++){let o=oval(trail,'#ffbd32',0,.115,0,.165,.069,.165);beads.push(o)}
-let travelPath=null,contact=null,contactId=-1,guideText=null,navIndex=0,navKey='',aim=null
+let navigationRetry=0,travelPath=null,contact=null,contactId=-1,guideText=null,navIndex=0,navKey='',aim=null
 function routeLength(p){let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return len}
 function localRoute(v){
  let best=24,path=null
@@ -30,7 +30,7 @@ function localRoute(v){
  let d=dist(px-p[0][0],pz-p[0][1])
  if(d<best){path=p;best=d}
  }
- return path
+ if(path)return path;let [u,w,a,b]=P.venues[v];return globalRoute(px,pz,u+a*4,w+b*4)
 }
 function navigation(){
  let v=destination(),f=field(),id=[v,state.chapter,state.step,state.active,state.stage,!!delivery].join('/')
@@ -51,7 +51,7 @@ function navigation(){
  if(!travelPath)return
  let p=travelPath,last=f?p.indexOf(f.pt):p.length-1,d=Infinity
  for(let i=0;i<=last;i++){let r=dist(px-p[i][0],pz-p[i][1]);if(r<d){d=r;navIndex=i}}
- if(d>35)return
+ if(d>35){if(!f&&!delivery&&clock>navigationRetry){navigationRetry=clock+3;travelPath=localRoute(v)}return}
  trail.visible=true
  for(let i=0;i<beads.length;i++){let a=p[navIndex+i+1],b=beads[i];b.visible=navIndex+i+1<=last;if(b.visible)b.position.set(a[0],.14,a[1])}
  if(navIndex+3<last)aim=p[navIndex+3]
@@ -68,6 +68,7 @@ function fieldAction(){
  }
 }
 function startDelivery(){
+ if(driving)return toast('Stop and exit the car before starting an on-foot delivery')
  let origin=indoors>=0?indoors:P.venues.map(([x,z],i)=>[dist(px-x,pz-z),i]).sort((a,b)=>a[0]-b[0])[0][1]
  let choices=[]
  for(let i=0;i<66;i++){let p=route(origin,i);if(p&&routeLength(p)>35)choices.push([i,p])}
@@ -88,24 +89,36 @@ function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
 function validate(s){
  if(!s||typeof s!='object'||!Array.isArray(s.pos)||s.pos.length!==3||!s.pos.every(Number.isFinite)||Math.abs(s.pos[0])>36000||Math.abs(s.pos[1])>13500)throw Error('position')
- let ints={intro:[0,4],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7]}
+ let ints={intro:[0,4],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
  let out=initial()
  for(let [k,[lo,hi]] of Object.entries(ints)){let n=s[k]??0;if(!Number.isInteger(n)||n<lo||n>hi)throw Error(k);out[k]=n}
- for(let [k,max] of Object.entries({done:99,team:14,met:14,items:5,visited:65,decisions:1,cards:10,sites:10,accepted:99})){
+ for(let [k,max] of Object.entries({done:99,team:14,met:14,items:5,visited:65,decisions:1,cards:10,sites:10,accepted:99,scores:6})){
  let a=s[k]??[];if(!Array.isArray(a)||a.length>101||a.some(v=>!Number.isInteger(v)||v<0||v>max))throw Error(k)
  out[k]=k=='decisions'?a:[...new Set(a)]
  }
  if(out.decisions.length!==out.chapter||out.done.includes(out.active))throw Error('progress')
  if(out.stage&&out.active>=0&&!out.accepted.includes(out.active))out.accepted.push(out.active)
+ out.works={}
+ if(s.works&&typeof s.works==='object')for(let [id,w] of Object.entries(s.works)){
+ if(!/^[CS](00[1-9]|0[1-9][0-9]|100)$/.test(id)||!w||w.id!==id||![0,1,2].includes(w.phase)||![0,1,2].includes(w.streak))continue
+ if(id[0]==='C'&&Number(id.slice(1))!==out.chapter+1)continue
+ if(id[0]==='S'&&(!out.accepted.includes(Number(id.slice(1))-1)||out.done.includes(Number(id.slice(1))-1)))continue
+ out.works[id]={id,phase:w.phase,streak:w.streak}
+ }
+ out.ownsCar=!!s.ownsCar
+ if(out.ownsCar&&Array.isArray(s.car)&&s.car.length===3&&s.car.every(Number.isFinite)&&Math.abs(s.car[0])<36000&&Math.abs(s.car[1])<13500)out.car=s.car.slice()
+ if(Array.isArray(s.roomSave)&&s.roomSave.length===4&&s.roomSave.every(Number.isFinite)&&Number.isInteger(s.roomSave[0])&&s.roomSave[0]>=0&&s.roomSave[0]<66)out.roomSave=s.roomSave.slice()
  out.evening=s.evening!==false;out.roam=!!s.roam;out.pos=s.pos;return out
 }
 function snapshot(){
  if(!state.pos)return
- try{localStorage.setItem(key+'.backup',JSON.stringify(state));toast('Checkpoint saved')}catch{toast('Use Export save instead')}
+ try{localStorage.setItem(saveKey()+'.backup',JSON.stringify(state));toast('Checkpoint saved')}catch{toast('Use Export save instead')}
 }
 function restore(s){
  let copy=validate(s);if(blocked(copy.pos[0],copy.pos[1]))copy.pos=null
- delivery=null;navKey='';state=copy;state.pos?outside(...state.pos):go(current().v);toast('Save loaded')
+ let inside=copy.roomSave;delivery=null;navKey='';stopDriving();state=copy;state.pos?outside(...state.pos):go(current().v)
+ if(inside){enter(inside[0]);if(free(inside[1],inside[2])){px=inside[1];pz=inside[2];yaw=inside[3]}save()}
+ toast('Save loaded')
 }
 function importGame(){
  let f=document.createElement('input');f.type='file';f.accept='.json'
@@ -115,10 +128,23 @@ function importGame(){
 function titleScreen(resume){
  modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440);toast('Q and C turn the camera · Shift to run')},'hot')
- btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Load save',importGame);btn('Controls',help)
+ btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
 function parkJob(){
  if(state.active>=0&&state.stage&&!state.accepted.includes(state.active))state.accepted.push(state.active)
  state.active=-1;state.stage=0
 }
 function trackJob(j){parkJob();state.active=j;state.stage=Number(state.accepted.includes(j))}
+
+function switchProfile(next){
+ if(profile===next)return closePanel()
+ if(delivery)return toast('Finish or cancel the delivery first')
+ if(driving&&!exitCar())return
+ save();endPractice();profile=next
+ let copy
+ try{copy=validate(JSON.parse(localStorage.getItem(saveKey())))}catch{}
+ if(copy){restore(copy);if(next==='sandbox'){state.roam=true;save();hud()}}
+ else if(next==='sandbox'){state=initial();state.roam=true;state.intro=4;state.money=4500;state.ownsCar=true;state.team=[1,2,3,4,5,6];state.buddy=-1;go(0);locateCar();save()}
+ else{state=initial();backToStreet()}
+ toast(next==='sandbox'?'Adult free roam · Separate save':'Campaign restored')
+}

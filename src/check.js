@@ -12,12 +12,16 @@
  }
  for(let [name,x,z] of P.stations)check(!blocked(x,z),'stop '+name)
  let solve=q=>{
- let k=indoors%6,id=Number(q.id.slice(1))
- if(q.puzzle)press(q.puzzle.answer)
- else if(k==0)press(['Window','Hallway','Drawer','Cupboard','Coat pocket','Kitchen table'][(id*7+2)%6])
- else if(k==1||k==3){for(let j=0;j<4;j++)press($('#slip').textContent.split(' · ')[0])}
- else if(k==2||k==5){for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
- else {let sum=6+id%9;for(let j=6;j>=1;j--){if(sum>=j){press('+'+j);sum-=j}}}
+  press('Start task')
+  let w=activeWork(q);check(w&&w.phase===0,'start work '+q.id)
+  check(workStations.length===3,'station count '+q.id)
+  for(let st of workStations)check(free(st.x,st.z),'station reachable '+q.id)
+  let wrong=workStations.find(s=>s.name!==correctWork(q));px=wrong.x;pz=wrong.z;interact()
+  check(w.phase===0,'wrong item rejected '+q.id)
+  let right=workStations.find(s=>s.name===correctWork(q));px=right.x;pz=right.z;interact()
+  check(w.phase===1,'item collected '+q.id)
+  px=0;pz=0;interact()
+  if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
  for(let path of [1,3]){
  state=initial();closePanel();indoors=-1;px=archX-3;pz=archZ;interact();press('Since when?')
@@ -41,9 +45,10 @@
  for(let i=0;i<100;i++){
  let q=extra[i];trackJob(i);enter(q.start);pz=0;interact()
  check(panel.textContent.includes('Accept and travel'),'side '+i)
- state.stage=1;parkJob();trackJob(i);check(state.stage===1,'resume');enter(q.v);pz=0;interact();solve(q)
+ press('Accept and travel');parkJob();trackJob(i);check(state.stage===1,'resume');enter(q.v);pz=0;interact();solve(q)
  check(state.done.includes(i),'side completion '+i);closePanel()
  }
+ check(state.profit>0&&state.orders>50&&career().name==='Dvor Group','company progression')
  let result=[state.chapter,state.done.length,state.visited.length,issues]
  state=initial();go(0);return result
 }

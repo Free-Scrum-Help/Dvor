@@ -4,6 +4,7 @@ function journal(side=false){if(delivery){toast("Finish or cancel the timed run 
  if(state.active>=0)btn('Untrack current request',()=>{parkJob();closePanel()})
  panel.append(document.createElement('hr'))
  if(!side){
+ if(profile==='sandbox'){panel.insertAdjacentHTML('beforeend','<h2>Adult free roam</h2><p>Your campaign is stored separately. Explore the city, drive, complete neighbourhood requests and manage the company.</p>');btn('Return to campaign',()=>switchProfile('story'),'hot');btn('Company accounts',companyMenu);btn('Garage',garageMenu);return}
  let q=current()
  panel.insertAdjacentHTML('beforeend','<small>Age '+q.age+' · '+state.trust+' trust · '+state.power+' influence</small><h2>'+q.title+'</h2><p>'+q.brief+'</p><p>'+q.task+' · '+venue(q.v)+'</p>')
  if(state.chapter<100)btn('Track chapter',()=>{state.roam=false;parkJob();closePanel()},'hot')
@@ -24,6 +25,7 @@ function journal(side=false){if(delivery){toast("Finish or cancel the timed run 
  }
 }
 function mapMenu(){
+ if(delivery)return toast('Finish or cancel the timed run first');if(driving&&!exitCar())return
  modal(header('Orsha','66 interiors / '+P.stations.length+' transport stops / 11 areas')+'<div class=row><select id=areas></select><button id=target>Objective</button><button id=back>Close</button></div><canvas id=atlas></canvas><small>Click the map to travel to open ground · Gold = objective · White = you</small><div id=choices></div><hr><select id=station></select> <button id=rail>Travel to stop</button>',true)
  let a=$('#areas'),st=$('#station'),cv=$('#atlas'),opts=$('#choices')
  a.innerHTML='<option>Urban core</option><option>Full extent</option>'+P.areas.map(q=>'<option>'+q[0]+'</option>').join('')
@@ -40,10 +42,13 @@ function mapMenu(){
  for(let [k,h,p,b,l,t,r,d] of worldRows){if(l>x+1900||t>z+1700||r<x-1900||d<z-1700)continue;path(p,({b:'#64777b',w:'#3883a2',g:'#345f4a',r:'#c0b390',t:'#b48165',p:'#6b8982'})[k],['b','w','g'].includes(k))}
  }else {for(let row of worldRows)if(row[0]==='w')path(row[2],'#34738c',true)
  for(let row of major)path(row[2],'#5f807e')}
+ for(let [n,u,v,h,a,b] of P.landmarks||[])dot(u,v,4,'#d9b594',j>=0?n:'')
+ for(let [u,v,k] of P.courts||[])dot(u,v,4,'#8ee6ae',j>=0?'Court':'')
  for(let [n,u,v] of P.stations)dot(u,v,j>=0?3:1.7,'#80c4cf',j>=0?n:'')
  opts.replaceChildren()
  if(j<0)P.areas.forEach(([n,d,u,v],i)=>{dot(u,v,5,'#ffce7c',n);btn(n,()=>{a.selectedIndex=i+2;draw()},'',opts)})
  else for(let v=6*j;v<6*j+6;v++){let [u,r]=P.venues[v];dot(u,r,7,'#abf1cc',String(v%6+1));btn((v%6+1)+' · '+venueNames[v]+' / '+types[v%6],()=>go(v),v==destination()?'hot':'',opts)}
+ if(j<0){opts.append(document.createElement('hr'));for(let [n,u,v,h,x,z] of P.landmarks||[])btn(n,()=>outside(x,z,Math.atan2(u-x,z-v)),'',opts)}
  let v=destination();if(v>=0)dot(...(opening()?goal():P.venues[v]).slice(0,2),8,'#ffad2d','◆')
  dot(state.pos[0],state.pos[1],5,'#ffffff','You')
  cv.onclick=e=>{
@@ -58,14 +63,14 @@ function mapMenu(){
  a.onchange=draw;draw()
 }
 function help(){
- modal(header('The Courtyard','ДВОР  /  Orsha · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Cheryomushki. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors.</p>')
- btn('Return',closePanel,'hot');btn('Export save',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Dvor-save.json';a.click()})
+ modal(header('The Courtyard','ДВОР  /  Orsha · 2026')+'<p>Approach the boys under the arch and press E. Drag to turn or use Q and C. F returns you to the current objective. Walk home through Cheryomushki. Build a circle of friends. Grow a neighbourhood service into a holding company.</p><p>Move with WASD or the arrows. Hold Shift to run. Drag to look around. Walk to a striped entrance and press E. Approach the desk inside and press E again.</p><p>J opens your journal. M opens the map. F travels to the tracked door. R switches between story and free roam. Esc closes a menu. Click a person’s name in the journal to bring them along.</p><p>Progress saves locally after actions. Opening a different copy can start a new save. Accepted errands can be resumed in the journal. Gold dots mark local walking routes. The final chapter of each act starts outdoors. Tasks use labelled objects you collect in the actual rooms. At age 19, buy a vehicle in the Garage and manage the business in Company accounts.</p>')
+ btn('Return',closePanel,'hot');btn(profile==='sandbox'?'Return to campaign':'Adult free roam',()=>switchProfile(profile==='sandbox'?'story':'sandbox'));btn('Garage',garageMenu);btn('Company accounts',companyMenu);btn('Export save',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Dvor-save.json';a.click()})
  btn('Import save',importGame)
  btn('Reduced graphics',()=>{renderer.setPixelRatio(.68);renderer.shadowMap.enabled=false;resize();closePanel()});btn(state.evening?'Daylight':'Dusk',()=>{state.evening=!state.evening;closePanel()});btn('Save checkpoint',snapshot)
- btn('Restore checkpoint',()=>{try{let v=validate(JSON.parse(localStorage.getItem(key+'.backup')));modal(header('Restore checkpoint?')+'<p>This replaces the current game with chapter '+Math.min(v.chapter+1,100)+'.</p>');btn('Restore',()=>restore(v),'hot');btn('Cancel',closePanel)}catch{toast('No valid checkpoint found')}})
+ btn('Restore checkpoint',()=>{try{let v=validate(JSON.parse(localStorage.getItem(saveKey()+'.backup')));modal(header('Restore checkpoint?')+'<p>This replaces the current game with chapter '+Math.min(v.chapter+1,100)+'.</p>');btn('Restore',()=>restore(v),'hot');btn('Cancel',closePanel)}catch{toast('No valid checkpoint found')}})
  btn(muted?'Sound on':'Sound off',()=>{muted=!muted;help()})
- btn('Return to objective',()=>{if(delivery)return toast('Finish the run first');go(destination()>=0?destination():current().v)})
- btn('Start over',()=>{modal(header('Reset this save?')+'<p>Your existing local progress will be replaced.</p>');btn('Cancel',closePanel);btn('Reset and restart',()=>{delivery=null;state=initial();backToStreet()},'hot')})
+ btn('Return to objective',()=>{if(delivery)return toast('Finish the run first');if(opening())return backToStreet();go(destination()>=0?destination():current().v)})
+ btn('Start over',()=>{modal(header('Reset this save?')+'<p>Your existing local progress will be replaced.</p>');btn('Cancel',closePanel);btn('Reset and restart',()=>{delivery=null;state=initial();if(profile==='sandbox'){state.roam=true;state.intro=4;state.money=4500;state.ownsCar=true;go(0);locateCar()}else backToStreet()},'hot')})
 }
 function radar(){
  let c=$('#radar').getContext('2d'),s=state.items.includes(4)?.91:1.75

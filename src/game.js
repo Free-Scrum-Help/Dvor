@@ -1,10 +1,11 @@
 const $=s=>document.querySelector(s),panel=$('#panel'),shade=$('#shade'),key='dvor.orsha.beta1',dist=Math.hypot
-const initial=()=>({chapter:0,intro:0,evening:true,step:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null})
+const initial=()=>({chapter:0,intro:0,evening:false,step:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null,works:{},staff:0,upgrade:0,turnover:0,profit:0,orders:0,ownsCar:false,car:null,roomSave:null})
+let profile='story';const saveKey=()=>key+(profile==='sandbox'?'.sandbox':'')
 let state=initial(),px=0,pz=0,yaw=0,pitch=.31,indoors=-1,last=[0,0],actor,buddy,shadowA=shadow(actors,0,0),shadowB=shadow(actors,0,0),clock=0,stride=0,keys={},action=null,mini=null,toastId,saveOK=true
 const actNames=['The arch','Away games','Market day','The workshop','Borrowed ice','Left luggage','Twelve keys','The takeover','Cold storage','Right of way']
-function current(){return chap[Math.min(state.chapter,99)]}
+function current(){return chap[profile==='sandbox'?99:Math.min(state.chapter,99)]}
 function destination(){if(delivery)return delivery.v;if(finale())return events[Math.floor(state.chapter/10)][0];return state.active>=0?(state.stage?extra[state.active].v:extra[state.active].start):!state.roam&&state.chapter<100?current().v:-1}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{saveOK=false}}
+function save(){state.roomSave=indoors>=0?[indoors,px,pz,yaw]:null;try{localStorage.setItem(saveKey(),JSON.stringify(state))}catch{saveOK=false}}
 function toast(msg){clearTimeout(toastId);$('#flash').textContent=msg;$('#flash').hidden=false;toastId=setTimeout(()=>$('#flash').hidden=true,3000)}
 function modal(html,wide=false){keys={};panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
 function closePanel(){shade.hidden=true;panel.classList.remove("cover","speech");mini=null;keys={};hud();save()}
@@ -13,7 +14,7 @@ function header(title,sub='ДВОР  /  ORSHA'){return '<small>'+sub+'</small><h
 function hud(){
  let v=destination(),q=state.active>=0?extra[state.active]:current(),d=state.active>=0?'Side quest '+q.id:state.roam||state.chapter>=100?'Free roam':'Chapter '+(state.chapter+1)+' / 100 · Age '+q.age
  $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?goal()[2]:finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
- $('#modeBtn').textContent=state.roam?'Story R':'Roam R'
+ $('#modeBtn').textContent=profile==='sandbox'?'Campaign R':state.roam?'Story R':'Roam R';if(driving)$('#card').insertAdjacentHTML('beforeend','<small>'+Math.round(Math.abs(carSpeed)*3.6)+' km/h</small>')
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
 function recast(){
@@ -25,22 +26,25 @@ function recast(){
 }
 function outside(x,z,angle=0){
  if(delivery){delivery=null;toast("Travel cancelled the timed run")}
+ stopDriving();endPractice()
  px=x;pz=z;yaw=angle;indoors=-1;room.visible=false;city.visible=true
- last=[px,pz];stream(px,pz);state.pos=[px,pz,yaw];recast();actor.rotation.y=PI-yaw;closePanel()
+ last=[px,pz];stream(px,pz);state.pos=[px,pz,yaw];recast();actor.rotation.y=PI-yaw;syncWork(true);showCar();closePanel()
 }
 function go(v){
+ if(delivery)return toast("Finish or cancel the timed run first");if(driving&&!exitCar())return
  let [x,z,a,b]=P.venues[v];outside(x+a*4,z+b*4,Math.atan2(-a,b))
 }
 function travel(){if(opening())return backToStreet();if(delivery)return toast('Finish the delivery on foot or cancel it in City life');let v=destination();if(v>=0)go(v);else mapMenu()}
 function enter(v){
- if(delivery){if(v===delivery.v&&clock<=delivery.end){let pay=28+10*(state.sites||[]).length;state.money+=pay;state.runs=(state.runs||0)+1;delivery=null;save();toast('Delivered · +'+pay+' BYN');hud();return}else return toast('Deliver to '+venueNames[delivery.v]+' first')}
+ if(driving)return toast("Stop and exit your car first")
+ if(delivery){if(v===delivery.v&&clock<=delivery.end){let pay=28+10*(state.sites||[]).length;state.money+=pay;state.runs=(state.runs||0)+1;earnBusiness("courier");delivery=null;save();toast('Delivered · +'+pay+' BYN');hud();return}else return toast('Deliver to '+venueNames[delivery.v]+' first')}
  
- state.pos=[px,pz,yaw];indoors=v;city.visible=false;room.visible=true;px=0;pz=3.15;yaw=0;pitch=.24;actor.rotation.y=PI
- buildRoom(v);if(!state.visited.includes(v))state.visited.push(v)
+ state.pos=[px,pz,yaw];indoors=v;city.visible=false;room.visible=true;roomLights.visible=true;sun.target.position.set(0,0,0);sun.position.set(8,16,7);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;px=0;pz=3.15;yaw=0;pitch=.24;actor.rotation.y=PI
+ soundBurst('door');buildRoom(v);syncWork(true);if(!state.visited.includes(v))state.visited.push(v)
  closePanel();toast(venue(v))
 }
 function leave(){outside(...state.pos)}
-function toggle(){if(delivery)return toast('Cancel the run in City life first');state.roam=!state.roam;parkJob();closePanel();toast(state.roam?'Free roam · Chapter saved':'Story resumed')}
+function toggle(){if(profile==='sandbox')return switchProfile('story');if(delivery)return toast('Cancel the run in City life first');endPractice();state.roam=!state.roam;parkJob();closePanel();toast(state.roam?'Free roam · Chapter saved':'Story resumed')}
 function finishChoice(j){
  let n=state.chapter,q=current(),a=Math.floor(n/10)
  state.trust+=j?-1:2;state.power+=j?2:1
@@ -51,7 +55,7 @@ function finishChoice(j){
  if(recruit&&(!j||n===1)&&!state.team.includes(recruit)){state.team.push(recruit);state.buddy=recruit;msg+=cast[recruit]+' joined your circle. '}
  if(n===50&&state.team.includes(4)){state.money+=100;msg+='Lera’s ledger secures a 100 BYN advance. '}
  if(n===68&&state.team.includes(5)){state.power+=5;msg+='Kirill supplies replacement hinges. +5 influence. '}
- state.chapter++;state.step=0;signal(680);recast();actor.rotation.y=PI-yaw;closePanel();toast(msg)
+ delete state.works[q.id];state.chapter++;state.step=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();toast(msg)
  if(state.chapter==100){state.roam=true;save();ending()}
  else if(state.chapter%10===0){modal(header(actNames[a+1],'Act '+(a+2)+' · Age '+current().age)+'<p>'+current().brief+'</p>');btn('Continue on foot',closePanel);btn('Travel to next chapter',travel,'hot')}
 }
@@ -70,9 +74,16 @@ function quest(){
  if(opening()){if(state.intro===4){conversation('Mum','I saw you from the window. Tomorrow we’ll walk down together. What shall we do if they come back?',current().choices.map((t,j)=>[t,()=>finishChoice(j)]))}else backToStreet();return}
  if(state.active>=0){
  let q=extra[state.active]
- if(!state.stage){modal(header(q.title,q.id+' / '+venueNames[q.start])+'<p>'+q.task+'.</p><p>Take this to '+venue(q.v)+'.</p>');btn('Accept and leave on foot',()=>{state.stage=1;if(!state.accepted.includes(state.active))state.accepted.push(state.active);leave()},'hot');btn('Accept and travel',()=>{state.stage=1;if(!state.accepted.includes(state.active))state.accepted.push(state.active);travel()});return}
- challenge(q,()=>{let pay=12+(state.active%5)*4;state.money+=pay;state.trust++;state.done.push(state.active);state.accepted=state.accepted.filter(i=>i!==state.active);signal(550);state.active=-1;state.stage=0;closePanel();modal(header(q.title,'Completed · +'+pay+' BYN · +1 trust')+'<p>'+q.result+'</p>');btn('Back to the room',closePanel,'hot');btn('Side quests',()=>journal(true))})
- }else challenge(current(),choice)
+ if(!state.stage){
+ modal(header(q.title,q.id+' / '+venueNames[q.start])+'<p>'+q.task+'.</p><p>Carry the request to '+venue(q.v)+'.</p>')
+ let take=()=>{state.stage=1;if(!state.accepted.includes(state.active))state.accepted.push(state.active);save()}
+ btn('Accept and leave on foot',()=>{take();leave()},'hot')
+ btn('Accept and travel',()=>{take();travel()})
+ btn('Later',closePanel);return
+ }
+ return workBench(q)
+ }
+ return workBench(current())
 }
 function challenge(q,done){
  let n=Number(q.id.slice(1)),kind=indoors%6
@@ -115,7 +126,7 @@ function service(){
  let cost=k==2?18:4
  btn(state.items.includes(k)?'Already owned':'Buy · '+cost+' BYN',()=>{if(!state.items.includes(k)&&state.money>=cost){state.money-=cost;state.items.push(k);closePanel()}else toast('Already owned or insufficient funds')},'hot')
  }
- if(k==3){if(!state.team.length)panel.insertAdjacentHTML('beforeend','<p>Meet friends in the story or speak to pedestrians with E.</p>');state.team.forEach(id=>btn(cast[id],()=>{state.buddy=id;recast();closePanel()}))}
+ if(k==3)btn('Courtyard football',practiceMenu);if(k==2&&current().age>=19)btn('Garage',garageMenu);if(k==5)btn('Company accounts',companyMenu);if(k==3){if(!state.team.length)panel.insertAdjacentHTML('beforeend','<p>Meet friends in the story or speak to pedestrians with E.</p>');state.team.forEach(id=>btn(cast[id],()=>{state.buddy=id;recast();closePanel()}))}
  if(k==5)btn('Work a shift',()=>challenge({id:'W01',title:'Office shift',brief:'Check the incoming dispatch sheet.',task:'Align the date stamp'},()=>{state.money+=6;closePanel();toast('+6 BYN')}),'hot')
  extra.forEach((q,j)=>{if(q.start===indoors&&!state.done.includes(j)&&state.active<0)btn('Side job · '+q.title,()=>{trackJob(j);if(state.stage)travel();else quest()},'full')})
  btn('Back',closePanel)
@@ -127,7 +138,7 @@ function roamPanel(){
  if(delivery)btn('Cancel delivery',()=>{delivery=null;closePanel()})
  else btn('Start a timed delivery',()=>{parkJob();startDelivery()},'hot')
  if(!delivery)btn('Visit next postcard',()=>{let j=P.areas.findIndex((_,i)=>!(state.cards||[]).includes(i));if(j>=0)go(j*6+3);else toast('Collection complete')})
- btn('Close',closePanel)
+ btn('Courtyard football',practiceMenu);btn('Company accounts',companyMenu);btn('Garage',garageMenu);btn('Close',closePanel)
  panel.insertAdjacentHTML('beforeend','<hr><small>Collection points / '+(state.sites||[]).length+' owned · '+(state.runs||0)+' deliveries</small>')
  for(let j=0;j<11;j++){
  let price=100+50*j,own=(state.sites||[]).includes(j)

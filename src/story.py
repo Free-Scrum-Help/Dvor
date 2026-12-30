@@ -220,3 +220,10 @@ for q,clue in zip(chap,clues):
  prompt,right,b,c=clue.split('|')
  q['puzzle']=dict(prompt=prompt,answer=right,options=[right,b,c])
 Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))
+
+sideclues=Path('assets/side-clues.txt').read_text().strip().splitlines()
+assert len(sideclues)==100, len(sideclues)
+for q,clue in zip(extra,sideclues):
+ prompt,right,b,c=clue.split('|')
+ q['puzzle']=dict(prompt=prompt,answer=right,options=[right,b,c])
+Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))

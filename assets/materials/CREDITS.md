@@ -12,3 +12,5 @@ Resized JPEG derivatives of [Poly Haven CC0 assets](https://polyhaven.com/licens
 - [red_brick.jpg](https://polyhaven.com/a/red_brick)
 - [spruit_sunrise.jpg](https://polyhaven.com/a/spruit_sunrise)
 - [wood_floor.jpg](https://polyhaven.com/a/wood_floor)
+
+- `orsha_facades.jpg` — original AI-generated orthographic facade atlas created for Dvor. The four material variants are artistic reconstructions, with no claim to depict specific buildings.

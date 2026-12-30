@@ -59,11 +59,20 @@ function buildRoom(v){
  solid(wood,0,.46,-2,desk,.92,1);put('#e9c995',0,.955,-2,desk+.13,.09,1.09)
  put('#f5efd8',-.22,1.024,-1.8,.54,.038,.33);put('#db6c39',-.2,1.055,-1.8,.31,.028,.05)
  interactPos=[0,-1.15]
- function shelf(x,z,parts){solid(wood,x,1.24,z,1.85,2.48,.56)
- for(let i=0;i<4;i++){put('#473c39',x,.39+i*.56,z+.294,1.68,.47,.04)
- for(let j=0;j<6;j++)put(palette[(i*3+j+v)%14],x-.691+j*.273,.338+i*.56,z+.383,.215,parts?.23:.35,.212)}}
- function seat(x,z){solid(c,x,.4,z,.8,.75,.8);put(wood,x,.86,z-.35,.8,.73,.1)}
- function table(x,z){solid(wood,x,.47,z,1.56,.92,1.1);put(soleColour,x,1,z,.45,.085,.45);put('#a05836',x+.29,1.1,z+.15,.17,.22,.17)}
+ function shelf(x,z,parts){roomObstacles.push([x,z,1.2,.57]);put(wood,x,1.24,z-.25,1.85,2.48,.065);for(let s of [-1,1])put(wood,x+s*.89,1.24,z,.08,2.48,.56);put(wood,x,2.46,z,1.85,.09,.56)
+ for(let i=0;i<4;i++){put(wood,x,.12+i*.56,z,1.79,.09,.56)
+ for(let j=0;j<6;j++)put(palette[(i*3+j+v)%14],x-.691+j*.273,.338+i*.56,z+.11,.215,parts?.23:.35,.212)}}
+ function seat(x,z){
+ roomObstacles.push([x,z,.68,.68]);put(c,x,.49,z,.75,.13,.75)
+ for(let a of [-1,1])for(let b of [-1,1])put(wood,x+a*.3,.24,z+b*.3,.08,.48,.08)
+ for(let a of [-1,1])put(wood,x+a*.31,.91,z-.32,.07,.82,.08)
+ put(c,x,1.12,z-.32,.73,.34,.11)
+ }
+ function table(x,z){roomObstacles.push([x,z,1.06,.83]);put(wood,x,.91,z,1.56,.12,1.1)
+ for(let a of [-1,1])for(let b of [-1,1])put(wood,x+a*.63,.44,z+b*.43,.11,.88,.11)
+ shape(furniture,new T.CylinderGeometry(.22,.22,.026,28),soleColour,x,.99,z,1,1,1)
+ shape(furniture,new T.CylinderGeometry(.087,.069,.15,20),'#b07c59',x+.29,1.06,z+.15,1,1,1)
+ }
  const soleColour='#faf1d7'
  if(k==0){
  solid('#795848',-3.94,.31,-2.8,2.18,.6,3.8);put('#f4e7cf',-3.94,.66,-2.8,2.15,.25,3.75);put(c,-3.94,.81,-2.25,2.16,.12,2.6);put('#fff8ec',-3.9,.89,-4.16,1.55,.21,.69);table(3.52,1);seat(3.52,-.22);shelf(3.4,-5,false)
@@ -72,7 +81,11 @@ function buildRoom(v){
  }else if(k==2){
  for(let x of [-3.73,3.73]){shelf(x,-5,true);solid('#476476',x,.52,0,2,1.04,3);for(let i=0;i<3;i++)put('#d4a13e',x,1.17,i-.99,1.1,.27,.64)}
  }else if(k==3){
- for(let x of [-3.41,3.41]){solid(wood,x,.21,1.23,1,.42,4);for(let z of [0,1,2])oval(furniture,z==1?'#e2953d':'#e6e4da',x,.68,z,.26,.26,.26)}
+ for(let x of [-3.41,3.41]){
+ roomObstacles.push([x,1.23,.78,2.28]);put(wood,x,.47,1.23,1,.12,4)
+ for(let z of [-.45,1.23,2.9])for(let dx of [-.37,.37])put('#465159',x+dx,.215,z,.10,.43,.10)
+ for(let z of [0,1,2]){let ball=makeBall(furniture);ball.position.set(x,.78,z);ball.scale.setScalar(1.04);if(z===1)ball.rotation.y=1.2}
+ }
  for(let j=0;j<5;j++)put(palette[j],-4+j*2,3.24,-5.65,.77,1,.05)
  }else if(k==4){
  for(let x of [-3.7,3.7])for(let z of [-4.67,-1,2.65])shelf(x,z,true)
@@ -80,8 +93,12 @@ function buildRoom(v){
  for(let x of [-3.4,3.4]){shelf(x,-5,false);table(x,.5);seat(x,-.7);put('#354854',x,1.42,.11,1.15,.71,.11);put('#7fabb5',x,1.42,.18,1,.56,.05)}
  }
  furnishRoom(v)
- let id=1+(hh[k]+Math.floor(v/6)*3-1)%14
- shopkeeper=character(id,30);shopkeeper.position.set(0,.04,-3.27);furniture.add(shopkeeper)
+ let id=1+(hh[k]+Math.floor(v/6)*3-1)%14,age=30
+ if(!state.roam&&state.active<0&&state.chapter<100&&current().v===v){
+ let q=current(),named=cast.findIndex((n,i)=>i>0&&i<15&&q.brief.includes(n))
+ if(named>0){id=named;age=id===3?Math.max(50,q.age+40):q.age+([5,7].includes(id)?3:0)}
+ }
+ shopkeeper=character(id,age);shopkeeper.position.set(0,.04,-3.27);furniture.add(shopkeeper)
  label(furniture,cast[id]+'  •  '+types[k],0,2.38,-3.15,c,2.6)
 }
 let special=[],courtyard=null

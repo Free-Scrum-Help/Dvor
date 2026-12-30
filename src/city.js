@@ -3,6 +3,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.outputEncoding=
 let scene=new T.Scene(),camera=new T.PerspectiveCamera(59,1,.045,540)
 let city=group(scene),room=group(scene),actors=group(scene),sun=new T.DirectionalLight(0xffedd1,.82),sky=new T.HemisphereLight(0xfffaff,0xb5aa9c,.84)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82,near:1,far:350});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;scene.add(sun.target);sun.position.set(85,130,47);scene.add(sun,sky)
+const roomLights=group(scene);roomLights.visible=false;for(let x of [-3,0,3]){let l=new T.PointLight(0xffe7c2,.64,8,1.3);l.position.set(x,3.2,-.6);roomLights.add(l)}
 scene.background=new T.Color('#c2d8e5');scene.fog=new T.FogExp2('#c2d8e5',.0049)
 function resize(){let w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 resize();addEventListener('resize',resize)
@@ -90,9 +91,18 @@ function stream(x,z){
  let e=earcut(coords,indices),top=k=='b'?h:k=='w'?.021:.004
  for(let i=0;i<e.length;i+=3){let a=e[i]*2,c=e[i+1]*2,f=e[i+2]*2;tri(k=='b'?6:k=='w'?10:9,[coords[a],top,coords[a+1]],[coords[c],top,coords[c+1]],[coords[f],top,coords[f+1]])}
  if(k=='b'){
-  for(let j=1;j<p.length;j++){
+ // Gabled roofs for compact rectangular low-rise residential buildings.
+ if(p.length===5&&h>=2.7&&h<4.8){
+ let pts=p.slice(0,4),E=pts.map((a,i)=>dist(a[0]-pts[(i+1)%4][0],a[1]-pts[(i+1)%4][1]))
+ if(Math.min(...E)>3&&Math.max(...E)<24&&Math.min(...E)*Math.max(...E)>38){
+ let j=E[0]>=E[1]?0:1,A=pts[j],B=pts[(j+1)%4],C=pts[(j+2)%4],D=pts[(j+3)%4]
+ let r1=[(A[0]+D[0])/2,h+Math.min(E[(j+1)%4]*.28,2.4),(A[1]+D[1])/2],r2=[(B[0]+C[0])/2,r1[1],(B[1]+C[1])/2]
+ let a=[A[0],h,A[1]],b=[B[0],h,B[1]],c=[C[0],h,C[1]],d=[D[0],h,D[1]]
+ quad(14,a,b,r2,r1);quad(14,d,c,r2,r1);tri(6,a,d,r1);tri(6,b,c,r2)
+ }}
+ for(let j=1;j<p.length;j++){
    let [a,c]=p[j-1],[u,v]=p[j],L=Math.hypot(a-u,c-v)
-   quad(h<4?6:b%6,[a,0,c],[u,0,v],[u,h,v],[a,h,c],Math.max(.5,Math.round(L/1.75)/4),Math.max(.5,Math.round(h/3.1)/2))
+   quad(h<2.2?6:b%6,[a,0,c],[u,0,v],[u,h,v],[a,h,c],Math.max(.5,Math.round(L/1.75)/4),Math.max(.5,Math.round(h/3.1)/2))
   }
  }else if(k=='g'){
  let seed=Math.abs(Math.round(l*91+t*73)),rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -100,10 +110,10 @@ function stream(x,z){
  }
  }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
- parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9].includes(j)){
- let tile=j===9?7:j===8?3:6
+ parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10].includes(j)){
+ let tile=j===10?18:j===9?7:j===8?3:6
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
  if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=j<7||j>=13;mesh.receiveShadow=true;city.add(mesh);loaded.set(j,mesh)})
- landscape(wanted,x,z,trees);ground.position.set(x,-.11,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,0,z);sun.position.set(x+85,130,z+47);renderer.shadowMap.needsUpdate=true
+ landscape(wanted,x,z,trees);ground.position.set(x,-.11,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;sun.target.position.set(x,0,z);sun.position.set(x+85,130,z+47);Object.assign(sun.shadow.camera,{left:-82,right:82,top:82,bottom:-82});sun.shadow.camera.updateProjectionMatrix();roomLights.visible=false;renderer.shadowMap.needsUpdate=true
 }

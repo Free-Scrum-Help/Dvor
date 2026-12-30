@@ -12,6 +12,7 @@ body:has(#shade:not([hidden]) .cover) :is(#card,#controls,#pin,#hint,#keys,#rada
 .glass{border-radius:5px;background:#0a1723d9}
 #card{border-left:3px solid #ffbd64}
 #keys{background:#0a1723bd}#controls button{background:#0a1723df}#hint{background:#f4c873;color:#1f252a;font-weight:700}
+.clue{background:#ffffff0b;border-left:3px solid #f4c873;padding:12px}.accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}.accounts>div{padding:12px;background:#fff1}.accounts strong{font-size:21px;display:block}
 </style>
 <canvas id=world></canvas><div id=card class=glass></div><div id=controls><button id=mapBtn>Map M</button><button id=journalBtn>Journal J</button><button id=modeBtn>Roam R</button><button id=life>City life</button><button id=helpBtn>?</button></div><canvas id=radar width=348 height=348></canvas><div class=glass id=pin></div><div id=flash class=glass hidden></div><div id=hint class=glass></div><div id=keys class=glass>WASD move &nbsp; • &nbsp; Shift run &nbsp; • &nbsp; Drag to look &nbsp; • &nbsp; E interact &nbsp; • &nbsp; F travel to objective</div>
 <div id=pad><i></i><button data-key=w>▲</button><i></i><button data-key=a>◀</button><button data-key=s>▼</button><button data-key=d>▶</button></div><button id=use class=hot>Interact</button>

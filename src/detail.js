@@ -23,12 +23,22 @@ async function loadSurfaces(){
  mats[8]=tiled('concrete_pavement',1,1,'#eee9da')
  mats[9]=tiled('grass_ground',1,1,'#dfd6af')
  for(let i=0;i<6;i++){
- let c=mats[i].map.image.getContext('2d');c.globalCompositeOperation='multiply';c.globalAlpha=.43
- c.drawImage(photos[i%3===0?'red_brick':'concrete_wall_004'].image,0,0,512,512)
- c.globalCompositeOperation='source-over';c.globalAlpha=1;mats[i].map.needsUpdate=true
+ let c=mats[i].map.image.getContext('2d'),im=photos.orsha_facades.image,quad=[0,3,1,3,0,2][i],w=im.width/2,h=im.height/2
+ c.drawImage(im,(quad%2)*w,Math.floor(quad/2)*h,w,h,0,0,512,512)
+ if(i===1||i===4){c.fillStyle=i===1?'#bed5dc26':'#e3cc9d20';c.fillRect(0,0,512,512)}
+ mats[i].map.needsUpdate=true
  }
- skyDome=shape(city,new T.SphereGeometry(423,52,26),new T.MeshBasicMaterial({map:photos.spruit_sunrise,side:T.BackSide,fog:false,depthWrite:false}),0,0,0,1,1,1)
+ const atmosphere=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{dusk:{value:1}},
+ vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`varying vec3 dir; uniform float dusk;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
+ void main(){vec3 d=normalize(dir);float h=max(d.y,0.);vec3 horizon=mix(vec3(.76,.80,.83),vec3(.56,.58,.64),dusk), zenith=mix(vec3(.26,.49,.70),vec3(.12,.22,.40),dusk);vec3 col=mix(horizon,zenith,pow(h,.52));float sun=pow(max(dot(d,normalize(vec3(.74,.14,-.65))),0.),11.);col=mix(col,mix(vec3(1.,.88,.67),vec3(.97,.60,.32),dusk),sun*.75);vec2 uv=d.xz/(h+.18)*2.6;float f=noise(uv)*.52+noise(uv*2.1)*.26+noise(uv*4.5)*.13+noise(uv*8.8)*.065;float cloud=smoothstep(.53,.74,f)*smoothstep(.03,.26,h)*.71;col=mix(col,mix(vec3(.88,.91,.94),vec3(.88,.72,.66),dusk),cloud);gl_FragColor=vec4(col,1.);}`})
+ skyDome=shape(city,new T.SphereGeometry(423,52,26),atmosphere,0,0,0,1,1,1)
  skyDome.renderOrder=-5;skyDome.rotation.y=-1.2
+ let water=texture(256,256,c=>{let r=seeded(592);c.fillStyle='#597e91';c.fillRect(0,0,256,256)
+ for(let j=0;j<1700;j++){let x=r()*256,y=r()*256;c.strokeStyle=j%3?'#c1d8d31a':'#253a4c26';c.lineWidth=.5+r()*1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+3+r()*22,y+r()*1.8);c.stroke()}})
+ mats[10]=new T.MeshLambertMaterial({map:water,color:0xffffff,side:T.DoubleSide})
  yard.traverse(m=>{if(!m.isMesh)return
  if(m.material===mat(brick))m.material=tiled('red_brick',1.8,2.1)
  else if(m.material===mat(stone))m.material=tiled('concrete_wall_004',1,.5)
@@ -71,6 +81,7 @@ function landscape(wanted,x,z,trees){
  release(grove);release(streetDetail)
  let wood=[],leaves=[],facades=[],poles=[],cars=[]
  function grow(a,b,h,seed){
+ if(inCourt(a,b))return
  let R=seeded(seed),tone=['#b68b40','#8a762e','#f4ac43','#c26721','#967347','#bba554'][Math.floor(R()*6)]
  instance(wood,a,h*.39,b,.032*h,h*.78,.034*h,0,.024,.025,'#f4ece1')
  let near=dist(a-x,b-z)<65
@@ -109,7 +120,6 @@ function landscape(wanted,x,z,trees){
  block(L/2,.34,.04,L,.69,.12,'#746e64')
  block(L/2,h+.11,.05,L+.13,.28,.26,'#b2aba1')
  if(h<7){
- if(h>=4)block(L/2,h+.35,-.8,L+.38,.54,2.05,['#713e33','#44494d','#525b53'][id%3])
  continue
  }
  if(L<7)continue
@@ -169,7 +179,7 @@ function streetCars(segments){
 }
 function outsideLife(t,dt){
  if(indoors>=0)return
- skyDome.position.set(px,-19,pz);skyDome.material.color.setScalar(state.evening?.53:1)
+ skyDome.position.set(px,-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
  for(let q of traffic){
  q.distance+=dt*7.5;if(q.distance>q.L-2)q.distance=2
  q.g.position.set(q.a+q.dx*q.distance-q.dz*1.54,.04,q.b+q.dz*q.distance+q.dx*1.54)
