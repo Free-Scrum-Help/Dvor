@@ -190,9 +190,10 @@ sayBox.onclick=e=>{if(e.target===sayBox||!e.target.closest('button'))filmKey('ta
 window.addEventListener('pagehide',()=>{if(window.started)save()})
 async function boot(){
  try{state=validate(JSON.parse(localStorage.getItem(saveKey())))}catch{}
+ let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await loadSurfaces();setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces(),loadWalls()]);await people;setupCourts();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
  renderer.render(scene,camera);titleScreen(resume);window.started=true

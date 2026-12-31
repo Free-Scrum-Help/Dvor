@@ -162,24 +162,13 @@ function landscape(wanted,x,z,trees){
  if(row.style!=='house')block(L/2,h+.055,.05,L+.13,.16,.24,'#aaa9a1')
  if(L<4.2||dist((a+u)/2-x,(b+v)/2-z)>88)continue
  if(h>4.5&&row.style!=='garage')block(.22,(plinth+h)/2,.095,.082,h-plinth,.095,'#767a78')
- if(row.style!=='apartment'||h<6)continue
- let bays=facadeBays('apartment',L),bw=L/bays
- for(let j=0;j<bays;j++){
- let m=(j+.5)*bw
- if(dist(a+dx*m-x,b+dz*m-z)>76)continue
- for(let level=0;level<levels;level++){
- let y=plinth+level*dy
- block(m,y+.27*dy,.055,bw*.63,.075,.18,'#b5b4ab')
- if(level>0&&[1,3].includes(Math.abs(id)%6)&&j%2===1){
-  block(m,y+.14,.26,bw*.92,.14,.56,'#9b9b93')
-  for(let sign of [-1,1])block(m+sign*bw*.44,y+.48,.24,.055,.68,.48,'#a3aaab')
-  block(m,y+.77,.51,bw*.91,.06,.085,'#7b8587')
- }else if(level>0&&(j*level+id)%11===0){
-  block(m,y+.18*dy,.17,.69,.43,.29,'#c1c0b9');block(m,y+.18*dy,.322,.42,.25,.034,'#777c7b')
+ wallDetail(block,row,L,plinth,levels,dy,h,m=>dist(a+dx*m-x,b+dz*m-z)<76)
  }
- }
- }
- }
+ // Chimneys along the ridge, and the lift's engine room on a tall block
+ let mx=(l+r)/2,mz=(t+d)/2,q=wallsOf(row);if(row.ridge&&q.kind!=='house'){let c=row.hip.ring,e=0;for(let i=1;i<c.length;i++)if(dist(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1])>dist(c[e+1<c.length?e+1:0][0]-c[e][0],c[e+1<c.length?e+1:0][1]-c[e][1]))e=i-1
+ let A=c[e],B=c[(e+1)%c.length],L=dist(A[0]-B[0],A[1]-B[1]),n=Math.min(6,Math.floor(L/9));for(let i=0;i<n;i++){let f=(i+.5)/n;instance(facades,A[0]+(B[0]-A[0])*f,row.ridge+.35,A[1]+(B[1]-A[1])*f,1.5,1.3,.62,-Math.atan2(B[1]-A[1],B[0]-A[0]),0,0,q.roof==='green'?'#8f8c86':'#8d5546')}}
+ else if(levels>=8){let e=0;for(let i=1;i<p.length;i++)if(dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>dist(p[e+1][0]-p[e][0],p[e+1][1]-p[e][1]))e=i-1
+ let A=p[e],B=p[e+1],L=dist(A[0]-B[0],A[1]-B[1]),dx=(B[0]-A[0])/L,dz=(B[1]-A[1])/L,s=inside((A[0]+B[0])/2-dz*3,(A[1]+B[1])/2+dx*3,p)?1:-1;for(let m=12;m<L-4;m+=25)instance(facades,A[0]+dx*m-dz*6*s,base+h+1.25,A[1]+dz*m+dx*6*s,5.4,2.5,3.6,-Math.atan2(dz,dx),0,0,'#b5b2aa')}
  }
  batch(grove,branches,barkMat,wood);batch(grove,twig,leafMat,leaves);batch(streetDetail,cube,solidMat,facades)
  streetCars(cars);renderer.shadowMap.needsUpdate=true

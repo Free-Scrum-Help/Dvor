@@ -40,13 +40,13 @@ function navigation(){
  if(id!=navKey){
  navKey=id;navIndex=0;travelPath=f?f.p:delivery?delivery.path:localRoute(v)
  if(f){
- guide.clear();guide.position.set(f.pt[0],surfaceHeight(f.pt[0],f.pt[1]),f.pt[1])
+ dismiss(contact);guide.clear();guide.position.set(f.pt[0],surfaceHeight(f.pt[0],f.pt[1]),f.pt[1])
  if(!f.i){contact=character(f.e[1],f.e[1]==3?53:current().age);guide.add(contact);shadow(guide,0,0)}
  else{contact=null;box(guide,'#be5826',0,.43,0,.74,.76,.55);box(guide,'#ffe299',0,.47,0,.14,.82,.59)}
  label(guide,f.title,0,2.4,0,'#99411e',3.4)
  }
  }
- if(f){guide.visible=true;if(contact)contact.rotation.y=Math.atan2(px-f.pt[0],pz-f.pt[1]);aim=f.pt}
+ if(f){guide.visible=true;if(contact){contact.rotation.y=Math.atan2(px-f.pt[0],pz-f.pt[1]);contact.pose(0,0,false,null,0,clock)};aim=f.pt}
  else aim=P.venues[v]
  if(!travelPath)return
  let p=travelPath,last=f?p.indexOf(f.pt):p.length-1,d=Infinity

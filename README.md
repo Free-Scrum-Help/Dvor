@@ -31,6 +31,13 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## Real people and Orsha's own buildings (0.4)
+
+![Orsha in the game](docs/orsha.jpg)
+
+- `src/people.js`: everybody has a scanned face and real clothes, and walks, runs, stands about and talks with recorded movement. Sasha is a boy, then a teenager, a young man, and from 28 the man in the suit. Eyes blink, mouths open, and feet land on kerbs and slopes. See [who made them](people/CREDITS.md).
+- `src/walls.js` and `src/landmarks.js`: Mira Street's grey brick, the cream houses on Tekstilshchikov Avenue, Lenin Street's coloured render, wooden houses in between, and the college, churches, Real School, mill, arena and Lenin Square on their own plots. See [what each one is based on](docs/orsha-buildings.md).
+
 ## Chapter 1 is a scene (0.4)
 
 ![Chapter 1](docs/chapter-1.jpg)
@@ -57,7 +64,7 @@ Rebuilt the station on its exact mapped footprint, distinguishing the short west
 
 - Replaced the synthetic gait with distance-normalised, retargeted human motion capture for walking and jogging. Natural pelvis height and sway, shoulder counter-rotation, bent arms, heel strikes, foot rolls and relaxed idle breathing are preserved. Foot-contact IK adapts the clips to the player, adult and companions, including uneven terrain.
 - Movement accelerates and settles, blends between walking and jogging, and follows input direction without resetting the gait phase.
-- Motion data: Carnegie Mellon University Graphics Lab Motion Capture Database, NSF grant #0196217, subject 35 trials 35_01 (walk) and 35_25 (run/jog). Data is free for all uses, including games; it may not be resold as a standalone dataset. [CMU database](https://mocap.cs.cmu.edu/) and [BVH conversion mirror](https://github.com/una-dinosauria/cmu-mocap) (Bruce Hahne conversion). Dvor uses retargeted curves only, not the original recording files. Rebuild them with `python src/import_motion.py 35_01.bvh 35_25.bvh` after obtaining the source clips.
+- Replaced in 0.4 by the recordings that come with the new people.
 
 ## Orsha realism and character rendering update (0.3.0)
 
@@ -81,7 +88,7 @@ The story follows Sasha from age 10 to 36. There are 100 narrative chapters acro
 
 The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. Only chapter 1 is voiced so far. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
 
-On desktop, hold Shift to run. On mobile, push the stick all the way. Walking and running use distance-matched, grounded foot placement. Both clips are included in the exported GLB character models.
+On desktop, hold Shift to run. On mobile, push the stick all the way. Walking and running use distance-matched, grounded foot placement. 
 
 ## Develop
 
@@ -91,7 +98,7 @@ Run `python3 build.py` after editing the source. Commit both generated HTML file
 - `src/city.js` builds the neighbourhood meshes and collision tests. `src/places.js` supplies entrances, furniture, pedestrians and props.
 - `src/game.js`, `src/beta.js`, `src/motion.js` and `src/ui.js` handle jobs, decisions, routes, saves, controls and menus.
 - `src/story.py`, `assets/clues.txt` and `assets/side-clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.
-- `src/cast.js` creates the runtime characters. Run `node src/export.cjs assets/GLTFExporter.js` to export the 16 skinned glTF characters with walk clips.
+- `src/people.js` stands people up. `tools/people/bake.py` makes what's in `people/` from Microsoft Rocketbox avatars, and `tools/facades.py` paints the walls in `assets/orsha/`.
 - For a fresh geographical import, run `python src/extract.py belarus-261228.osm.pbf` from the project root with osmium, Shapely 2 and pyproj installed. This extracts Orsha (relation 178128). Run `python src/world.py`, `python src/features.py` and then `python src/routes.py` with NumPy, Pillow, SciPy and scikit-image. Recheck the hand-picked hubs when changing the snapshot.
 - `src/detail.js` adds materials, trees, street details and ambient traffic. See [material credits](assets/materials/CREDITS.md).
 - `src/activities.js`, `src/drive.js`, `src/navigation.js`, `src/sport.js` and `src/sfx.js` implement physical tasks, enterprise progression, vehicles, city routing, football, and original sound effects.

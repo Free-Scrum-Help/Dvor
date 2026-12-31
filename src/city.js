@@ -99,11 +99,13 @@ function updateCityShadow(x,z,force=false){
  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
 }
 const grid=new Map(),loaded=new Map(),cell=100,cellId=(x,z)=>Math.floor(x/cell)*10000+Math.floor(z/cell)
+// Heights the map doesn't know, or gives with the steeple on
+const TALL={62116482:9.3,62116447:4.2,96989156:8.4,96989169:3.7,99725785:7.4,102853426:9,101366042:8.2,100792351:9.2,96989150:7.4,96618154:6.2,62297519:9.3}
 let worldRows,major=[],footpaths=[],buildingsById=new Map()
 function indexWorld(rows){
  worldRows=rows
  for(let [ri,row] of rows.entries()){
-  if(row[0]==='b'){buildingsById.set(row[3],row);row.style=cityDetail.styles[row[3]]||'public';row.realName=cityDetail.names[row[3]]||'';row[1]=cityDetail.heights[row[3]]??row[1]}else if(cityDetail.roads[ri]) [row.realName,row.roadType]=cityDetail.roads[ri]
+  if(row[0]==='b'){buildingsById.set(row[3],row);row.style=cityDetail.styles[row[3]]||'public';row.realName=cityDetail.names[row[3]]||'';row[1]=TALL[row[3]]??cityDetail.heights[row[3]]??row[1]}else if(cityDetail.roads[ri]) [row.realName,row.roadType]=cityDetail.roads[ri]
   let [k,h,p,b]=row,x=Infinity,y=Infinity,X=-Infinity,Y=-Infinity
   for(let a of p){x=Math.min(x,a[0]);X=Math.max(X,a[0]);y=Math.min(y,a[1]);Y=Math.max(Y,a[1])}
   row.push(x,y,X,Y)
@@ -129,8 +131,8 @@ function blocked(x,z,height=0,buildOnly=false){
 function stream(x,z){
  let wanted=new Set(),parts=Array.from(mats,()=>[[],[]])
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
- function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat)for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
- function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m<6||m>=17)parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
+ function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat||seamed.has(m))for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
+ function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat||seamed.has(m)){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m<6||m>=17)parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
  let trees=[]
  function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
@@ -159,7 +161,7 @@ function stream(x,z){
  if(k==='b'&&(style==='station'||stationKiosk(b)))continue
  let hole=k=='b'?[]:b,coords=p.flat(),indices=[]
  for(let ring of hole){indices.push(coords.length/2);for(let q of ring)coords.push(...q)}
- let e=k==='g'?[]:earcut(coords,indices),top=k==='b'?base+h:.16
+ let e=k==='g'||k==='b'&&raiseRoof(tri,quad,row,base+h)?[]:earcut(coords,indices),top=k==='b'?base+h:.16
  function waterTri(a,b,c,depth=0){
   if(Math.min(a[0],b[0],c[0])>x+480||Math.max(a[0],b[0],c[0])<x-480||Math.min(a[1],b[1],c[1])>z+480||Math.max(a[1],b[1],c[1])<z-480)return
   let d=[dist(a[0]-b[0],a[1]-b[1]),dist(b[0]-c[0],b[1]-c[1]),dist(c[0]-a[0],c[1]-a[1])],i=d.indexOf(Math.max(...d))
@@ -188,8 +190,8 @@ function stream(x,z){
    // Windowless foundation down to below the lowest terrace; every window
    // sits on a horizontal storey band above the highest sampled ground.
    quad(foundationMat,[a,bottom,c],[u,bottom,v],[u,first,v],[a,first,c],L/3,Math.max(.3,(first-bottom)/2.3))
-   let m=(L<1.6||h<1.8)?blankWallMat:styleMaterial(style,b)
-   quad(m,[a,first,c],[u,first,v],[u,top,v],[a,top,c],U,V)
+   if(wallsOf(row).kind)raiseWall(quad,row,a,c,u,v,L,first,top)
+   else quad(L<1.6||h<1.8?blankWallMat:styleMaterial(style,b),[a,first,c],[u,first,v],[u,top,v],[a,top,c],U,V)
    // Real-time ambient grounding along the wall even away from sun shadows.
    if(dist((a+u)/2-x,(c+v)/2-z)<145){
     let nx=-(v-c)/L,nz=(u-a)/L

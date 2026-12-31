@@ -20,10 +20,10 @@ function hud(){
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
 function recast(){
- if(actor){actor.cpuMesh?.geometry.dispose();actors.remove(actor)}if(buddy){buddy.cpuMesh?.geometry.dispose();actors.remove(buddy)}
- actor=enableCPUSkin(character(current().age<19?0:15,current().age));actors.add(actor);face(actor)
+ dismiss(actor);dismiss(buddy)
+ actor=character(current().age<19?0:15,current().age);actor.easy=true;actors.add(actor)
  buddy=null
- if(state.buddy>0){buddy=enableCPUSkin(character(state.buddy,state.buddy===3?53:current().age));actors.add(buddy)}
+ if(state.buddy>0){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
  shadowB.visible=!!buddy
 }
 function outside(x,z,angle=0){

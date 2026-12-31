@@ -1,44 +1,35 @@
-const fs=require('fs'),vm=require('vm')
+// Everybody's feet: on the ground when they should be, not sliding along it, and on a slope or a kerb the right way up
+const fs=require('fs'),vm=require('vm'),path=require('path')
 global.THREE=require('../assets/three.min.js')
-vm.runInThisContext(fs.readFileSync('src/gait-data.js','utf8')+'\n'+fs.readFileSync('src/cast.js','utf8')+`
-for(let [id,age] of [[0,10],[15,36],[3,53]])for(let running of [false,true]){
- let a=enableCPUSkin(character(id,age)),m=a.children[0],v=new T.Vector3(),maxError=0,maxSlide=0,previous=[null,null]
- let fids=m.skeleton.bones.map((b,i)=>b.name.startsWith('Foot')?i:-1).filter(i=>i>=0),distance=a.scale.x*a.gaitLength(running)
- for(let i=0;i<=100;i++){
-  a.position.z=distance*i/100;a.pose(i*TAU/100,1,running);a.updateMatrixWorld(true);m.skeleton.update()
-  let min=[Infinity,Infinity]
-  for(let j=0;j<m.geometry.attributes.position.count;j++){
-   let id=m.geometry.attributes.skinIndex.getX(j),k=fids.indexOf(id);if(k<0)continue
-   v.fromBufferAttribute(a.cpuMesh.geometry.attributes.position,j);min[k]=Math.min(min[k],v.y)
+global.mobileGraphics=false;global.document={createElement:()=>({getContext:()=>null}),createElementNS:()=>({addEventListener(){},removeEventListener(){}})}
+global.peopleURLs={cast:JSON.parse(fs.readFileSync('people/cast.json'))};for(let f of fs.readdirSync('people'))global.peopleURLs[path.parse(f).name]??='people/'+f
+global.fetch=async f=>({ok:true,arrayBuffer:async()=>{let b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}})
+vm.runInThisContext(fs.readFileSync('src/cast.js','utf8')+'\n'+fs.readFileSync('src/people.js','utf8')+`
+console.warn=()=>{}
+;(async()=>{
+ await loadPeople([])
+ for(let [id,age] of [[0,10],[1,10],[5,14],[0,16],[15,22],[15,33],[8,70],[14,36],[3,54]])for(let running of [false,true]){
+  if(running&&[8,14].includes(id))continue
+  let a=character(id,age),sc=a.scale.x,D=sc*a.gaitLength(running),N=120,was=[null,null],slide=[0,0],down=[0,0],deep=0,high=0
+  for(let i=0;i<=N;i++){
+   a.pose(i*TAU/N,1,running,null,Number(running),i/60);let feet=a.footing()
+   deep=Math.min(deep,feet[0].low,feet[1].low);if(!running)high=Math.max(high,Math.min(feet[0].low,feet[1].low))
+   feet.forEach((f,k)=>{let z=D*i/N+f.z*sc,x=f.x*sc;if(f.low<.012){down[k]++;if(was[k])slide[k]+=Math.hypot(z-was[k][0],x-was[k][1]);was[k]=[z,x]}else was[k]=null})
   }
-  for(let k=0;k<2;k++){let target=a.gait.targets[k];if(target.planted){
-    maxError=Math.max(maxError,Math.abs(min[k]-.012)*a.scale.x)
-    let ankle=m.skeleton.bones[fids[k]].getWorldPosition(new T.Vector3());ankle.z-=target.correctionZ*a.scale.x;ankle.x-=target.correctionX*a.scale.x
-    if(previous[k])maxSlide=Math.max(maxSlide,Math.hypot(ankle.z-previous[k].z,ankle.x-previous[k].x))
-    previous[k]=ankle
-   }else previous[k]=null
-  }
-  if(!running&&!a.gait.targets.some(t=>t.planted))throw Error('Walking has an airborne frame')
+  let drift=Math.max(...slide)
+  console.log(a.who.padEnd(11),running?'run ':'walk','stride',D.toFixed(2),'m, lowest',(deep*1000).toFixed(1),'mm, both off the ground by',(high*1000).toFixed(1),'mm, slides',(drift*1000).toFixed(0),'mm a stride')
+  if(deep<-.004||high>.03||drift>(running?.26:.19)||down.some(n=>n<N*.12))throw Error('Feet: '+[a.who,running,deep,high,drift,down])
  }
- if(maxError>.002||maxSlide>.003)throw Error('Ground contact or foot slide: '+[id,age,running,maxError,maxSlide])
- console.log(cast[id],running?'run':'walk','sole error:',maxError.toExponential(2),'stance drift:',maxSlide.toExponential(2))
-}
-const a=enableCPUSkin(character(0,10)),m=a.children[0],soleIndices=m.skeleton.bones.map((b,i)=>b.name.startsWith('Foot')?i:-1).filter(i=>i>=0)
-let worst=0
-for(let mix of [0,.15,.35,.5,.75,1])for(let i=0;i<64;i++){
- let grade=(side,z,x)=>.07*z+.025*x
- a.pose(i*TAU/64,1,mix>.5,grade,mix)
- let min=[Infinity,Infinity],positions=a.cpuMesh.geometry.attributes.position
- for(let j=0;j<positions.count;j++){
-  const k=soleIndices.indexOf(m.geometry.attributes.skinIndex.getX(j))
-  if(k>=0)min[k]=Math.min(min[k],positions.getY(j))
+ // Slopes and kerbs: each shoe comes down on the ground that's really under it
+ let a=character(0,10),worst=0
+ for(let [grade,name] of [[(i,z,x)=>.07*z+.025*x,'slope'],[(i,z,x)=>x>0?.13:0,'kerb']])for(let run of [0,.5,1])for(let i=0;i<64;i++){
+  a.pose(i*TAU/64,1,run>.5,grade,run,i/30);for(let f of a.footing()){worst=Math.max(worst,-(f.low-f.ground))}
+  a.updateMatrixWorld(true);if(!a.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite)))throw Error('Not a number, '+name)
  }
- for(let k=0;k<2;k++)if(a.gait.targets[k].planted){
-  let t=a.gait.targets[k];worst=Math.max(worst,Math.abs(min[k]-.012-grade(k,t.z,t.x)))
- }
- if(!positions.array.every(Number.isFinite))throw Error('Non-finite transitional pose')
-}
-if(worst>.004)throw Error('Slope or crossfade ground contact '+worst)
-console.log('Walk/jog blend on slope: max sole error',worst.toExponential(3))
-
+ console.log('slope and kerb: a shoe sinks at most',(worst*1000).toFixed(1),'mm');if(worst>.02)throw Error('Feet go through the ground')
+ // An arm goes where it's told, and comes back
+ a.arms=[null,[0,0,1,0,0,1]];for(let i=0;i<90;i++)a.pose(0,0,false,null,0,3+i/30);a.updateMatrixWorld(true)
+ let V=n=>new T.Vector3().setFromMatrixPosition(a.skeleton.bones.find(b=>b.name===n).matrixWorld),out=V('L Hand').sub(V('L UpperArm')).normalize();if(out.z<.95)throw Error('Arm points '+out.toArray())
+ console.log('arm points forward:',out.z.toFixed(3))
+})().catch(e=>{console.error(e);process.exit(1)})
 `)

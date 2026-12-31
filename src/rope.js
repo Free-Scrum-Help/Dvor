@@ -67,7 +67,7 @@ function buildRopeYard(){
  box(b,'#e4dfcf',0,1.04,1.22,3.6,.07,.13);box(b,'#383d3c',.75,1.05,.02,.95,2.1,.06);box(b,'#e4dfcf',-.65,1.35,.02,1.5,1.3,.05);box(b,'#a9c0c4',-1,1.35,.05,.6,1.12,.03);box(b,'#8fa9ae',-.3,1.35,.05,.6,1.12,.03);for(let u of [-1.2,-.52])box(b,'#ece7da',u,1.35,.07,.16,1.1,.012)
  for(let s of [-1,1]){box(b,'#6b7371',s*1.68,1.35,1.35,.04,.65,.04);box(b,'#6b7371',s*1.68,1.66,1.6,.04,.04,.6)}
  for(let [x,c1,w,h] of [[-1.35,'#d9d4c4',.5,.62],[-.78,'#5d7fa0',.4,.5],[1.25,'#c98f53',.45,.42]])box(b,c1,x,1.09-h/2,1.29,w,h,.02)
- rope.gear=group(yardSet);for(let i=0;i<16;i++)ropeBits.push(box(rope.gear,'#c74629',0,0,0,.045,.045,1))
+ rope.gear=group(yardSet);for(let i=0;i<16;i++)ropeBits.push(box(rope.gear,'#a8402a',0,0,0,.026,.026,1))
  rope.ball=makeBall(yardSet);rope.ball.scale.setScalar(.62)
  yardSet.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}})
 }
@@ -75,13 +75,13 @@ function buildRopeYard(){
 function buildRopeCast(){
  let g=rope.people=group(city),C=rope.cast={kirill:character(5,14),pasha:character(7,14),anya:character(1,10),gran:character(8,70),viktor:character(3,54),mum:character(14,36)}
  for(let [n,p] of Object.entries(C)){
- p.open=0;p.tread=0;p.key=n;face(p)
+ p.open=0;p.tread=0;p.key=n;p.easy=true
  if(n==='anya'||n==='gran'){rope.balcony.add(p);p.position.set(n==='anya'?-.45:.55,.0,.86);p.scale.multiplyScalar(n==='anya'?1.12:.94)}
  else{g.add(p);p.blob=shadow(g,0,0)}
  }
  let b=rope.broom=group(C.viktor);b.position.set(0,.95,.42);let st=box(b,'#a98559',0,-.1,0,.03,1.7,.03);for(let i=0;i<7;i++)box(b,'#7c5b2e',-.12+i*.04,-1.02,.02,.022,.34,.05).rotation.z=(i-3)*-.09
  // Mum's phone, in her hand while she rings
- rope.phone=group(C.mum.joints[C.mum.hands[1]]);box(rope.phone,'#1b1f22',.02,-.375,.13,.022,.15,.075)
+ rope.phone=group(C.mum.palms[1]);box(rope.phone,'#1b1f22',-.012,.012,-.01,.011,.148,.07)
  marks.eye=sightMark('?','#f4c873');marks.seen=sightMark('!','#e0502c');g.add(marks.eye,marks.seen)
 }
 function sightMark(t,c){let s=new T.Sprite(new T.SpriteMaterial({map:texture(64,64,g=>{g.fillStyle=c;g.beginPath();g.arc(32,32,30,0,TAU);g.fill();g.fillStyle='#1c2427';g.font='900 46px system-ui';g.textAlign='center';g.fillText(t,32,49)}),transparent:true,depthTest:false}));s.scale.setScalar(.36);s.visible=false;return s}
@@ -94,8 +94,7 @@ function step(p,x,z,speed,dt){ // one stride towards a spot in the yard; true on
 }
 function local(p){return [p.position.x-archX,p.position.z-archZ]}
 function place(p,x,z,a){p.position.set(archX+x,0,archZ+z);p.rotation.y=a;p.moving=0}
-const hand=new T.Vector3()
-function handOf(p,i){p.updateMatrixWorld(true);return p.joints[p.hands[i]].localToWorld(hand.set((i*2-1)*.016,-.333,.1)).clone()}
+function handOf(p,i){p.palms[i].updateWorldMatrix(true,false);return new T.Vector3().setFromMatrixPosition(p.palms[i].matrixWorld)}
 function lineOfRope(a,b,sag){
  let n=ropeBits.length,at=t=>new T.Vector3().copy(a).lerp(b,t).setY(a.y+(b.y-a.y)*t-sag*4*t*(1-t)),o=new T.Vector3(archX,yard.position.y,archZ)
  for(let i=0;i<n;i++){let p=at(i/n),q=at((i+1)/n),m=ropeBits[i];for(let v of [p,q])v.y=Math.max(v.y,terrainY(v.x,v.z)+.09);m.position.copy(p).add(q).multiplyScalar(.5).sub(o);m.scale.z=p.distanceTo(q)+.01;m.lookAt(q)}
@@ -187,11 +186,11 @@ function ropeFrame(dt){
  let held=rope.mode==='guard'&&rope.both;rope.down+=((held?0:1)-rope.down)*(1-Math.exp(-(held?4:7)*dt))
  // Viktor sweeps until there's something to look at
  rope.sweep+=dt;if(rope.mode==='chase'&&x>0)faceTo(V,x,z,dt);else turnTo(V,-2.2+.35*Math.sin(rope.sweep*.4),dt,2);let sw=Math.sin(rope.sweep*2.3);rope.broom.rotation.set(-.55,0,.32*sw);V.arms=[[-.12,-.8,.5+.1*sw,.3,-.35,.8],[.12,-.75,.55-.1*sw,-.3,-.1,.9]]
- if(film?.phone)turnTo(M,-1.25,dt);else faceTo(M,x,z,dt,3);M.arms=film?.phone?[null,[.55,-.55,.35,-.62,.72,.32]]:rope.run&&rope.left<5*MINUTE&&Math.floor(rope.since/5)%2?[null,[.1,-.6,.7,-.55,.35,.6]]:null
- for(let p of [K,P,V,M]){groundPerson(p,p.position.x,p.position.z,p.blob);p.pose(p.tread,p.moving||0,!!p.gone,footGround(p),p.gone||0,clock);mouth(p)}
+ if(film?.phone)turnTo(M,-1.25,dt);else faceTo(M,x,z,dt,3);M.arms=film?.phone?[null,[.42,-.84,.30,-.36,.92,-.05]]:rope.run&&rope.left<5*MINUTE&&Math.floor(rope.since/5)%2?[null,[.1,-.6,.7,-.55,.35,.6]]:null
+ for(let p of [K,P,V,M]){groundPerson(p,p.position.x,p.position.z,p.blob);p.pose(p.tread,p.moving||0,!!p.gone,footGround(p),p.gone||0,clock)}
  let G=C.gran;G.visible=!!rope.granOut&&rope.way==='gran'||rope.mode==='sorry'||!!(film&&rope.granOut);C.anya.arms=!rope.called&&rope.since>3||spoken?.id==='a1'?[null,[.35,.7,.3,.2*Math.sin(clock*9),.98,.1]]:null
- for(let p of [C.anya,G]){let w=p.parent.rotation.y,a=Math.atan2(px-archX-BALCONY[0],pz-archZ-BALCONY[1])-w;if(p===G&&rope.mode!=='guard')a=Math.atan2(-1.7-BALCONY[0],-BALCONY[1])-w;p.rotation.y=Math.max(-1.1,Math.min(1.1,a));p.pose(0,0,false,null,0,clock);mouth(p)}
- mouth(actor);rope.phone.visible=!!film?.phone
+ for(let p of [C.anya,G]){let w=p.parent.rotation.y,a=Math.atan2(px-archX-BALCONY[0],pz-archZ-BALCONY[1])-w;if(p===G&&rope.mode!=='guard')a=Math.atan2(-1.7-BALCONY[0],-BALCONY[1])-w;p.rotation.y=Math.max(-1.1,Math.min(1.1,a));p.pose(0,0,false,null,0,clock)}
+ rope.phone.visible=!!film?.phone
  // The rope itself: held, or on the ground
  let a=handOf(K,1),b=handOf(P,0),k=rope.mode==='gone'?0:Math.min(1,rope.down)
  rope.gear.visible=rope.mode!=='gone';if(rope.gear.visible){let g1=high(-1.9,.08,-1.1),g2=high(-1.6,.08,1.25);lineOfRope(rope.mode==='open'||rope.mode==='sorry'?a:a.lerp(g1,rope.mode==='chase'?k:0),b.lerp(g2,k),.1+.5*k)}
