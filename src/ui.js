@@ -69,7 +69,7 @@ function help(){
  btn('Reduced graphics',()=>{renderer.setPixelRatio(.68);renderer.shadowMap.enabled=false;resize();closePanel()});btn(state.evening?'Daylight':'Dusk',()=>{state.evening=!state.evening;closePanel()});btn('Save checkpoint',snapshot)
  btn('Restore checkpoint',()=>{try{let v=validate(JSON.parse(localStorage.getItem(saveKey()+'.backup')));modal(header('Restore checkpoint?')+'<p>This replaces the current game with chapter '+Math.min(v.chapter+1,100)+'.</p>');btn('Restore',()=>restore(v),'hot');btn('Cancel',closePanel)}catch{toast('No valid checkpoint found')}})
  btn(muted?'Sound on':'Sound off',()=>{muted=!muted;help()})
- btn('Return to objective',()=>{if(delivery)return toast('Finish the run first');if(opening())return backToStreet();go(destination()>=0?destination():current().v)})
+ btn('Return to objective',()=>{if(delivery)return toast('Finish the run first');if(opening()){closePanel();return ropeStart(true)}go(destination()>=0?destination():current().v)})
  btn('Start over',()=>{modal(header('Reset this save?')+'<p>Your existing local progress will be replaced.</p>');btn('Cancel',closePanel);btn('Reset and restart',()=>{delivery=null;state=initial();if(profile==='sandbox'){state.roam=true;state.intro=4;state.money=4500;state.ownsCar=true;go(0);locateCar()}else backToStreet()},'hot')})
 }
 function radar(){

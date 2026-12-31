@@ -1,7 +1,7 @@
 ()=>{
  let check=(v,t)=>{if(!v)throw Error(t)},press=t=>{let button=[...panel.querySelectorAll('button')].find(b=>b.textContent==t);check(button,'Missing button '+t);button.click()}
  let n=0,issues=[]
- state=initial();state.roam=true
+ filmCancel();closeBell();state=initial();state.roam=true
  for(let v=0;v<66;v++){
  let [x,z,u,w]=P.venues[v];px=x+u*4;pz=z+w*4;indoors=-1
  if(!free(px,pz))issues.push('spawn '+v)
@@ -23,15 +23,8 @@
   px=0;pz=0;interact()
   if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
- for(let path of [1,3]){
- state=initial();closePanel();indoors=-1;px=archX-3;pz=archZ;interact();press('Since when?')
- press(path===1?'Call Anya over':'Ask for the caretaker')
- if(path===3)press('Go find him')
- if(path===1){px=archX-10;pz=archZ+1;interact();press('I’ll ring. Stay with me.');px=archX-1.5;pz=archZ+2.72;interact();press('Walk home with Anya')}
- else{px=archX+10;pz=archZ+1;interact();press('Walk home together')}
- check(state.buddy===path&&state.intro===4,'escort')
- enter(0);pz=0;interact();press(current().choices[0]);check(state.chapter===1,'opening')
- }
+ // Chapter 1 is a scene of its own, and tests/chapter1.py plays it. Carry on from chapter 2 here.
+ state=initial();state.intro=4;state.chapter=1;state.decisions=[0];closePanel()
  for(let i=1;i<100;i++){
  let q=current()
  if(finale()){

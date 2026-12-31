@@ -8,12 +8,12 @@ with sync_playwright() as pw:
  for mobile in (False,True):
   ctx=b.new_context(viewport={'width':390,'height':844} if mobile else {'width':1100,'height':680},is_mobile=mobile,has_touch=mobile,device_scale_factor=1)
   p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto(URL);p.wait_for_function('window.started',timeout=120000);p.get_by_text('Play story',exact=True).click()
+  p.goto(URL);p.wait_for_function('window.started',timeout=120000);p.get_by_text('Free roam',exact=True).click()
   p.evaluate("()=>{state.roam=true;state.evening=false;renderer.setPixelRatio(.75);resize()}")
   p.locator('#mapBtn').click();p.get_by_role('button',name='Orsha Central Station',exact=True).click()
   res=p.evaluate("""()=>{let [a,b]=stationLocal(px,pz),g=civicModels.getObjectByName('Orsha-Central authentic model');let instances=0,batches=0,signs=0;g.traverse(o=>{if(o.isInstancedMesh){instances+=o.count;batches++}if(o.name==='ОРША gold station lettering')signs++});return {a,b,yaw,free:free(px,pz),instances,batches,signs,plaza:!!civicModels.getObjectByName('Orsha paved station island'),version:document.querySelector('#credit').textContent}}""")
   print('Mobile' if mobile else 'Desktop','landmark',res,flush=True)
-  assert -96<res['a']<-94 and abs(res['b'])<.1 and res['free'] and res['signs']==2 and res['plaza'] and res['instances']>1500 and res['batches']<130 and '0.3.3' in res['version'],res
+  assert -96<res['a']<-94 and abs(res['b'])<.1 and res['free'] and res['signs']==2 and res['plaza'] and res['instances']>1500 and res['batches']<130 and '0.4' in res['version'],res
   p.wait_for_timeout(450);p.screenshot(path='/tmp/dvor-station-'+('mobile' if mobile else 'desktop')+'.png')
   p.locator('#mapBtn').click();p.locator('#station').select_option(label='Орша-Центральная');p.locator('#rail').click()
   p.evaluate("()=>{renderer.shadowMap.enabled=false}")

@@ -44,7 +44,7 @@ function refreshStreet(x,z){
  }
 }
 function animateStreet(t){
- for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27;ring.material.color.setHex(active?0xffb129:0x9eece1)}
+ for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening();ring.material.color.setHex(active?0xffb129:0x9eece1)}
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)

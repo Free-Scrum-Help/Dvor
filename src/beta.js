@@ -96,6 +96,7 @@ function validate(s){
  let a=s[k]??[];if(!Array.isArray(a)||a.length>101||a.some(v=>!Number.isInteger(v)||v<0||v>max))throw Error(k)
  out[k]=k=='decisions'?a:[...new Set(a)]
  }
+ out.arch=typeof s.arch==='string'&&(s.arch in WAYS||s.arch==='late')?s.arch:'';out.ways=Array.isArray(s.ways)?s.ways.filter(w=>w in WAYS).slice(0,9):[];out.seen=!!s.seen
  if(out.decisions.length!==out.chapter||out.done.includes(out.active))throw Error('progress')
  if(out.stage&&out.active>=0&&!out.accepted.includes(out.active))out.accepted.push(out.active)
  out.works={}
@@ -116,7 +117,7 @@ function snapshot(){
 }
 function restore(s){
  let copy=validate(s);if(blocked(copy.pos[0],copy.pos[1]))copy.pos=null
- let inside=copy.roomSave;delivery=null;navKey='';stopDriving();state=copy;state.pos?outside(...state.pos):go(current().v)
+ let inside=copy.roomSave;rope.on=false;delivery=null;navKey='';stopDriving();state=copy;state.pos?outside(...state.pos):go(current().v)
  if(inside){enter(inside[0]);if(free(inside[1],inside[2])){px=inside[1];pz=inside[2];yaw=inside[3]}save()}
  toast('Save loaded')
 }
@@ -126,8 +127,8 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.3.3</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'You have eleven minutes to get home. Two older boys have put a rope across the arch.')+'</p>')
- panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440);toast('Q and C turn the camera · Shift to run')},'hot')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.4</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
 function parkJob(){

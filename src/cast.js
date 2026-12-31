@@ -51,21 +51,26 @@ function character(id,age=22){
  profile(back,'#b6ab8f',[[1.095,.005,.005,0,.128],[1.27,.005,.005,0,.14],[1.417,.005,.005,0,.11]],6)
  let sc=kid?1.095:1
  profile(head,skin,[[1.494,.044,.058,0,.041],[1.52,.076,.085,0,.024],[1.562,.092,.097,0,.015],[1.598,.098,.105,0,.006],[1.623,.097,.104,0,.003],[1.65,.103,.112],[1.699,.098,.109],[1.743,.076,.083],[1.758,.03,.04]].map(([y,w,d,x,z])=>[y,w*sc,d*sc,x,z]),20)
- ell(head,hair,0,1.675,-.038,.111*sc,.111,.108*sc)
- ell(head,hair,0,1.709,.012,.112*sc,.071,.112*sc)
+ let hat=[0,2,7,11].includes(id) // keep hair under a cap
+ ell(head,hair,0,hat?1.64:1.675,-.038,.111*sc,hat?.09:.111,.108*sc)
+ if(!hat)ell(head,hair,0,1.709,.012,.112*sc,.071,.112*sc)
  if(long){ell(head,hair,.012,1.55,-.106,.103,.182,.071);ell(head,hair,.058,1.442,-.124,.056,.154,.055)}
  if([0,2,7,11].includes(id)){
  profile(head,id===0?'#274052':trim,[[1.641,.112*sc,.133*sc,0,-.01],[1.656,.117*sc,.138*sc,0,-.01],[1.69,.115*sc,.132*sc,0,-.011],[1.702,.106*sc,.131*sc,0,-.014,head,0,.58],[1.753,.103,.106],[1.792,.067,.086,0,-.018],[1.805,.02,.025,0,-.031]],24)
  ell(head,'#c09251',.055,1.671,.116*sc,.017,.012,.008)
  }
  ell(head,skin,0,1.591,.11*sc,.016,.026,.019)
- ell(head,'#874d44',0,1.552,.111*sc,.027,.005,.005)
+ ell(head,'#a8625a',0,1.5535,.1105*sc,.026,.0055,.006);ell(head,'#a8625a',0,1.5465,.1085*sc,.021,.005,.006)
+ ell(head,skin,0,1.607,.107*sc,.0105,.03,.013)
  for(let i=0;i<2;i++){
  let s=i*2-1,a=arms[i],e=hands[i],l=legs[i],k=knees[i],f=feet[i]
  ell(head,skin,.098*s*sc,1.589,0,.016,.034,.02)
  ell(head,hair,.096*s*sc,1.64,-.003,.014,.044,.05)
- ell(head,'#352728',s*.04,1.612,.101*sc,.013,.006,.006)
- ell(head,hair,s*.043,1.63,.101*sc,.024,.005,.006)
+ ell(head,'#f1ece2',s*.0385,1.6115,.0955*sc,.0175,.0108,.0095)
+ ell(head,['#4d3622','#3f6276','#5b4a2a','#48604a'][id%4],s*.0375,1.6115,.1025*sc,.0088,.0092,.0052)
+ ell(head,'#15110f',s*.0373,1.6115,.1062*sc,.0043,.0046,.0024)
+ ell(head,'#2b1d18',s*.0392,1.6215,.1*sc,.019,.0026,.0075)
+ ell(head,hair,s*.041,1.6385,.1005*sc,.023,.0046,.006)
  profile(a,jacket,[[.847,.045,.05,.281*s,.044,e,1],[.9,.059,.057,.28*s,.033,e,1],[1,.064,.07,.275*s,.006,e,.89],[1.075,.064,.069,.272*s,-.012,e,.73,.72],[1.1,.073,.073,.267*s,-.021,e,.61],[1.15,.071,.082,.262*s,-.02,e,.29],[1.28,.077,.088,.24*s,-.008],[1.382,.084,.086,.203*s],[1.43,.054,.061,.196*s],[1.443,.029,.033,.185*s]])
  profile(e,trim,[[.83,.047,.054,.28*s,.048],[.882,.054,.058,.28*s,.04]])
  ell(e,skin,.28*s,.782,.063,.035,.077,.044)
@@ -123,6 +128,7 @@ function character(id,age=22){
   return Q().setFromUnitVectors(current,dest).multiply(parentQ)
  }
  root.gaitLength=running=>lerp(walk.length,jog.length,Number(running))
+ root.joints=bones;root.head=head;root.hands=hands;root.arms=null;root.look=null
  root.pose=(t,v,running=false,ground=null,runMix=Number(running),idleClock=t)=>{
   v=Math.max(0,Math.min(1,v));runMix=Math.max(0,Math.min(1,runMix));const phase=((t/TAU)%1+1)%1
   const length=root.gaitLength(runMix),stance=lerp(walk.stance,jog.stance,runMix),targets=[]
@@ -164,6 +170,7 @@ function character(id,age=22){
   let chestQ=Q().setFromEuler(E(bodyPitch+breath,bodyYaw,bodyRoll))
   bones[back].quaternion.copy(pelvisQ.clone().invert().multiply(chestQ))
   let headQ=Q().setFromEuler(E(bodyPitch*.32,bodyYaw*.20+.018*Math.sin(idleClock*1.1+id),bodyRoll*.15))
+  if(root.look)headQ.multiply(Q().setFromEuler(E(root.look[1],root.look[0],0)))
   bones[head].quaternion.copy(chestQ.clone().invert().multiply(headQ))
   for(let i=0;i<2;i++){
    const target=targets[i],side=i*2-1
@@ -182,6 +189,7 @@ function character(id,age=22){
    let r=blendTrack(i?'right':'left',phase,runMix)
    let upper=V(side*.17,-.98,0).lerp(V(r[4],r[5],r[6]),v)
    let lower=V(side*.025,-.97,.23).lerp(V(r[7],r[8],r[9]),v)
+   let set=root.arms&&root.arms[i];if(set){upper=V(set[0],set[1],set[2]).normalize();lower=V(set[3],set[4],set[5]).normalize()}
    // Keep the arms outside the coat throughout the cycle.
    upper.x=side*Math.max(.055,side*upper.x);lower.x=Math.max(-.62,Math.min(.62,lower.x))
    let armQ=redirect(upperArm[i],chestQ,upper),elbowQ=redirect(lowerArm[i],armQ,lower)
@@ -203,6 +211,7 @@ function enableCPUSkin(root){
  p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage)
  const display=new T.Mesh(g,playerCloth);display.name='Visible character';display.frustumCulled=false;display.castShadow=false;display.receiveShadow=true
  root.add(display);source.visible=false;root.cpuMesh=display
+ source.visible=true;source.layers.disableAll()
  const inv=new T.Matrix4(),matrices=source.skeleton.bones.map(()=>new T.Matrix4()),pose=root.pose
  root.pose=(...args)=>{
   pose(...args);root.updateMatrixWorld(true);inv.copy(source.matrixWorld).invert()
@@ -220,4 +229,17 @@ function enableCPUSkin(root){
   p.needsUpdate=n.needsUpdate=true
  }
  root.pose(0,0);return root
+}
+
+// A mouth that opens and eyes that blink, for anybody who talks. They hang off the head bone.
+const mouthMat=new T.MeshStandardMaterial({color:new T.Color('#4a1d1c').convertSRGBToLinear(),roughness:.7}),lidMats={}
+function face(p){
+ let kid=p.scale.y<.9,sc=kid&&p.scale.y<.88?1.095:1,g=group(p.joints[p.head]),id=cast.indexOf(p.name),skin=['#d89c7a','#e2b294','#ca916d','#da9c7d'][Math.max(0,id)%4],y=-1.493
+ let m=shape(g,ball,mouthMat,0,1.548+y,.1095*sc,.021,.001,.0065),lid=lidMats[skin]??=new T.MeshStandardMaterial({color:new T.Color(skin).multiplyScalar(.93).convertSRGBToLinear(),roughness:.86})
+ let lids=[-1,1].map(s=>shape(g,ball,lid,s*.0385,1.612+y,.0975*sc,.0192,.0125,.0105));p.face={m,lids,next:2+Math.random()*3};p.open=p.open||0;return p
+}
+function mouth(p){
+ if(!p||!p.face)return
+ let f=p.face,o=f.now=(f.now||0)+((p.open||0)-(f.now||0))*.5;f.m.scale.set(.021-.004*o,.0012+.0165*o,.0065);f.m.position.y=1.548-1.493-.006*o
+ if(clock>f.next+.13)f.next=clock+1.4+3.8*Math.random();let shut=clock>f.next;for(let l of f.lids)l.visible=shut
 }

@@ -1,12 +1,12 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.3.3** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.4** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home with Mum's keys. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
 ## Play
 
-[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=beta33station). Orsha uses a separate save slot.
+[Play Orsha online](https://free-scrum-help.github.io/Dvor/?v=v4). Orsha uses a separate save slot.
 
 Download [Dvor.html](https://github.com/Free-Scrum-Help/Dvor/blob/main/Dvor.html) from the repository’s file list using **Download raw file** and open it locally in a recent Chrome or Edge browser with WebGL enabled. The file is self-contained. Alternatively clone the project and run the web build from the repository root.
 
@@ -18,18 +18,30 @@ Open http://localhost:8000. The web build loads local files and needs no package
 
 ## Start in Cheryomushki
 
-Walk towards the rope with W. Press E to speak to Kirill. Find Anya and ring the intercom or ask for Viktor. Follow the gold markers home. At the striped entrance press E, then approach the desk inside and press E again. The chosen friend joins your circle. The opening is fictional and the map is for gameplay only.
+Mum leaves for work in eleven minutes, and you've got her keys. Get to her before the clock runs out. There are five ways past the boys at the arch, and they're yours to find. You can be caught, which puts the toll up and costs you a minute, and you can be late. Mum has something to say about whichever way you came. The opening is fictional and the map is for gameplay only.
 
 |Control|Action|
 |---|---|
-|WASD / arrows · Shift|Walk or run|
-|Drag · Q / C|Turn the camera|
+|WASD / arrows · Shift|Walk or run. On a phone, the left thumb walks and runs when it's pushed all the way|
+|Drag · Q / C|Turn the camera. On a phone, the right thumb|
 |E|Talk, enter, exit, collect or use a desk|
 |J · M|Journal and side quests · City map|
 |F|Return to the objective area|
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Chapter 1 is a scene (0.4)
+
+![Chapter 1](docs/chapter-1.jpg)
+
+- `src/rope.js` is the whole chapter: the clock, the boys and what they notice, the ball, the buttons by the door, the hole in the fence, and home.
+- `src/talk.js` lets anybody talk, anywhere: a camera on them, a voice, a mouth that moves, subtitles and answers. Other chapters can use it.
+- Faces have eyes that blink and mouths that open. The yard has its concrete fence, a gate, a carpet frame and a sandpit.
+- The pointer says how far it is along the route, not to the next dot.
+- Grass slows the car instead of stopping it dead, walls and other cars stop it, and traffic carries on down the next road and brakes for you.
+- A thumb stick on phones, and a button that says what it does.
+- Voices are made by a computer: see [who they are](voice/CREDITS.md). `tools/voices.py` records them.
 
 ## Orsha-Central station (0.3.3)
 
@@ -61,21 +73,21 @@ Rebuilt the station on its exact mapped footprint, distinguishing the short west
 The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions, outdoor act finales and decisions with financial, trust and influence consequences. The ending changes with those choices. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 
 - Free roam around the OpenStreetMap-derived Orsha city map with 66 enterable fictional locations, seven football courts, 67 transport stops, six named real landmarks and a pedestrian route graph across the city.
-- Buy and drive a hatchback from age 19. Accelerate with W, steer with A/D, brake/reverse with S, and press E when stopped to exit. Vehicles stay on mapped roads. Ambient traffic is independent.
+- Buy and drive a hatchback from age 19. Accelerate with W, steer with A/D, brake/reverse with S, and press E when stopped to exit. Grass is slow going, and walls and other cars stop you. Ambient traffic is independent.
 - Play the football training challenge, complete timed deliveries, collect postcards or complete side jobs in free roam.
 - Adult free roam is a separate sandbox with 4,500 BYN and a hatchback. It is accessible from the title screen or Help. It does not advance or overwrite the story.
 - Save and restore story choices, partially completed room tasks, room position, money, assets, jobs, and company progress. The prior Orsha save schema is supported.
 - New photographic-style facade atlas, gabled roofs on suitable small footprints, better sky and lighting, water texture, detailed interior furniture and spatial game sound effects.
 
-The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. There is no recorded dialogue, multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
+The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. Only chapter 1 is voiced so far. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
 
-On desktop, hold Shift to run. On mobile, tap **Run** on the directional pad to toggle running. Walking and running use distance-matched, grounded foot placement. Both clips are included in the exported GLB character models.
+On desktop, hold Shift to run. On mobile, push the stick all the way. Walking and running use distance-matched, grounded foot placement. Both clips are included in the exported GLB character models.
 
 ## Develop
 
 Run `python3 build.py` after editing the source. Commit both generated HTML files. Python 3.12 is sufficient for the web and standalone builds. The base geographical database, generated routes and models are included.
 
-- `src/orsha.js` stages the arch, characters, dialogue, lighting and two opening paths.
+- `src/orsha.js` builds the arch and its lighting. `src/rope.js` is chapter 1, and `src/talk.js` is how people talk.
 - `src/city.js` builds the neighbourhood meshes and collision tests. `src/places.js` supplies entrances, furniture, pedestrians and props.
 - `src/game.js`, `src/beta.js`, `src/motion.js` and `src/ui.js` handle jobs, decisions, routes, saves, controls and menus.
 - `src/story.py`, `assets/clues.txt` and `assets/side-clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.
