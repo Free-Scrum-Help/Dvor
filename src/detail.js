@@ -162,30 +162,20 @@ function landscape(wanted,x,z,trees){
  if(row.style!=='house')block(L/2,h+.055,.05,L+.13,.16,.24,'#aaa9a1')
  if(L<4.2||dist((a+u)/2-x,(b+v)/2-z)>88)continue
  if(h>4.5&&row.style!=='garage')block(.22,(plinth+h)/2,.095,.082,h-plinth,.095,'#767a78')
- if(row.style!=='apartment'||h<6)continue
- let bays=facadeBays('apartment',L),bw=L/bays
- for(let j=0;j<bays;j++){
- let m=(j+.5)*bw
- if(dist(a+dx*m-x,b+dz*m-z)>76)continue
- for(let level=0;level<levels;level++){
- let y=plinth+level*dy
- block(m,y+.27*dy,.055,bw*.63,.075,.18,'#b5b4ab')
- if(level>0&&[1,3].includes(Math.abs(id)%6)&&j%2===1){
-  block(m,y+.14,.26,bw*.92,.14,.56,'#9b9b93')
-  for(let sign of [-1,1])block(m+sign*bw*.44,y+.48,.24,.055,.68,.48,'#a3aaab')
-  block(m,y+.77,.51,bw*.91,.06,.085,'#7b8587')
- }else if(level>0&&(j*level+id)%11===0){
-  block(m,y+.18*dy,.17,.69,.43,.29,'#c1c0b9');block(m,y+.18*dy,.322,.42,.25,.034,'#777c7b')
+ wallDetail(block,row,L,plinth,levels,dy,h,m=>dist(a+dx*m-x,b+dz*m-z)<76)
  }
- }
- }
- }
+ // Chimneys along the ridge, and the lift's engine room on a tall block
+ let mx=(l+r)/2,mz=(t+d)/2,q=wallsOf(row);if(row.ridge&&q.kind!=='house'){let c=row.hip.ring,e=0;for(let i=1;i<c.length;i++)if(dist(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1])>dist(c[e+1<c.length?e+1:0][0]-c[e][0],c[e+1<c.length?e+1:0][1]-c[e][1]))e=i-1
+ let A=c[e],B=c[(e+1)%c.length],L=dist(A[0]-B[0],A[1]-B[1]),n=Math.min(6,Math.floor(L/9));for(let i=0;i<n;i++){let f=(i+.5)/n;instance(facades,A[0]+(B[0]-A[0])*f,row.ridge+.35,A[1]+(B[1]-A[1])*f,1.5,1.3,.62,-Math.atan2(B[1]-A[1],B[0]-A[0]),0,0,q.roof==='green'?'#8f8c86':'#8d5546')}}
+ else if(levels>=8){let e=0;for(let i=1;i<p.length;i++)if(dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>dist(p[e+1][0]-p[e][0],p[e+1][1]-p[e][1]))e=i-1
+ let A=p[e],B=p[e+1],L=dist(A[0]-B[0],A[1]-B[1]),dx=(B[0]-A[0])/L,dz=(B[1]-A[1])/L,s=inside((A[0]+B[0])/2-dz*3,(A[1]+B[1])/2+dx*3,p)?1:-1;for(let m=12;m<L-4;m+=25)instance(facades,A[0]+dx*m-dz*6*s,base+h+1.25,A[1]+dz*m+dx*6*s,5.4,2.5,3.6,-Math.atan2(dz,dx),0,0,'#b5b2aa')}
  }
  batch(grove,branches,barkMat,wood);batch(grove,twig,leafMat,leaves);batch(streetDetail,cube,solidMat,facades)
  streetCars(cars);renderer.shadowMap.needsUpdate=true
 }
+let lanes=[]
 function streetCars(segments){
- fleet.clear();traffic=[]
+ fleet.clear();traffic=[];lanes=segments
  let R=seeded(837)
  for(let i=0;i<Math.min(segments.length,21);i++){
  let [a,b,u,v,L]=segments[i],dx=(u-a)/L,dz=(v-b)/L,g=group(fleet),col=['#526173','#424246','#983d30','#aea999','#e2dfd4','#29383c','#37544e'][i%7]
@@ -215,8 +205,16 @@ function outsideLife(t,dt){
  if(indoors>=0)return
  skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
  for(let q of traffic){
- q.distance+=dt*7.5;if(q.distance>q.L-2)q.distance=2
- let X=q.a+q.dx*q.distance-q.dz*1.54,Z=q.b+q.dz*q.distance+q.dx*1.54;q.g.position.set(X,terrainY(X,Z)+.048,Z)
+ let ahead=(x,z)=>{let u=x-q.g.position.x,v=z-q.g.position.z,f=u*q.dx+v*q.dz;return f>0&&f<9&&Math.abs(u*q.dz-v*q.dx)<2.2}
+ let stop=ahead(px,pz)||fleet.children.some(g=>g!==q.g&&ahead(g.position.x,g.position.z));q.pace=(q.pace??7.5)+((stop?0:7.5)-(q.pace??7.5))*(1-Math.exp(-(stop?5:1.4)*dt));q.distance+=dt*q.pace
+ if(q.distance>q.L){
+ let ex=q.a+q.dx*q.L,ez=q.b+q.dz*q.L,next=[]
+ for(let [a,b,u,v,L] of lanes){if(L<4)continue;for(let [x,z,X,Z] of [[a,b,u,v],[u,v,a,b]])if((x-ex)**2+(z-ez)**2<1){let dx=(X-x)/L,dz=(Z-z)/L,c=dx*q.dx+dz*q.dz;if(c>-.5)next.push([c,x,z,dx,dz,L])}}
+ next.sort((a,b)=>b[0]-a[0]);let n=next[Math.floor(Math.random()*Math.min(2,next.length))]
+ if(n)[,q.a,q.b,q.dx,q.dz,q.L]=n;else{q.a=ex;q.b=ez;q.dx=-q.dx;q.dz=-q.dz}
+ q.distance=0
+ }
+ let X=q.a+q.dx*q.distance-q.dz*1.54,Z=q.b+q.dz*q.distance+q.dx*1.54,k=1-Math.exp(-5*dt),p=q.g.position,d=Math.atan2(q.dx,q.dz)-q.g.rotation.y;p.set(p.x+(X-p.x)*Math.min(1,k*2),0,p.z+(Z-p.z)*Math.min(1,k*2));p.y=terrainY(p.x,p.z)+.048;q.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*k
  }
 }
 function furnishRoom(v){

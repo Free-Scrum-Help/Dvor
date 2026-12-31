@@ -11,7 +11,11 @@ python tests/smoke.py
 
 Set DVOR_CHROME to a local Chromium executable if needed. Tests use ephemeral browser contexts. The smoke test writes tests/encounter.png.
 
-The web check probes walking segments, entrances, central room aisles, exit prompts, transport arrivals, both opening branches and save restoration. It directly positions the player in most scenes and uses known answers to exercise story and errand transitions. It does not walk every mission or cover every choice combination. The standalone check uses keyboard movement and dialogue controls in the actual opening.
+The web check probes walking segments, entrances, central room aisles, exit prompts, transport arrivals, and save restoration, and picking chapter 1 up again after a reload. It directly positions the player in most scenes and uses known answers to exercise story and errand transitions. It does not walk every mission or cover every choice combination. The standalone check walks up to Kirill and pays him with the keyboard.
+
+## Chapter 1
+
+`python tests/chapter1.py` plays it every way there is, with the same keys and buttons you'd use: paying, the buttons by the door, the ball, the hole in the fence, the long way round, being caught, Viktor stepping in, and being late. Give it a folder and it saves pictures.
 
 ## Beta 0.2.0 release checks
 

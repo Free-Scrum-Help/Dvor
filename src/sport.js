@@ -72,7 +72,7 @@ function updatePractice(dt){
  let p=practice,c=courtViews[p.i]
  if(clock>p.end||dist(px-c.x,pz-c.z)>55){endPractice();toast('Training finished');return}
  let k=Math.sin(clock*1.65)*2.4
- c.keeper.position.set(k,.05,-10.5);c.keeper.pose(clock*7,.35);c.keeper.rotation.y=0
+ c.keeper.position.set(k,.05,-10.5);c.keeper.pose(clock*7,.35,false,null,0,clock);c.keeper.rotation.y=0
  let n= Math.max(1,Math.ceil(dt/.024))
  for(let j=0;j<n;j++){
  let d=dt/n,ox=p.x,oz=p.z;p.x+=p.vx*d;p.z+=p.vz*d;p.vx*=Math.exp(-.68*d);p.vz*=Math.exp(-.68*d)

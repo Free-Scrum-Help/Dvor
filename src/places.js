@@ -15,7 +15,7 @@ const shadowMat=new T.MeshBasicMaterial({map:texture(64,64,c=>{let g=c.createRad
 const disc=new T.CircleGeometry(1,24)
 function shadow(g,x,z,size=.45){let a=shape(g,disc,shadowMat,x,.08,z,size,size*.64,1);a.rotation.x=-PI/2;return a}
 function refreshStreet(x,z){
- for(let m of markers){m.ring.geometry.dispose();m.ring.material.dispose()}street.clear();markers=[];walkers=[]
+ for(let m of markers){m.ring.geometry.dispose();m.ring.material.dispose()}for(let w of walkers)dismiss(w.g);street.clear();markers=[];walkers=[]
  P.venues.forEach(([u,v,dx,dz,id],i)=>{
  if(Math.hypot(x-u,z-v)>330)return
  let g=group(street,u,terrainY(u,v),v);g.rotation.y=Math.atan2(dx,dz)
@@ -44,15 +44,15 @@ function refreshStreet(x,z){
  }
 }
 function animateStreet(t){
- for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27;ring.material.color.setHex(active?0xffb129:0x9eece1)}
+ for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening();ring.material.color.setHex(active?0xffb129:0x9eece1)}
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
- groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g))
+ groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g),0,t)
  }
 }
 function buildRoom(v){
- furniture.clear();roomObstacles=[];if(P.venues[v][4]===42176429){buildStationRoom();return}let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
+ dismiss(shopkeeper); furniture.clear();roomObstacles=[];if(P.venues[v][4]===42176429){buildStationRoom();return}let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
  let put=(color,x,y,z,w,h,d)=>box(furniture,color,x,y,z,w,h,d)
  function solid(color,x,y,z,w,h,d){roomObstacles.push([x,z,w/2+.28,d/2+.28]);return put(color,x,y,z,w,h,d)}
  put(wood,0,-.08,0,11,.16,12)

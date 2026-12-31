@@ -51,6 +51,12 @@ function allowedCar(x,z,a){
  }
  return true
 }
+// Room for the car: nothing solid under any corner, and no other car in the way
+function roomFor(x,z,a){
+ for(let f of [-1.95,0,1.95])for(let s of [-.8,.8]){let u=x+Math.sin(a)*f+Math.cos(a)*s,v=z+Math.cos(a)*f-Math.sin(a)*s;if(blocked(u,v)||yardSolid(u,v))return false}
+ return !fleet.children.some(g=>{let dx=g.position.x-x,dz=g.position.z-z;return dx*dx+dz*dz<11&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<1.7&&Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<4})
+}
+function onRoad(x,z){let r=roadNear(x,z,9);return !!r&&r.d<r.w*.5+.9}
 function showCar(){
  carGroup.visible=!!state.car&&indoors<0&&dist(px-state.car[0],pz-state.car[1])<190
  if(state.car){carGroup.position.set(state.car[0],terrainY(state.car[0],state.car[1])+.048,state.car[1]);carGroup.rotation.y=state.car[2]}
@@ -94,13 +100,16 @@ function stopDriving(){
  driving=false;carSpeed=0;actor.visible=true;shadowA.visible=true
 }
 function driveFrame(dt,f,r){
- let target=f>0?13:f<0?-4:0,rate=f&&Math.sign(target)===Math.sign(carSpeed)?4.1:7.2
+ let road=onRoad(px,pz),target=(f>0?13:f<0?-4:0)*(road?1:.42),rate=f&&Math.sign(target)===Math.sign(carSpeed)?4.1:7.2
  carSpeed+=Math.max(-rate*dt,Math.min(rate*dt,target-carSpeed))
  if(Math.abs(carSpeed)<.04)carSpeed=0
  let angle=carAngle+r*dt*Math.min(1.65,Math.abs(carSpeed)*.2)*Math.sign(carSpeed||1)
  let u=px+Math.sin(angle)*carSpeed*dt,v=pz+Math.cos(angle)*carSpeed*dt
- if(allowedCar(u,v,angle)){px=u;pz=v;carAngle=angle}
- else {if(Math.abs(carSpeed)>2)signal(140,.16,.025);carSpeed=0}
+ if(roomFor(u,v,angle)||!roomFor(px,pz,carAngle)&&!blocked(u,v)){px=u;pz=v;carAngle=angle}
+ else{ // slide along whatever it is if you've only clipped it, and bounce off it if you haven't
+ let slid=false;for(let t of [.12,-.12,.28,-.28]){let a=carAngle+t,x=px+Math.sin(a)*carSpeed*dt*.6,z=pz+Math.cos(a)*carSpeed*dt*.6;if(roomFor(x,z,a)){px=x;pz=z;carAngle=a;carSpeed*=Math.exp(-2.5*dt);slid=true;break}}
+ if(!slid){if(Math.abs(carSpeed)>2)soundBurst('kick',.12);carSpeed*=-.22}
+ }
  state.car=[px,pz,carAngle];state.pos=[px,pz,yaw];showCar()
  yaw=Math.atan2(Math.sin(PI-carAngle),Math.cos(PI-carAngle))
  for(let w of wheels)w.rotation.x+=carSpeed*dt/.328

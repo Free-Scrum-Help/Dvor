@@ -25,7 +25,7 @@ with sync_playwright() as pw:
  p.get_by_text('Play story',exact=True).click()
  def inspect(x,z):
   p.evaluate('(q)=>{outside(q[0],q[1],0);state.roam=true;state.evening=false}',[x,z])
-  return p.evaluate("""()=>{const ids=[0,1,2,3,4,5,...Object.values(styleIds),...houseVariants];let faces=0,min=Infinity,bad=0;
+  return p.evaluate("""()=>{const ids=[0,1,2,3,4,5,...Object.values(styleIds),...houseVariants,...Object.values(wallMat)];let faces=0,min=Infinity,bad=0;
    for(let id of new Set(ids)){let m=loaded.get(id);if(!m)continue;let v=m.geometry.attributes.position;
     for(let i=0;i<v.count;i++){let gap=v.getY(i)-renderedTerrainY(v.getX(i),v.getZ(i));min=Math.min(min,gap);if(gap<.12)bad++;faces++}
    }
