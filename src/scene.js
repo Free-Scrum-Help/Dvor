@@ -7,7 +7,7 @@ function acting(){return questing()||profile==='story'&&state.chapter>0&&!!SCENE
 const sceneKey=()=>questing()?'q'+state.quest:state.chapter
 const until=test=>new Promise(done=>stage.later.push({test,done})),after=s=>{let t=clock+s;return until(()=>clock>=t||film?.skip)}
 function stageClear(){
- if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';if(shoes)inShoes(null)
+ if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';sweeping_=null;if(actor)actor.arms=actor.squat=actor.look=null;if(shoes)inShoes(null)
  for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.balcony.userData.cup=null
  rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then','torch');stage.night=false;season.last=undefined;$('#serve')?.replaceChildren();marketMood();sayChapter()
@@ -19,7 +19,7 @@ function stageStart(){
 // Fetch the voices and the clothes before they're wanted
 function ready(line){for(let k in LINES)if(k.startsWith(line))voice(k)}
 async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:n<40?['sasha_teen+work','kirill_work','kirill_burnt','foreman','welder','welder2','welder3','nightshift','anya','misha','lera','mytnik','grandma','sasha_kid+older','heavy','heavy2','viktor','mum']:n<50?['sasha_teen+late','sasha_teen+ice','misha+ice','misha+late','anya+late','lera','kirill_burnt','coach','dasha_teen','boy','mytnik_suit','photographer','viktor','mum','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','newboy+ice','scout','nightshift']:[])await outfitOf(who).catch(()=>{})}
-function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();setGate();hud()}
+function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();if(actor)dress();setGate();hud()}
 // ---- Putting people and things in the yard
 function bring(key,id,age,x,z,a=0,o={}){
  let p=stage.who[key],there=!!p
@@ -211,6 +211,6 @@ const pageOf=([,who,text])=>'<p class=note><b>'+who+'</b> '+text+'</p>'
 function chapterOver(j=0){
  let n=state.chapter+1;lens();filmEnd();stage.goals=[];document.body.classList.remove('dark')
  modal('<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1><div class=paper>'+pages([...state.decisions,j],n).filter(q=>q[0]===n).map(pageOf).join('')+'</div>');panel.classList.add('ending')
- btn(n%10===0&&SCENES[n]?'The end of act '+n/10:'Next: '+chap[n].title,()=>finishChoice(j),'hot');if(openQuests().length)btn(n>20?'Look round the market first':'Look round the yard first',()=>{finishChoice(j);closePanel();state.roam=true;stageStop();hud();save();toast('Anybody with a mark over their head could do with a hand')});btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
+ btn(n%10===0&&SCENES[n]?'The end of act '+n/10:'Next: '+chap[n].title,()=>finishChoice(j),'hot');if(openQuests().length)btn(openQuests().some(i=>dist(...placeOf(QUESTS[i]))>90)?'Look round the market first':'Look round the yard first',()=>{finishChoice(j);closePanel();state.roam=true;stageStop();hud();save();toast('Anybody with a mark over their head could do with a hand')});btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
  return new Promise(()=>{})
 }

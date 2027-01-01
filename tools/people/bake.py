@@ -174,6 +174,7 @@ WHO = dict(
     scout=dict(body='M14', head='BM07', wear=plain('#4A4F47', '#2B2C2E')),
     photographer=dict(body='M09', head='M09', wear=None),
     dasha_teen=dict(own=1, body='F13', head='F13', wear=plain('#6B4A86', y=.80, only=lambda t: (t.q[..., 1] < .2) & (t.L < .75)), hair='#8A5630', big=1),
+    busker=dict(own=1, body='M14', head='M14', wear=plain('#4E3E2E', '#35322C'), hair='#8E8A84', old=1.1, big=1),
     newboy=dict(body='M20', head='SM04', wear=plain('#6F2F2B', '#2A3038')),
     ice_sasha=dict(body='M20', head='M01', wear=jersey('#1F4F9A', '#EDEAE0', '17'), wide=2.2, big=1),
     ice_misha=dict(body='M20', head='M06', wear=jersey('#1F4F9A', '#EDEAE0', '8'), wide=2.2),

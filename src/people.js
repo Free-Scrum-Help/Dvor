@@ -61,7 +61,7 @@ function lookOf(id,age){
  if(id===21)return 'dad'
  if(id===22)return 'starik'
  if(id===23)return 'police'
- if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3'][id-24]
+ if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','busker'][id-24]
  if(id===5&&age>17)return age===18?'kirill_work':'kirill_burnt'
  if(id===8&&age>=60)return 'gran'
  if(id===14&&age>=34)return 'mum'
