@@ -111,7 +111,7 @@ function frame(now){
  }
  clock+=dt;if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt)}else if(stage.on)stageStop()
- askers(dt)
+ askers(dt);tradersFrame(dt)
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -202,7 +202,7 @@ async function boot(){
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildMarket();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
  renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling).then(dressAhead)

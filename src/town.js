@@ -76,6 +76,7 @@ function standUp(s){
  let up={},M=townObj;s.cells=[]
  const add=(k,t)=>{let l=up[k]??={m:[],c:[]};l.m.push(...M.matrix.elements);let c=painted(k,t);l.c.push(c.r,c.g,c.b)}
  for(let [k,x,z,a,size,t,wide,lift=0] of s.one){
+  if(inMarket(x,z,TREES[k]?1.6:.9))continue
   if(k!=='porch'&&stopNear(x,z,BULK[k]||TREES[k]?4.4:3.2))continue
   let b=BULK[k],y=0,kiosk=k.startsWith('kiosk')||k==='hut'||k==='store'
   if(k==='porch')y=Math.max(surfaceHeight(x+Math.sin(a)*1.3,z+Math.cos(a)*1.3),surfaceHeight(x+Math.sin(a)*2.1,z+Math.cos(a)*2.1))-.06
@@ -86,7 +87,7 @@ function standUp(s){
   if(b&&wide&&!kiosk){let o=b[2]||0;addSolid(s,x+Math.sin(a)*o,z+Math.cos(a)*o,a,b[0]*size,(b[1]??b[0])*size,TREES[k]?9:TOP[k]||1)}
  }
  for(let [k,x,z,u,v,t] of s.long){
-  let L=dist(u-x,v-z),X=(x+u)/2,Z=(z+v)/2,a=Math.atan2(-(v-z),u-x);if(k!=='wires'&&stopNear(X,Z,4))continue
+  let L=dist(u-x,v-z),X=(x+u)/2,Z=(z+v)/2,a=Math.atan2(-(v-z),u-x);if(k!=='wires'&&(stopNear(X,Z,4)||inMarket(X,Z,.8)))continue
   let p=terrainY(x,z),q=terrainY(u,v),y=(p+q)/2,e=M.matrix.elements;M.position.set(X,y,Z);M.rotation.set(0,a,0)
   if(k==='wires'){M.position.y=Math.max(p,q)+8.2-Math.abs(p-q)/2;M.scale.set(L,.55+L*.012,1)}else M.scale.set(L/PIECE[k],1,1)
   M.updateMatrix();e[1]+=(q-p)/(PIECE[k]||1) // leans with the slope, and stays upright

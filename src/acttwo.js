@@ -2,16 +2,16 @@
 const RANITSA=[P.courts[1][0]-archX,P.courts[1][1]-archZ],BUSSTOP=[-23.5,-6.5],SCHOOLDOOR=-9.5
 const number=()=>state.chapter+1
 // The shirts came out of a box nobody had asked for. If you turned them down, everybody wears a blue button instead
-const ourKit=()=>number()<13||!choiceWas(12)?'':number()>15?'yard':'plain'
+const ourKit=()=>number()>20?'older':number()<13||!choiceWas(12)?'':number()>15?'yard':'plain'
 function pinOn(p){ // a button on the front of whatever they've got on, and later on a badge with the arch on it
- if(!p||number()<13||choiceWas(12)||p.pinned)return p;p.pinned=true;p.dressed.then(()=>{
+ if(!p||number()<13||number()>20||choiceWas(12)||p.pinned)return p;p.pinned=true;p.dressed.then(()=>{
   let body=p.children[0].children.find(o=>o.isSkinnedMesh),B=p.skeleton.bones.find(b=>b.name==='Spine2'),i=p.skeleton.bones.indexOf(B),A=body?.geometry.attributes.position;if(!A)return
   let neck=new T.Vector3().setFromMatrixPosition(p.skeleton.boneInverses[p.skeleton.bones.findIndex(b=>b.name==='Neck')].clone().invert()).y,x=.055,y=neck-.13,z=-1;for(let k=0;k<A.count;k++)if(Math.abs(A.getX(k)-x)<.03&&Math.abs(A.getY(k)-y)<.03)z=Math.max(z,A.getZ(k));if(z<0)return
   let g=new T.Group(),big=number()>15;g.matrixAutoUpdate=false;g.matrix.copy(p.skeleton.boneInverses[i]);B.add(g);let d=shape(g,new T.CylinderGeometry(big?.034:.021,big?.034:.021,.006,22),cloth('#2f6fc0',.35),x,y,z+.004,1,1,1);d.rotation.x=PI/2
   if(big)for(let [a,b,w,h] of [[-.012,-.004,.006,.024],[.012,-.004,.006,.024],[0,.011,.030,.006]])box(g,'#f1eee4',x+a,y+b,z+.0085,w,h,.003);else for(let a of [-.006,.006])for(let b of [-.006,.006])oval(g,'#17304f',x+a,y+b,z+.008,.0026,.0026,.002)
  });return p
 }
-const mate=(key,id,age,x,z,a=0,o={})=>pinOn(bring(key,id,age,x,z,a,{kit:ourKit(),...o}))
+const mate=(key,id,age,x,z,a=0,o={})=>pinOn(bring(key,id,age,x,z,a,{kit:number()>20?{1:'older',2:'olderb'}[id]||'':ourKit(),...o}))
 // Without a shirt he's got his school bag on, except when he's playing
 function suit(playing=false){dress(ourKit()||(playing?'own':''));pinOn(actor)}
 // Into a room, whether you've just walked in or the game's just been opened
