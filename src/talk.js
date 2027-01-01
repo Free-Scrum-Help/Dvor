@@ -63,6 +63,7 @@ function choose(i){
 // A key or a tap moves whoever's talking on. Escape skips to the next thing you have to decide.
 function filmKey(k){
  if(answers){if(k>='1'&&k<='9')choose(k-1);return}
+ if(film.keys?.(k))return
  if(k==='escape')film.skip=true
  if(['e',' ','enter','escape','tap'].includes(k)){let all=film.skip?waits.splice(0):waits.filter(w=>w.tap);waits=waits.filter(w=>!all.includes(w));said();all.forEach(w=>w.done())}
 }
@@ -76,11 +77,11 @@ function talkFrame(){
  }
 }
 // Shots. A person's shot stands in front of them, a bit to one side, and comes closer if there's a wall in the way.
-function shotOf(p,{side=.42,back=1.5,up=.02,aim=0,drift=.05}={}){
+function shotOf(p,{side=.42,back=1.5,up=.02,aim=0,drift=.05,through=false}={}){
  let t=0,at=new T.Vector3()
  return dt=>{
  t+=dt;p.brow.getWorldPosition(at);at.y+=.085*p.scale.y;let a=p.rotation.y,far=back
- for(let n=.4;n<=back;n+=.1){let x=at.x+Math.sin(a)*n+Math.cos(a)*side*n/back,z=at.z+Math.cos(a)*n-Math.sin(a)*side*n/back;if(!stageRoom&&(yardSolid(x,z)||blocked(x,z,at.y,true))){far=Math.max(.7,n-.15);break}}
+ for(let n=.4;n<=back;n+=.1){let x=at.x+Math.sin(a)*n+Math.cos(a)*side*n/back,z=at.z+Math.cos(a)*n-Math.sin(a)*side*n/back;if(!stageRoom&&!through&&(yardSolid(x,z)||blocked(x,z,at.y,true))){far=Math.max(.7,n-.15);break}}
  let s=side+drift*Math.sin(t*.35)
  camera.position.set(at.x+Math.sin(a)*far+Math.cos(a)*s,at.y+up,at.z+Math.cos(a)*far-Math.sin(a)*s)
  camera.lookAt(at.x-Math.cos(a)*aim,at.y-.05,at.z+Math.sin(a)*aim)

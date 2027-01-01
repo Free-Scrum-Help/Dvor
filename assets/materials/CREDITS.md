@@ -17,4 +17,6 @@ Resized JPEG derivatives of [Poly Haven CC0 assets](https://polyhaven.com/licens
 
 - `orsha_street_facades.jpg` and `autumn_foliage.png` — original AI-generated Dvor game textures, based on generic regional architecture and autumn foliage, not photographs of specific buildings.
 
+- `photo_wife.jpg`, `photo_shop.jpg` and `photo_pair.jpg` — the photographs on the old man's wall. They're pictures of this game's own people, who come from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT), dressed by `tools/people/bake.py` and made to look old.
+
 - `station_thuja.png` — original AI-generated evergreen alpha foliage texture for the Orsha-Central gardens.

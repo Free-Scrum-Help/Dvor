@@ -23,9 +23,9 @@
   px=0;pz=0;interact()
   if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
- // Acts 1 and 2 are all scenes, and tests/chapter1.py, act1.py and act2.py play them. Carry on from chapter 21 here.
- state=initial();state.intro=4;state.chapter=20;state.decisions=Array(20).fill(0);state.team=[1,2,3];closePanel()
- for(let i=20;i<100;i++){
+ // The acts that are scenes have tests of their own: chapter1.py, act1.py, act2.py and act3.py. Carry on from whichever chapter comes after them.
+ let first=chap.findIndex((q,i)=>i&&!SCENES[i+1]);state=initial();state.intro=4;state.chapter=first;state.decisions=Array(first).fill(0);state.team=[1,2,3];closePanel()
+ for(let i=first;i<100;i++){
  let q=current()
  if(finale()){
  for(let step=0;step<3;step++){

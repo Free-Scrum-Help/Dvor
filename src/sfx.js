@@ -30,6 +30,15 @@ function sound(kind,volume=1){
  if(kind==='paper')hiss(0,.12,.18,3800,'highpass')
  if(kind==='switch'){hiss(0,.03,.5,2500);ping(900,0,.03,.1)}
  if(kind==='drop')hiss(0,.10,.3,420)
+ if(kind==='ratchet')for(let i=0;i<4;i++){hiss(i*.055,.025,.4,2900,'bandpass',2);ping(1250,i*.055,.02,.03)}
+ if(kind==='tick'){hiss(0,.02,.18,3200,'bandpass',3);ping(2100,0,.015,.02)}
+ if(kind==='chime')for(let i=0;i<4;i++){ping(392,i*1.05,1.5,.09);ping(784,i*1.05,1.1,.035);ping(1083,i*1.05,.7,.018)}
+ if(kind==='fire')for(let i=0;i<16;i++){hiss(Math.random()*1.1,.02+.05*Math.random(),.12+.3*Math.random(),900+2600*Math.random(),'bandpass',1.4);if(!i)hiss(0,1.25,.30,320)}
+ if(kind==='crash'){hiss(0,.9,.9,520);hiss(.05,.5,.6,1900);for(let i=0;i<8;i++){ping(70+i*23,i*.07,.16,.16,'triangle');hiss(.1+i*.08,.07,.4,1200+i*200)}}
+ if(kind==='laugh')for(let v=0;v<9;v++){ // a crowd: each voice is a buzz through two vowels, in short bursts that get lower and quieter
+  let low=[118,132,104,205,236,221,148,252,126][v],o=a.createOscillator(),g=a.createGain(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),t0=now+.05+v*.09*Math.random()+(v%3)*.08,n=7+v%4,rate=.165+.02*(v%3);o.type='sawtooth';f1.type=f2.type='bandpass';f1.frequency.value=720+40*(v%4);f2.frequency.value=1180+70*(v%3);f1.Q.value=3.2;f2.Q.value=4.5;g.gain.setValueAtTime(.0001,now)
+  for(let i=0;i<n;i++){let t=t0+i*rate,k=.045*volume*(1-.6*i/n);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(k,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+rate*.78);o.frequency.setValueAtTime(low*(1.28-.30*i/n),t);o.frequency.linearRampToValueAtTime(low*(1.05-.28*i/n),t+rate*.8);hiss(t-now,.05,.05,1500,'bandpass',1)}
+  o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);g.connect(a.destination);o.start(now);o.stop(t0+n*rate+.1)}
 }
 function updateSound(distanceMoved){
  if(!audioContext||audioContext.state!=='running')return

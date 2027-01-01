@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.6** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**Playable beta 0.7** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -31,6 +31,18 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## Act 3, Market day (0.7)
+
+![Act 3](docs/act-3.jpg)
+
+Chapters 21 to 30. It's 2003, Sasha's thirteen, and Grandma's opened a kiosk on Mira Street. Every stall on the market keeps a blue bag for somebody, except hers.
+
+- `src/market.js` is the market: twelve stalls and a kiosk on a real square in front of a real block. It's there from the start of the game, and it changes as the story does.
+- `src/actthree.js` is the chapters: following a bag round a table, serving a queue that only says it once, mending an axle before twelve, matching torn tickets, a round of real doorsteps before dark, and a fire.
+- `src/sets.js` has an old man's flat in it, five floors up, with a clock to wind and three photographs on the wall.
+- `src/marketjobs.js` is four people at the market who could do with a hand. One of them's lost a hen. In free roam the traders are behind their stalls.
+- Act 4 isn't made yet. After chapter 30 the chapters are the old ones, and they don't know about any of this.
+
 ## Act 2, and people to help (0.6)
 
 ![Act 2](docs/act-2.jpg)
@@ -41,7 +53,6 @@ Chapters 11 to 20 are played, filmed and voiced like act 1. It's 2001, the yard 
 - `src/sets.js` is rooms: Mum's kitchen, Grandma's, and the sports hall. Walls only show from the inside, so the camera can stand behind them.
 - `src/acttwo.js` is the chapters: the matches, creeping past a man with a torch, clues round a cut net, and working out who's lying.
 - `src/quests.js` is seven people in the yard who could do with a hand. They wait with a mark over their heads while you're in free roam, and after each chapter you can look round the yard first. They take the place of seven of the old desk jobs.
-- Act 3 isn't made yet. After chapter 20 the chapters are the old ones, and they don't know about any of this.
 
 ## Act 1 is a story (0.5)
 

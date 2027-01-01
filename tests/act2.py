@@ -85,7 +85,7 @@ def main(b,url):
  # People who could do with a hand. They wait in the yard, and each one's only there once
  if not acts or len(acts)==10:
   for wrong in (False,True):
-   n=E('QUESTS.length')
+   n=E('QUESTS.filter(q=>!q.to).length') # the market's are in act3.py
    for i in range(n):
     E("i=>{from(9,Array(20).fill(0),'gran',1);state.roam=true;let q=QUESTS[i];state.done=QUESTS.filter((k,n)=>n!==i).map(k=>k.was);let [x,z,a]=placeOf(q);outside(archX+x+1.6*Math.sin(a),archZ+z+1.6*Math.cos(a),-a)}",i);E('tick(1.5)');k=E('QUESTS[%d].key'%i);assert E('askerPrompt()')[0].startswith('E · Talk to'),k
     E('prompt();interact()');E('tick(.2)');assert E('state.quest')==i;E(f"window.spill={'true' if wrong and k=='soup' else 'false'}")
@@ -95,7 +95,7 @@ def main(b,url):
     t,_=play(E,p,0,None,wrong=wrong);print(k,'·',t[:110],flush=True);assert 'SOMEBODY YOU HELPED' in t.upper() and not errors,(t,errors)
     E("[...panel.querySelectorAll('button')].find(b=>b.textContent==='Carry on').click()");E('tick(1.5)');assert E('[state.quest,state.roam,stage.on,waiting.length,state.chapter,state.beat]')==[-1,True,False,0,8,1],E('[state.quest,state.roam,stage.on,waiting.length,state.chapter,state.beat]')
   E("from(9,Array(20).fill(0),'gran',1);state.roam=true;state.done=[];outside(archX-14,archZ-12,0)");E('tick(1.5)');E('startQuest(0)');E('tick(3)');E('toggle()');E('tick(1)');assert E('[state.quest,state.roam,stage.on,state.done.length]')==[-1,True,False,0];E('toggle()');E('tick(1)');assert E('[stage.on,stage.beat]')==[True,1];print('You can walk away from somebody, and the chapter’s where you left it',flush=True)
-  missing=[k for k in E("Object.keys(LINES).filter(k=>k.startsWith('q_'))") if k not in set(E('[...keep]'))];print('Quest lines not heard:',missing);assert not [k for k in missing if k not in('q_key_3','q_keeper_5')],missing
+  missing=[k for k in E("Object.keys(LINES).filter(k=>k.startsWith('q_')&&!QUESTS.some(q=>q.to&&k.startsWith('q_'+q.key+'_')))") if k not in set(E('[...keep]'))];print('Quest lines not heard:',missing);assert not [k for k in missing if k not in('q_key_3','q_keeper_5')],missing
  assert not errors,errors;c.close()
 if __name__=='__main__':
  with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory='.')) as s,sync_playwright() as pw:

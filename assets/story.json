@@ -425,11 +425,11 @@
    "age": 13,
    "v": 16,
    "title": "Three stops for dill",
-   "brief": "Grandma hands you a shopping list. Five neighbours add theirs.",
-   "task": "Sort the grocery bags",
+   "brief": "Grandma’s opened a kiosk on Mira Street. You’ve got five neighbours’ lists, and it’s already five past eight.",
+   "task": "Fetch five things, and sort the bags",
    "choices": [
-    "Take every list",
-    "Limit the route to three"
+    "Ask if it’s Gleb",
+    "Leave it"
    ],
    "puzzle": {
     "prompt": "The chilled bag goes last into the trolley so it comes out first. Which item belongs there?",
@@ -446,11 +446,11 @@
    "age": 13,
    "v": 13,
    "title": "The blue bags",
-   "brief": "Lera spots two identical bags with different amounts of change.",
-   "task": "Match the receipts",
+   "brief": "The dill’s in a blue bag on Nina’s stall. So is something else.",
+   "task": "Find the dill, then count the blue bags",
    "choices": [
-    "Introduce numbered tickets",
-    "Rely on memory"
+    "Ask whose it is",
+    "Put it back and say nothing"
    ],
    "puzzle": {
     "prompt": "One handle reads 27B. Find Lera’s matching half.",
@@ -467,11 +467,11 @@
    "age": 13,
    "v": 14,
    "title": "Broken axle",
-   "brief": "Six bags are too heavy for the old trolley.",
-   "task": "Fit a second axle",
+   "brief": "The trolley’s old, it’s nearly twelve, and there’s one bag too many on it.",
+   "task": "Mend the wheel and get the bag back",
    "choices": [
-    "Build a shared trolley",
-    "Charge for borrowing it"
+    "Give him the bag",
+    "Say it was your fault"
    ],
    "puzzle": {
     "prompt": "The trolley pulls to the right. One wheel sticks even with the bags removed. Check which part first?",
@@ -488,11 +488,11 @@
    "age": 13,
    "v": 17,
    "title": "Missing half",
-   "brief": "A customer has lost her ticket. The order is still on the shelf.",
-   "task": "Compare the carbon copy",
+   "brief": "There’s a girl by the kiosk with her arms folded. She’s been counting.",
+   "task": "Match up the torn tickets",
    "choices": [
-    "Accept a neighbour’s word",
-    "Wait for proof"
+    "Ask her to tell you",
+    "Say you don’t want to know"
    ],
    "puzzle": {
     "prompt": "The buyer remembers rye bread, pears and no milk. Which copy fits?",
@@ -509,11 +509,11 @@
    "age": 13,
    "v": 12,
    "title": "Upstairs",
-   "brief": "A regular customer cannot manage the stairs after surgery.",
-   "task": "Collect the delivery instructions",
+   "brief": "There’s an old man on the fifth floor, and there isn’t a lift.",
+   "task": "Take him his shopping, and wind his clock",
    "choices": [
-    "Carry the bags upstairs",
-    "Set one collection hour"
+    "Ask to borrow the photograph",
+    "Leave it where it is"
    ],
    "puzzle": {
     "prompt": "The lift stops at seven. The flat is on nine. How many floors remain?",
@@ -530,11 +530,11 @@
    "age": 13,
    "v": 15,
    "title": "Busy Saturday",
-   "brief": "Two friends offer to help if they can choose the route.",
-   "task": "Arrange route cards",
+   "brief": "The whole town wants cucumbers, and somebody wants a blue bag.",
+   "task": "Serve six customers",
    "choices": [
-    "Rotate the easy streets",
-    "Keep the shortest route"
+    "Laugh",
+    "Keep a straight face"
    ],
    "puzzle": {
     "prompt": "Three routes take 10, 20 and 30 minutes. Split them evenly between two people.",
@@ -551,11 +551,11 @@
    "age": 13,
    "v": 16,
    "title": "Frost on glass",
-   "brief": "A crate of pears arrived bruised. The vendor offers a discount.",
-   "task": "Inspect the fruit",
+   "brief": "Somebody’s been at the kiosk in the night.",
+   "task": "Sweep up, and ask everybody to stand together",
    "choices": [
-    "Label the damaged bags",
-    "Return the whole crate"
+    "Go and find her",
+    "Keep her place"
    ],
    "puzzle": {
     "prompt": "The vendor wants a label for fruit with dents but no broken skin.",
@@ -572,11 +572,11 @@
    "age": 13,
    "v": 13,
    "title": "Tea money",
-   "brief": "Your first tip is enough for one meal or six teas.",
-   "task": "Count the day’s tips",
+   "brief": "Your first wages. Misha and Anya have noticed.",
+   "task": "Count out twelve rubles",
    "choices": [
-    "Buy tea for the team",
-    "Save for a bigger trolley"
+    "Buy everybody a pasty",
+    "Save it for a bigger trolley"
    ],
    "puzzle": {
     "prompt": "Six mugs at half a ruble each. How much tea money do you need?",
@@ -593,11 +593,11 @@
    "age": 13,
    "v": 17,
    "title": "The promise book",
-   "brief": "You accepted more orders than you can carry before dark.",
-   "task": "Review unfilled tickets",
+   "brief": "More orders than you can carry, and it’s nearly dark.",
+   "task": "Take them all round before dark",
    "choices": [
-    "Call every customer",
-    "Prioritise the largest order"
+    "Promise everybody",
+    "Promise three"
    ],
    "puzzle": {
     "prompt": "Nine orders were promised. Six receipts have signatures. How many are still open?",
@@ -613,12 +613,12 @@
    "id": "C030",
    "age": 13,
    "v": 0,
-   "title": "First pay",
-   "brief": "Grandma frames your first ticket. You have enough for a new ball.",
-   "task": "Open the kitchen tin",
+   "title": "Smoke on Mira Street",
+   "brief": "You can see it from the corner. The kiosk’s on fire, and Grandma was locking up.",
+   "task": "Get her out",
    "choices": [
-    "Replace the team ball",
-    "Start a savings fund"
+    "Say it was Kirill",
+    "Say you didn’t see anybody"
    ],
    "puzzle": {
     "prompt": "The original ticket was printed before the numbered roll arrived. Which goes in the frame?",

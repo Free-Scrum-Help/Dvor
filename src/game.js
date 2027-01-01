@@ -19,9 +19,11 @@ function hud(){
  $('#modeBtn').textContent=profile==='sandbox'?'Campaign R':state.roam?'Story R':'Roam R';if(driving)$('#card').insertAdjacentHTML('beforeend','<small>'+Math.round(Math.abs(carSpeed)*3.6)+' km/h</small>')
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
+// What he's got on when nothing's been said about it
+const usual=()=>profile==='story'&&state.chapter>19&&state.chapter<30?'older':''
 function recast(){
  dismiss(actor);dismiss(buddy)
- actor=character(current().age<19?0:15,current().age,acting()?wearing:'');actor.easy=true;actors.add(actor)
+ actor=character(current().age<19?0:15,current().age,acting()&&wearing||usual());actor.easy=true;actors.add(actor)
  buddy=null
  if(state.buddy>0&&!acting()){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
  shadowB.visible=!!buddy

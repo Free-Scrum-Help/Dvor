@@ -21,16 +21,16 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 11 02 Net result|Somebody’s cut the net just before the final.|Find out who did it|I believe you|Stay away from the team
 11 04 First collection|Every family put something in the jar for the trip. Now it’s empty.|Work out who’s lying|Tell her it was Pasha|Say you don’t know
 11 13 Extra time|It’s one all in the final, and Gleb would like a word.|Next goal wins|Win it|Let them have it
-13 24 Three stops for dill|Grandma hands you a shopping list. Five neighbours add theirs.|Sort the grocery bags|Take every list|Limit the route to three
-13 21 The blue bags|Lera spots two identical bags with different amounts of change.|Match the receipts|Introduce numbered tickets|Rely on memory
-13 22 Broken axle|Six bags are too heavy for the old trolley.|Fit a second axle|Build a shared trolley|Charge for borrowing it
-13 25 Missing half|A customer has lost her ticket. The order is still on the shelf.|Compare the carbon copy|Accept a neighbour’s word|Wait for proof
-13 20 Upstairs|A regular customer cannot manage the stairs after surgery.|Collect the delivery instructions|Carry the bags upstairs|Set one collection hour
-13 23 Busy Saturday|Two friends offer to help if they can choose the route.|Arrange route cards|Rotate the easy streets|Keep the shortest route
-13 24 Frost on glass|A crate of pears arrived bruised. The vendor offers a discount.|Inspect the fruit|Label the damaged bags|Return the whole crate
-13 21 Tea money|Your first tip is enough for one meal or six teas.|Count the day’s tips|Buy tea for the team|Save for a bigger trolley
-13 25 The promise book|You accepted more orders than you can carry before dark.|Review unfilled tickets|Call every customer|Prioritise the largest order
-13 00 First pay|Grandma frames your first ticket. You have enough for a new ball.|Open the kitchen tin|Replace the team ball|Start a savings fund
+13 24 Three stops for dill|Grandma’s opened a kiosk on Mira Street. You’ve got five neighbours’ lists, and it’s already five past eight.|Fetch five things, and sort the bags|Ask if it’s Gleb|Leave it
+13 21 The blue bags|The dill’s in a blue bag on Nina’s stall. So is something else.|Find the dill, then count the blue bags|Ask whose it is|Put it back and say nothing
+13 22 Broken axle|The trolley’s old, it’s nearly twelve, and there’s one bag too many on it.|Mend the wheel and get the bag back|Give him the bag|Say it was your fault
+13 25 Missing half|There’s a girl by the kiosk with her arms folded. She’s been counting.|Match up the torn tickets|Ask her to tell you|Say you don’t want to know
+13 20 Upstairs|There’s an old man on the fifth floor, and there isn’t a lift.|Take him his shopping, and wind his clock|Ask to borrow the photograph|Leave it where it is
+13 23 Busy Saturday|The whole town wants cucumbers, and somebody wants a blue bag.|Serve six customers|Laugh|Keep a straight face
+13 24 Frost on glass|Somebody’s been at the kiosk in the night.|Sweep up, and ask everybody to stand together|Go and find her|Keep her place
+13 21 Tea money|Your first wages. Misha and Anya have noticed.|Count out twelve rubles|Buy everybody a pasty|Save it for a bigger trolley
+13 25 The promise book|More orders than you can carry, and it’s nearly dark.|Take them all round before dark|Promise everybody|Promise three
+13 00 Smoke on Mira Street|You can see it from the corner. The kiosk’s on fire, and Grandma was locking up.|Get her out|Say it was Kirill|Say you didn’t see anybody
 15 32 The missing tooth|A brass gear snapped. Kirill, once a bully, is at the next bench.|File the replacement tooth|Work alongside Kirill|Request a separate bench
 15 34 Boxes by weight|A supplier charges by volume. Half your cartons travel empty.|Measure a folded carton|Share the packing pattern|Sell the pattern
 15 31 Night shift|Workers coming off shift miss the morning market.|Prepare a sample breakfast|Start a shared rota|Take prepaid orders only
