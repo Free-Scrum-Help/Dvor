@@ -635,11 +635,11 @@
    "age": 15,
    "v": 20,
    "title": "The missing tooth",
-   "brief": "A brass gear snapped. Kirill, once a bully, is at the next bench.",
-   "task": "File the replacement tooth",
+   "brief": "Your first day at the works. Somebody you know is at the next bench, and you can’t stop looking at his hands.",
+   "task": "File a new tooth for a gear wheel",
    "choices": [
-    "Work alongside Kirill",
-    "Request a separate bench"
+    "Ask about his hands",
+    "Leave it"
    ],
    "puzzle": {
     "prompt": "The missing tooth falls between marks 11 and 13. Select its position.",
@@ -654,13 +654,13 @@
   {
    "id": "C032",
    "age": 15,
-   "v": 22,
+   "v": 20,
    "title": "Boxes by weight",
-   "brief": "A supplier charges by volume. Half your cartons travel empty.",
-   "task": "Measure a folded carton",
+   "brief": "The van’s full, and there are still six boxes on the floor.",
+   "task": "Get them all into the van",
    "choices": [
-    "Share the packing pattern",
-    "Sell the pattern"
+    "Tell the men",
+    "Keep quiet"
    ],
    "puzzle": {
     "prompt": "Four half-empty boxes hold how many full boxes of goods?",
@@ -675,13 +675,13 @@
   {
    "id": "C033",
    "age": 15,
-   "v": 19,
+   "v": 20,
    "title": "Night shift",
-   "brief": "Workers coming off shift miss the morning market.",
-   "task": "Prepare a sample breakfast",
+   "brief": "Two hundred people come off shift at six in the morning, and there’s nowhere open.",
+   "task": "Sell them breakfast",
    "choices": [
-    "Start a shared rota",
-    "Take prepaid orders only"
+    "Leave the bag empty",
+    "Put something in it"
    ],
    "puzzle": {
     "prompt": "A shift ends at six. The walk is fifteen minutes. When should breakfast be ready?",
@@ -696,13 +696,13 @@
   {
    "id": "C034",
    "age": 15,
-   "v": 21,
+   "v": 20,
    "title": "The apprenticeship",
-   "brief": "There is one training place and two applicants.",
-   "task": "Check the practical test",
+   "brief": "There’s one place, and two of you want it.",
+   "task": "Weld the seam",
    "choices": [
-    "Split the placement",
-    "Claim the full term"
+    "Ask for the place",
+    "Say it should be Kirill’s"
    ],
    "puzzle": {
     "prompt": "A four-hour placement must be split equally. How long is each shift?",
@@ -717,13 +717,13 @@
   {
    "id": "C035",
    "age": 15,
-   "v": 23,
+   "v": 1,
    "title": "Paper trail",
-   "brief": "Viktor kept every old repair slip. The dates contradict a complaint.",
-   "task": "Find the original signature",
+   "brief": "Viktor’s never thrown away a repair slip. There are six he’d like you to look at.",
+   "task": "Put the slips in order",
    "choices": [
-    "Explain the mistake openly",
-    "Settle it quietly"
+    "Take one home",
+    "Leave it with Viktor"
    ],
    "puzzle": {
     "prompt": "The client signed on Friday. The carbon below bears Saturday’s date. Which record carries the signature?",
@@ -738,13 +738,13 @@
   {
    "id": "C036",
    "age": 15,
-   "v": 18,
+   "v": 20,
    "title": "A coat on a hook",
-   "brief": "Kirill admits he quit football because he could not afford kit.",
-   "task": "Find your spare boots",
+   "brief": "Kirill’s only got one coat, and you’ve seen it before.",
+   "task": "Find out what happened at the kiosk",
    "choices": [
-    "Invite him back",
-    "Offer him a job instead"
+    "Say sorry",
+    "Say thank you"
    ],
    "puzzle": {
     "prompt": "Kirill wears size 42 and needs studs for grass.",
@@ -761,11 +761,11 @@
    "age": 15,
    "v": 20,
    "title": "Cold hands",
-   "brief": "The workshop heater fails before a promised delivery.",
-   "task": "Check the thermostat",
+   "brief": "Somebody’s cut the heating off, and it’s four degrees in the workshop.",
+   "task": "Light the old boiler",
    "choices": [
-    "Move work to the club",
-    "Postpone the order"
+    "Nobody pays",
+    "Pay him, and buy some time"
    ],
    "puzzle": {
     "prompt": "The room reads 11 degrees against a set point of 18. What is the gap?",
@@ -780,13 +780,13 @@
   {
    "id": "C038",
    "age": 15,
-   "v": 16,
+   "v": 1,
    "title": "Route number seven",
-   "brief": "A trader at the market in Orsha wants a regular collection at dawn.",
-   "task": "Plan a handover",
+   "brief": "The parts have to be on the first bus, and there’s a car waiting outside the works.",
+   "task": "Get to the bus stop without being seen",
    "choices": [
-    "Train a second rider",
-    "Take every shift"
+    "Send the parts",
+    "Wait for Kirill"
    ],
    "puzzle": {
     "prompt": "The stall opens at seven. Loading takes ten minutes before opening.",
@@ -801,13 +801,13 @@
   {
    "id": "C039",
    "age": 15,
-   "v": 17,
+   "v": 20,
    "title": "A red stamp",
-   "brief": "Your notebook is full. Lera proposes a proper order desk.",
-   "task": "Test the ticket stamp",
+   "brief": "Forty orders, one stamp, and one of them isn’t yours.",
+   "task": "Find the one that’s been copied",
    "choices": [
     "Give Lera a key",
-    "Keep one signatory"
+    "Keep the only key"
    ],
    "puzzle": {
     "prompt": "The wet impression reads 086. The number advances by one per ticket.",
@@ -822,13 +822,13 @@
   {
    "id": "C040",
    "age": 15,
-   "v": 21,
+   "v": 4,
    "title": "No more tolls",
-   "brief": "A new group has taken over the old arch. Kirill wants to help.",
-   "task": "Prepare an open practice",
+   "brief": "Kirill’s in the garage, and you’ve been told to come on your own.",
+   "task": "Get Kirill out",
    "choices": [
-    "Ask him to coach",
-    "Keep him backstage"
+    "Give Gleb his ruble back",
+    "Keep it"
    ],
    "puzzle": {
     "prompt": "There are twelve new players and three coaches. Split the players evenly.",

@@ -162,15 +162,17 @@ function frame(now){
  if(clock>storeTime){save();storeTime=clock+6}
  if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera);requestAnimationFrame(frame)
 }
-$('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
+// The map, the journal and so on are yours to shut. A puzzle or a card belongs to the story, so Escape puts the whole chapter down till later
+const browse=f=>()=>{f();browsing=!shade.hidden}
+$('#life').onclick=browse(roamPanel);$('#mapBtn').onclick=$('#radar').onclick=browse(mapMenu);$('#journalBtn').onclick=browse(()=>journal());$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=browse(help);$('#use').onclick=interact
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();if(e.repeat)return
  if(film&&shade.hidden){e.preventDefault();return filmKey(k)}
  if(bell&&(k==='escape'||/^[0-9]$/.test(k)))return bellKey(k)
- if(k=='escape'){closePanel();return}
+ if(k=='escape'){if(!shade.hidden&&acting()&&!browsing){if(!panel.classList.contains('ending'))toggle()}else closePanel();return}
  if(!shade.hidden){if(k==' '&&mini){e.preventDefault();mini.hit()}return}
  keys[k]=true
- if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
+ if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')browse(mapMenu)();if(k=='j')browse(()=>journal())();if(k=='r')toggle();if(k=='f')travel();if(k=='?')browse(help)()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
 // Left thumb walks: the stick comes to wherever you put it, and pushed all the way it runs.

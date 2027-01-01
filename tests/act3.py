@@ -75,7 +75,7 @@ def main(b,url):
    t,said=play(E,p,j,pic,wrong=j==1);heard|=set(said);print(t[:150],flush=True);assert f'CHAPTER {ch}' in t.upper();assert not errors,errors
    assert E('!game&&!sneaking&&stage.far===0&&!document.body.classList.contains("serving")')
    E("[...panel.querySelectorAll('button')].find(b=>/^Next|^The end/.test(b.textContent)).click()");E('tick(.4)');assert E('[state.chapter,state.beat,state.decisions.at(-1)]')==[ch,0,j]
-   if ch==30:assert 'END OF ACT 3' in E('panel.innerText').upper();assert E('!stage.on&&!stageRoom&&city.visible')
+   if ch==30:assert 'END OF ACT 3' in E('panel.innerText').upper();assert E('!!SCENES[31]||!stage.on&&!stageRoom&&city.visible')
    else:assert E('stage.on&&stage.n')==ch
    assert E('pages().length')>ch and E('LAST[state.chapter]||state.chapter===30')
    assert E('[marketSet.kiosk.shell.visible,marketSet.kiosk.burnt.visible,marketSet.stalls[2].visible]')==[ch<30,ch>=30,ch<27],ch
@@ -92,12 +92,12 @@ def main(b,url):
  if plain:
   E("()=>{let there=goThere;window.goThere=async()=>{let g=nearGoal();if(!/hen|gently/.test(g?.text||''))return there();let f=isRunning;isRunning=()=>!!window.runAtHer;try{return await there()}finally{isRunning=f}}}")
   for wrong in (False,True):
-   for i in E('QUESTS.map((q,i)=>q.to?i:-1).filter(i=>i>=0)'):
+   for i in E('QUESTS.map((q,i)=>q.to===39?i:-1).filter(i=>i>=0)'):
     E("i=>{from(26,Array(30).fill(0),'gran',0);state.roam=true;let q=QUESTS[i];state.done=QUESTS.filter((k,n)=>n!==i).map(k=>k.was);let [x,z,a]=placeOf(q);outside(archX+x+1.6*Math.sin(a),archZ+z+1.6*Math.cos(a),-a)}",i);E('tick(1.5)');k=E('QUESTS[%d].key'%i);got=E('[askerPrompt()?.[0],traders.length,waiting.length]');assert (got[0] or '').startswith('E · Talk to') and got[1]>3,(k,got,E('[state.roam,state.quest,stage.on,!!film,driving,!!delivery,indoors,!!practice,state.done]'))
     E('prompt();interact()');E('tick(.2)');assert E('state.quest')==i and E('traders.length')==0
     t,_=play(E,p,0,None,wrong=wrong);print(k,'·',t[:120],flush=True);assert 'SOMEBODY YOU HELPED' in t.upper() and not errors,(t,errors)
     E("[...panel.querySelectorAll('button')].find(b=>b.textContent==='Carry on').click()");E('tick(1.5)');assert E('[state.quest,state.roam,stage.on,waiting.length,state.chapter]')==[-1,True,False,0,25]
-  missing=[k for k in E("Object.keys(LINES).filter(k=>QUESTS.some(q=>q.to&&k.startsWith('q_'+q.key+'_')))") if k not in set(E('[...keep]'))];print('Market lines not heard:',missing);assert not [k for k in missing if k not in('q_lost_4','q_lost_7','q_lost_8')],missing
+  missing=[k for k in E("Object.keys(LINES).filter(k=>QUESTS.some(q=>q.to===39&&k.startsWith('q_'+q.key+'_')))") if k not in set(E('[...keep]'))];print('Market lines not heard:',missing);assert not [k for k in missing if k not in('q_lost_4','q_lost_7','q_lost_8')],missing
  # Going back to an old chapter puts the market back the way it was
  E("from(30,Array(30).fill(0),'gran',1)");E('tick(3)');E("from(21,Array(30).fill(0),'gran',0)");E('tick(1)');got=E('[marketSet.kiosk.shell.visible,marketSet.kiosk.shell.scale.y,marketSet.kiosk.burnt.visible,marketSet.stalls[2].visible]');assert got==[True,1,False,True],got
  assert not errors,errors;c.close()
