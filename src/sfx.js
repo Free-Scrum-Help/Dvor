@@ -9,6 +9,7 @@ function noiseBuffer(){
 }
 function soundBurst(type,volume=.07){
  if(muted||!audioContext||audioContext.state!=='running')return
+ if(type==='horn'){let a=audioContext,g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume*.5,t+.06);g.gain.setValueAtTime(volume*.5,t+1.3);g.gain.linearRampToValueAtTime(0,t+1.6);g.connect(a.destination);for(let q of [311,370,466]){let o=a.createOscillator();o.type='sawtooth';o.frequency.value=q;let f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;o.connect(f);f.connect(g);o.start(t);o.stop(t+1.7)}return}
  let a=audioContext,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),time=type==='kick'?.13:type==='door'?.21:.11
  s.buffer=noiseBuffer();f.type='lowpass';f.frequency.value=type==='door'?690:type==='kick'?260:indoors>=0?1200:1800;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+time)
  s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime,Math.random());s.stop(a.currentTime+time)

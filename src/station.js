@@ -34,18 +34,18 @@ function stationWord(text){
 }
 function stationPlaza(parent,f){
  const m=stationMats(),c=Math.cos(f.angle),s=Math.sin(f.angle)
- const pos=[],uv=[],ix=[],N=128,M=19,west=-149,east=182
+ const pos=[],uv=[],ix=[],N=134,M=19,west=-149-DECK_RAMP,east=182+DECK_RAMP
  function bound(a){return [-19.45+Math.max(0,a)*.015,25.25]}
  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
   const a=west+(east-west)*i/N,[lo,hi]=bound(a),b=lo+(hi-lo)*j/M,X=f.x+a*c+b*s,Z=f.z-a*s+b*c
-  pos.push(X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.072,Z);uv.push(a/2.5,b/2.5)
+  pos.push(X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+DECK*(1-Math.max(0,-149-a,a-182)/DECK_RAMP)-(i===0||i===N?.05:0),Z);uv.push(a/2.5,b/2.5)
   if(i<N&&j<M){let k=i*(M+1)+j;ix.push(k,k+1,k+M+1,k+1,k+M+2,k+M+1)}
  }
  let geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(ix);geom.computeVertexNormals()
  let a=new T.Mesh(geom,m.paving);a.name='Orsha paved station island';a.receiveShadow=true;parent.add(a)
 }
 function buildOrshaStation(row,parent,wanted){
- const f=localFootprint(row),m=stationMats(),g=group(parent,f.x,foundation(row),f.z,'Orsha-Central authentic model');g.rotation.y=f.angle
+ const f=localFootprint(row),m=stationMats(),g=group(parent,f.x,foundation(row)+DECK-.072,f.z,'Orsha-Central authentic model');g.rotation.y=f.angle
  const base=g.position.y,halfW=f.w/2,halfD=f.d/2,c=Math.cos(f.angle),s=Math.sin(f.angle)
  const batches=new Map(),tmp=new T.Object3D()
  function emit(geo,col,x,y,z,w,h,d,ry=0,rx=0,rz=0){
@@ -57,7 +57,7 @@ function buildOrshaStation(row,parent,wanted){
  const C=(col,x,y,z,r,h,ry=0)=>emit(stationRound,col,x,y,z,r,h,r,ry)
  const local=(x,z)=>[(x-f.x)*c-(z-f.z)*s,(x-f.x)*s+(z-f.z)*c]
  const world=(a,b)=>[f.x+a*c+b*s,f.z-a*s+b*c]
- const ground=(a,b)=>{let [x,z]=world(a,b);return Math.max(terrainY(x,z),renderedTerrainY(x,z))+.072-base}
+ const ground=(a,b)=>{let [x,z]=world(a,b);return Math.max(terrainY(x,z),renderedTerrainY(x,z))+DECK-base}
  const stone='#c6bcaa',darkStone='#958b7e',rail='#aeb5b6',iron='#3e4547',frame='#55483e',cream='#ded7ca',red='#aa483c'
  // Continuous plinth to below the railway island's deck.
  B(darkStone,0,(row.groundLow-base-.36)/2,0,f.w,base-row.groundLow+.36,f.d)
@@ -189,7 +189,7 @@ function buildOrshaStation(row,parent,wanted){
  for(let a=-146;a<178;a+=3){
   for(let sign of [-1,1]){
    let z=sign<0?-19.25+Math.max(0,a)*.015:25.04
-   B('#d4cfc3',a,ground(a,z)+.02,z,3.04,.10,.35)
+   B('#b9b5ab',a,ground(a,z)+.07-(DECK+.14)/2,z,3.04,DECK+.14,.35)
    B('#f1eddb',a,ground(a,z+.27* -sign)+.008,z-.38*sign,3.04,.027,.13)
   }
  }
@@ -241,43 +241,10 @@ function buildOrshaStation(row,parent,wanted){
   let y=ground(a,22);C('#667476',a,y+1.55,22,.065,3.1)
   signPlane(g,'ОРША-ЦЕНТРАЛЬНАЯ',a,y+2.78,22.09,3.65,.53,'#284e77','#f0f3f5')
  }
- // Detailed rail bed and metal rails follow the centre lines from the map.
- // Only the immediate platform tracks get 3D sleepers; the city retains
- // its normal streamed railway mesh beyond the station.
- let seen=new Set()
- for(let r of wanted){
-  if(r[0]!=='t')continue
-  let pp=r[2].map(q=>local(...q))
-  for(let i=1;i<pp.length;i++){
-   let [a,b]=pp[i-1],[u,v]=pp[i],L=dist(a-u,b-v);if(L<.1||Math.max(a,u)<-174||Math.min(a,u)>178||Math.min(Math.abs(b),Math.abs(v))>58)continue
-   let N=Math.ceil(L/2.2),dx=(u-a)/L,dz=(v-b)/L,angle=-Math.atan2(dz,dx)
-   for(let j=0;j<N;j++){
-    let q=(j+.5)/N,x=a+(u-a)*q,z=b+(v-b)*q
-    if(x<-174||x>178||Math.abs(z)<18.5||Math.abs(z)>57)continue
-    let key=Math.round(x*1.5)+','+Math.round(z*1.5);if(seen.has(key))continue;seen.add(key)
-    let yy=ground(x,z)-.06,ell=L/N
-    B(m.ballast,x,yy+.018,z,ell+.06,.12,2.59,angle)
-    for(let k of [-1,1])B('#a8afb1',x-k*dz*.76,yy+.135,z+k*dx*.76,ell+.07,.117,.075,angle)
-    for(let k of [-.32,0,.32])B('#82776b',x+dx*ell*k,yy+.07,z+dz*ell*k,.22,.11,2.19,angle)
-   }
-  }
- }
- // Sparse overhead electric line structures provide the railway silhouette.
- // Their exact engineering layout is not reproduced.
- for(let a of [-128,-74,-22,35,92,151]){
-  for(let b of [-24.3,36.8]){
-   let y=ground(a,b);C('#6e787a',a,y+4.0,b,.14,8.0);B('#777f80',a,y+7.82,b,1.88,.085,.11)
-   let reach=b<0?-1:1;B('#737c7c',a,y+7.41,b+reach*1.35,.10,.10,2.77)
-  }
-  for(let b of [-26.65,33.13]){
-   let xx=Math.min(170,a+55),mid=(a+xx)/2,y=ground(mid,b)
-   B('#535d60',mid,y+6.85,b,xx-a,.035,.035)
-  }
- }
  // The documented western pedestrian crossing. Deck and ramps are kept
  // traversable using the same simplified height profile as the player.
  const bridge='#868c8c',railC='#71645b',deck='#aaa69e'
- function deckSpan(a,b,w,d){let y=ground(a,b)+stationBridgeOffset(...world(a,b));B(deck,a,y-.14,b,w,.28,d);return y}
+ function deckSpan(a,b,w,d){let y=ground(a,b)-DECK+.072+stationBridgeOffset(...world(a,b));B(deck,a,y-.14,b,w,.28,d);return y}
  for(let b=-58;b<=67;b+=2){
   let y=deckSpan(-146,b,3.55,2.05)
   for(let sign of [-1,1]){
@@ -299,40 +266,6 @@ function buildOrshaStation(row,parent,wanted){
   }
  }
  stair(-146,-58,-1,false,29);stair(-146,67,1,false,29);stair(-144.4,1.6,1,true,27)
- // Stationary original Belarusian-style passenger rolling stock on the two
- // mapped platform tracks. No schedule or train identity is represented.
- function train(a,b,count,dir){
-  for(let i=0;i<count;i++){
-   let x=a+dir*i*24.1,z=b,yy=ground(x,z)
-   B('#303b42',x,yy+.59,z,23.1,.72,2.78)
-   B('#396c9b',x,yy+2.10,z,23.55,2.73,3.02)
-   B('#ccd4d5',x,yy+2.73,z,23.42,1.05,3.05)
-   B('#2e4e6d',x,yy+1.36,z,23.42,.29,3.07)
-   // Original coach roof with bevel-like shallow curved silhouette.
-   B('#a1a7a9',x,yy+3.55,z,23.55,.24,2.91);B('#b4b8b8',x,yy+3.75,z,23.45,.19,2.43)
-   for(let sign of [-1,1]){
-    for(let n=-5;n<=5;n++){
-     let X=x+n*1.69
-     B('#273b4b',X,yy+2.71,z+sign*1.545,1.38,.79,.07)
-     B(m.glazing,X,yy+2.71,z+sign*1.59,1.25,.68,.025)
-     B('#dce2e0',X,yy+2.71,z+sign*1.606,.065,.70,.028)
-    }
-    for(let q of [-1,1]){
-     let X=x+q*10.74
-     B('#285477',X,yy+1.92,z+sign*1.55,.87,2.32,.08)
-     B(m.glazing,X,yy+2.58,z+sign*1.60,.59,.63,.03)
-     B('#c2cacc',X+q*.25,yy+1.66,z+sign*1.62,.045,.30,.055)
-    }
-   }
-   for(let q of [-1,1]){
-    B('#383f42',x+q*9,yy+.51,z,3.18,.54,2.52)
-    for(let n of [-1,1])for(let side of [-1,1])emit(stationWheel,'#30373b',x+q*9+n*.82,yy+.4,z+side*.78,.41,.13,.41,0,PI/2)
-   }
-   B('#353e43',x+dir*11.88,yy+2.06,z,.27,2.52,1.98)
-   if(i===0)for(let k of [-1,1])B('#c4493d',x-dir*11.81,yy+1.51,z+k*1.01,.09,.19,.26)
-  }
- }
- train(-63,-26.65,2,1);train(-38,33.13,3,1)
  // Render the assembled model in a few dozen instanced draw calls.
  for(let {geo,material,instances} of batches.values()){
   let a=new T.InstancedMesh(geo,material,instances.length);instances.forEach((v,i)=>a.setMatrixAt(i,v));a.castShadow=true;a.receiveShadow=true;a.frustumCulled=false;g.add(a)

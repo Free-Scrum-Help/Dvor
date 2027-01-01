@@ -3,8 +3,8 @@
 const RECIPES=peopleURLs.cast,KINDS={uint8:Uint8Array,int8:Int8Array,uint16:Uint16Array,int16:Int16Array,float32:Float32Array,uint32:Uint32Array}
 let moves=null;const skeletons={},shapeOf={},pictureOf={},bodyMats={}
 // Undoes squeeze() in bake.py: every column was written as steps from the number before, a byte at a time
-async function unpack(name){
- let r=await fetch(peopleURLs[name]);if(!r.ok)throw Error(name+': '+r.status)
+async function unpack(name,from=peopleURLs){
+ let r=await fetch(from[name]);if(!r.ok)throw Error(name+': '+r.status)
  let raw=new Uint8Array(await r.arrayBuffer());if(raw[0]===31&&raw[1]===139)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
  let n=new DataView(raw.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(raw.subarray(4,4+n))),at=8+n,a={}
  for(let [k,[t,,count,wide]] of Object.entries(h.arrays).sort((p,q)=>p[1][1]-q[1][1])){
@@ -159,6 +159,14 @@ function character(id,age=22){
   for(let n of ['MJaw','MUpperLip','LEyeBlinkTop','REyeBlinkTop','LEyeBlinkBottom','REyeBlinkBottom']){let b=B(n);if(b)b.quaternion.copy(b.rest)}
   if((blink-=dt)<-.15)blink=Math.random()<.15?.12:1.5+Math.random()*4;let lid=blink<0?Math.sin(-blink/.15*PI):0;for(let s of 'LR'){nudge(s+'EyeBlinkTop',lid*.62,0,0);nudge(s+'EyeBlinkBottom',-lid*.12,0,0)}
   jaw+=((root.open||0)-jaw)*(1-Math.exp(-dt*24));nudge('MJaw',jaw*.19,0,0);nudge('MUpperLip',-jaw*.05,0,0)
+ }
+ // Sat in a car, measured the way the car is: hips, floor, pedals and a steering wheel to hold
+ root.sit=({hip,floor,feet,wheel})=>{
+  sampleMove('idle',0,buf[0],hips[0]);pour(buf[0],hips[0]);nudge('Pelvis',-.22,0,0);nudge('Spine1',.07,0,0);nudge('Neck',.08,0,0)
+  let k=inner*size,H=find(0).clone();root.position.set(hip[0]-H.x*k,hip[1]-H.y*k,hip[2]-H.z*k)
+  let to=(x,y,z)=>new T.Vector3(x-root.position.x,y-root.position.y,z-root.position.z).divideScalar(k)
+  S.legs.forEach((L,i)=>{let s=i*2-1;reach(L,to(hip[0]+s*.12,floor+.10*k,hip[2]+feet),new T.Vector3(s*.22,1,.5))})
+  S.armBones.forEach((L,i)=>{let s=i*2-1;reach(L,to(wheel[0]+s*wheel[3]*.9,wheel[1]+.03,wheel[2]-.05),new T.Vector3(s*.7,-1,-.25));bones[L[2]].quaternion.copy(bones[L[2]].rest)})
  }
  root.pose(0,0);lastClock=null;return root
 }

@@ -62,7 +62,7 @@ function interact(){if(film)return filmKey('e');if(bell||!shade.hidden)return;pr
 function yardSolid(x,z){return indoors<0&&(Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32||fenceSolid(x,z))}
 function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
- return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)
+ return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)&&(!carAt(x,z)||carAt(px,pz))
 }
 const stick={x:0,y:0,on:false}
 let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0,runBlend=0,moveBlend=0,velocityX=0,velocityZ=0,lastMotionActor=null
@@ -83,9 +83,9 @@ function surfaceHeight(x,z){
  if(on.y>y)y=on.y;if(on.k&&on.k!=='bank'&&on.k!=='verge'&&y<=on.y)return y+terrainY(x,z)
  let cx=x-Math.floor(x/cell)*cell,cz=z-Math.floor(z/cell)*cell,ax0=cx<6?-1:0,ax1=cx>cell-6?1:0,az0=cz<6?-1:0,az1=cz>cell-6?1:0
  for(let ax=ax0;ax<=ax1;ax++)for(let az=az0;az<=az1;az++)for(let [k,w,p,b,l,t,r,d] of grid.get(cellId(x,z)+ax*10000+az)||[]){
- if(k==='r'||k==='t'){
+ if(k==='r'){
  if(x<l-w/2||x>r+w/2||z<t-w/2||z>d+w/2)continue
- if(nearLine(x,z,p,w/2))y=Math.max(y,k==='r'?.048:.09)
+ if(nearLine(x,z,p,w/2))y=Math.max(y,.048)
  }else if(k==='g'&&y<.004&&x>=l&&x<=r&&z>=t&&z<=d&&inside(x,z,p)&&!b.some(o=>inside(x,z,o)))y=.004
  }
  return y+terrainY(x,z)
@@ -134,7 +134,7 @@ function frame(now){
   }
  }
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
- if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}grassNear(px,pz)
+ if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}grassNear(px,pz);if(indoors<0)layAhead(px,pz)
  state.pos=[px,pz,yaw]
  updateCityShadow(px,pz);animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
@@ -155,7 +155,7 @@ function frame(now){
  if(film&&film.shot){film.shot(dt);actor.visible=true}
  if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
- renderer.render(scene,camera);requestAnimationFrame(frame)
+ runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();renderer.render(scene,camera);requestAnimationFrame(frame)
 }
 $('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
 addEventListener('keydown',e=>{
@@ -197,9 +197,9 @@ async function boot(){
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets()]);await people;setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await people;setupCourts();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;loadAutos().then(loadRolling)
 }
 boot().catch(e=>{$('#load').textContent=e.message;console.error(e)})

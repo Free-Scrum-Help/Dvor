@@ -34,7 +34,7 @@ function refreshStreet(x,z){
  label(g,signs[i%6],0,2.32,1.18,colors[i%6],2.42)
  }
  let tag=label(g,venueNames[i],0,3.37,1.2,'#102e38',3.5)
- let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(terrainY(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.10,1.85,1,1,1);ring.rotation.x=PI/2
+ let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(surfaceHeight(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.06,1.85,1,1,1);ring.rotation.x=PI/2
  markers.push({tag,i,ring})
  })
  let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))

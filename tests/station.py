@@ -17,9 +17,9 @@ with sync_playwright() as pw:
   p.wait_for_timeout(450);p.screenshot(path='/tmp/dvor-station-'+('mobile' if mobile else 'desktop')+'.png')
   p.locator('#mapBtn').click();p.locator('#station').select_option(label='Орша-Центральная');p.locator('#rail').click()
   p.evaluate("()=>{renderer.shadowMap.enabled=false}")
-  data=p.evaluate("""()=>{function W(a,b){return [stationSite.x+a*stationCos+b*stationSin,stationSite.z-a*stationSin+b*stationCos]}let train=W(-60,-26.65),bridge=W(-146,48),stairs=W(-131,1.6),bed=W(-90,-9),plaza=W(-94,0);return {arrival:stationLocal(px,pz),trainBlocked:blocked(...train),cameraBlocked:blocked(...train,terrainY(...train)+2.5,true),bridge:surfaceHeight(...bridge)-terrainY(...bridge),stairs:surfaceHeight(...stairs)-terrainY(...stairs),bed:surfaceHeight(...bed)-terrainY(...bed),plaza:surfaceHeight(...plaza)-terrainY(...plaza)}}""")
+  data=p.evaluate("""()=>{function W(a,b){return [stationSite.x+a*stationCos+b*stationSin,stationSite.z-a*stationSin+b*stationCos]}let train=W(30,-26.65),bridge=W(-146,48),stairs=W(-131,1.6),bed=W(-90,-9),plaza=W(-94,0);return {arrival:stationLocal(px,pz),trainBlocked:blocked(...train),cameraBlocked:blocked(...train,terrainY(...train)+2.5,true),bridge:surfaceHeight(...bridge)-terrainY(...bridge),stairs:surfaceHeight(...stairs)-terrainY(...stairs),bed:surfaceHeight(...bed)-terrainY(...bed),plaza:surfaceHeight(...plaza)-terrainY(...plaza)}}""")
   print('Surface and rail',data,flush=True)
-  assert -96<data['arrival'][0]<-94 and data['trainBlocked'] and data['cameraBlocked'] and data['bridge']>5.8 and 2<data['stairs']<4 and .20<data['bed']<.35 and .06<data['plaza']<.09,data
+  assert -96<data['arrival'][0]<-94 and data['trainBlocked'] and data['cameraBlocked'] and data['bridge']>5.8 and 2<data['stairs']<4 and .60<data['bed']<.72 and .44<data['plaza']<.48,data
   p.evaluate("()=>go(30)");p.wait_for_function('free(px,pz)&&indoors===-1',timeout=60000)
   p.evaluate('interact()');p.wait_for_function('indoors===30',timeout=60000)
   assert p.evaluate("()=>free(0,0)&&free(-1.25,2.65)&&free(1.25,2.65)&&free(0,.68)")

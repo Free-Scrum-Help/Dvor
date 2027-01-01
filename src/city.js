@@ -82,7 +82,6 @@ const blankWallMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0xb8b3
 const roofMetalMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x65686a,side:T.DoubleSide}))
 const roofTileMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x84634e,side:T.DoubleSide}))
 const dirtMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x7c6e5a,side:T.DoubleSide}))
-const sleeperMat=mats.length;mats.push(new T.MeshLambertMaterial({color:new T.Color('#5f4f41').convertSRGBToLinear(),side:T.DoubleSide}))
 const contactMat=mats.length;mats.push(new T.MeshBasicMaterial({map:texture(8,64,c=>{let g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b242500');g.addColorStop(.32,'#1b242510');g.addColorStop(1,'#1b24258f');c.fillStyle=g;c.fillRect(0,0,8,64)}),transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false}))
 function roofMaterial(style,id){return style==='house'?(Math.abs(id)%4===0?roofTileMat:roofMetalMat):roofMetalMat}
 function facadeBays(style,L){return Math.max(1,Math.round(L/(style==='garage'?3.2:style==='industrial'?3.1:style==='apartment'?3.2:2.8)))}
@@ -119,7 +118,7 @@ function indexWorld(rows){
 function inside(x,z,p){let inPoly=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inPoly=!inPoly}return inPoly}
 function nearLine(x,z,p,d){for(let j=1;j<p.length;j++){let [a,b]=p[j-1],u=p[j][0]-a,v=p[j][1]-b,f=Math.min(1,Math.max(0,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));if((x-a-u*f)**2+(z-b-v*f)**2<d*d)return true}return false}
 function blocked(x,z,height=0,buildOnly=false){
- if(stationTrainObstacle(x,z)&&(!buildOnly||height<terrainY(x,z)+3.95))return true
+ if(stockAt(x,z,1.56,buildOnly?height:null))return true
  let rows=grid.get(cellId(x,z))||[],wet=false
  for(let row of rows){let [k,h,p,b,l,t,r,d]=row
  if(x<l||z<t||x>r||z>d)continue
@@ -129,8 +128,6 @@ function blocked(x,z,height=0,buildOnly=false){
  if(wet)return !rows.some(([k,h,p])=>(k=='r'||k=='p')&&nearLine(x,z,p,h/2+.5))
  return false
 }
-// The station draws its own rails in more detail (src/station.js)
-function nearStation(x,z){let [a,b]=stationLocal(x,z);return a>-190&&a<190&&Math.abs(b)<62}
 function stream(x,z){
  let wanted=new Set(),parts=Array.from(mats,()=>[[],[]])
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
@@ -141,7 +138,8 @@ function stream(x,z){
  footpaths=[]
  for(let row of wanted){
  let [k,h,p,b,l,t,r,d]=row,style=row.style,base=k==='b'?foundation(row):0
- if(k=='r'||k=='p'||k=='t'){
+ if(k=='t')continue
+ if(k=='r'||k=='p'){
   // The two sides of a strip meet at every bend. tools/streets.py does the same sum to find the gaps that are left
   if(k!=='p'){let q=[p[0]];for(let i=1;i<p.length;i++)if(dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>.05)q.push(p[i]);p=q}
   let way=[];if(k!=='p')for(let i=1;i<p.length;i++){let u=p[i][0]-p[i-1][0],v=p[i][1]-p[i-1][1],L=Math.hypot(u,v);way.push([-v/L,u/L])}
@@ -149,27 +147,14 @@ function stream(x,z){
   for(let i=1;i<p.length;i++){
    let [a,c]=p[i-1],[e,f]=p[i],u=e-a,v=f-c,L=Math.hypot(u,v);if(L<.05)continue
    if(k==='p'){if(L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L]);continue}
-   let y=k=='r'?.048:.053,from=meet[i-1]||way[i-1],to=meet[i]||way[i-1],half=h/2
-   let count=Math.max(1,Math.ceil(L/7)),m=k==='r'?(row.roadType==='track'?dirtMat:7):11
+   let y=.048,from=meet[i-1]||way[i-1],to=meet[i]||way[i-1],half=h/2
+   let count=Math.max(1,Math.ceil(L/7)),m=row.roadType==='track'?dirtMat:7
    const pt=(q,n,Y)=>{let X=a+u*q+(from[0]+(to[0]-from[0])*q)*n*half,Z=c+v*q+(from[1]+(to[1]-from[1])*q)*n*half;return [X,terrainY(X,Z)+Y,Z]}
    for(let j=0;j<count;j++){
     let q=j/count,Q=(j+1)/count
-    if(k==='r')quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
-    if(k==='r'&&h>=7&&row.roadType!=='residential'&&row.roadType!=='unclassified')quad(12,pt(q,0,.063),pt(q+(Q-q)*.44,0,.063),pt(q+(Q-q)*.44,.032,.063),pt(q,.032,.063))
-    if(k==='t'&&Math.hypot(a+u*(q+Q)/2-x,c+v*(q+Q)/2-z)<(mobileGraphics?80:170)&&!nearStation(a+u*q,c+v*q)){
-     // Close to: a bank of stones, sleepers lying in it and rails standing on them. Over a road, only the rails show
-     let X=a+u*(q+Q)/2,Z=c+v*(q+Q)/2,over=(grid.get(cellId(X,Z))||[]).some(o=>o[0]==='r'&&nearLine(X,Z,o[2],o[1]/2+1)),R=over?.075:.17,D=1/half
-     if(!over){quad(m,pt(q,1,.075),pt(Q,1,.075),pt(Q,-1,.075),pt(q,-1,.075));for(let s of [-1,1])quad(m,pt(q,s,.075),pt(Q,s,.075),pt(Q,s*1.5,-.06),pt(q,s*1.5,-.06))
-      for(let r=Math.ceil(q*L/.62)*.62/L;r<Q-.2/L;r+=.62/L){let e=r+.22/L;quad(sleeperMat,pt(r,-.98,.118),pt(e,-.98,.118),pt(e,.98,.118),pt(r,.98,.118));for(let t of [r,e])quad(sleeperMat,pt(t,-.98,.05),pt(t,-.98,.118),pt(t,.98,.118),pt(t,.98,.05))}}
-     for(let s of [-.76,.76]){let A=(s-.036)*D,B=(s+.036)*D;quad(6,pt(q,A,R),pt(Q,A,R),pt(Q,B,R),pt(q,B,R));for(let o of [A,B])quad(6,pt(q,o,.03),pt(Q,o,.03),pt(Q,o,R),pt(q,o,R))}
-     continue
-    }
-    if(k==='t'){
-     quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
-     for(let side of [-.56,.56])quad(6,pt(q,side,.119),pt(Q,side,.119),pt(Q,side+.065,.119),pt(q,side+.065,.119))
-     for(let j2=0;j2<Math.ceil(L/count/1.1);j2++){let r=q+j2*1.1/L;if(r>=Q)break;quad(14,pt(r,-.94,.085),pt(Math.min(Q,r+.2/L),-.94,.085),pt(Math.min(Q,r+.2/L),.94,.085),pt(r,.94,.085))}
-    }
-    if(b===1&&k==='r')for(let side of [-1,1])quad(6,pt(q,side,.36),pt(Q,side,.36),pt(Q,side,.05),pt(q,side,.05))
+    quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
+    if(h>=7&&row.roadType!=='residential'&&row.roadType!=='unclassified')quad(12,pt(q,0,.063),pt(q+(Q-q)*.44,0,.063),pt(q+(Q-q)*.44,.032,.063),pt(q,.032,.063))
+    if(b===1)for(let side of [-1,1])quad(6,pt(q,side,.36),pt(Q,side,.36),pt(Q,side,.05),pt(q,side,.05))
    }
   }continue
  }
@@ -224,8 +209,8 @@ function stream(x,z){
  }
  }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
- parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10,11,dirtMat].includes(j)){
- let tile=j===10?18:j===9?7:j===8||j===11||j===dirtMat?3:6
+ parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10,dirtMat].includes(j)){
+ let tile=j===10?18:j===9?7:j===8||j===dirtMat?3:6
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
  if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=(j<7||j>=13)&&j!==contactMat;mesh.receiveShadow=j!==contactMat;mesh.renderOrder=j===contactMat?2:0;city.add(mesh);loaded.set(j,mesh)})

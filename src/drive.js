@@ -1,35 +1,7 @@
-// An original compact hatchback with continuous steering and road collisions.
-const carGroup=group(city),wheels=[]
+// Your hatchback: where it is, how it drives, and where it fits
+const carGroup=makeAuto('golf','#8E2A22',3,group(city))
 let driving=false,carSpeed=0,carAngle=0,carPos=null
-function carShell(g){
- let coords=[],faces=[]
- let rings=[[-2.12,.32, .82,.70],[-1.84,.35,.88,.82],[-1.14,.35,.9,.88],[.95,.35,.9,.87],[1.82,.37,.86,.74],[2.12,.43,.76,.65]]
- for(let [z,low,w,high] of rings)coords.push(-w,low,z,w,low,z,w,high,z,-w,high,z)
- for(let i=0;i<rings.length-1;i++)for(let j=0;j<4;j++){let a=i*4+j,b=i*4+(j+1)%4,c=b+4,d=a+4;faces.push(a,b,c,a,c,d)}
- faces.push(0,3,2,0,2,1,20,21,22,20,22,23)
- let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.setIndex(faces);geo.computeVertexNormals()
- let shell=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x58777f,metalness:.28,roughness:.39,side:T.DoubleSide}));g.add(shell)
- // Tapered greenhouse with sloping front and back.
- let cabin=new T.BufferGeometry();cabin.setAttribute('position',new T.Float32BufferAttribute([-.78,.83,-1.1,.78,.83,-1.1,.78,.83,1.22,-.78,.83,1.22,-.67,1.47,-.78,.67,1.47,-.78,.65,1.47,.50,-.65,1.47,.50],3));cabin.setIndex([0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7,4,5,6,4,6,7]);cabin.computeVertexNormals()
- let cg=new T.Mesh(cabin,new T.MeshStandardMaterial({color:0x283c4b,metalness:.32,roughness:.3,side:T.DoubleSide}));g.add(cg)
- box(g,'#5a7c83',0,1.48,-.14,1.36,.08,1.35)
- for(let side of [-1,1]){
- box(g,'#39474e',side*.73,1.14,-.12,.035,.54,.11)
- box(g,'#b4b5a6',side*.896,.79,-.17,.042,.055,.24)
- box(g,'#4a696f',side*.97,1.0,.61,.23,.14,.23)
- for(let j of [-1,1]){
- let wheel=group(g,side*.845,.33,j*1.32)
- shape(wheel,new T.CylinderGeometry(.328,.328,.235,18),'#202126',0,0,0,1,1,1).rotation.z=PI/2
- shape(wheel,new T.CylinderGeometry(.206,.206,.248,14),'#858b8d',0,0,0,1,1,1).rotation.z=PI/2
- wheels.push(wheel)
- box(g,j===1?'#fff2c8':'#d83f35',side*.56,.67,j*2.045,.43,.19,.071)
- }
- }
- box(g,'#252c31',0,.47,2.1,1.52,.115,.095);box(g,'#e3e1d4',0,.575,-2.125,.52,.112,.045)
- shadow(g,0,0,1).scale.set(1.38,2.5,1)
- g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
-}
-carShell(carGroup);carGroup.visible=false
+carGroup.visible=false
 function roadNear(x,z,limit=24){
  let best=limit,answer=null
  const set=new Set()
@@ -59,7 +31,7 @@ function settle(g,x,z,a,dt=0){
 // Room for the car: nothing solid under any corner, and no other car in the way
 function roomFor(x,z,a){
  for(let f of [-1.95,0,1.95])for(let s of [-.8,.8]){let u=x+Math.sin(a)*f+Math.cos(a)*s,v=z+Math.cos(a)*f-Math.sin(a)*s;if(blocked(u,v)||yardSolid(u,v)||postNear(u,v,.45))return false}
- return !fleet.children.some(g=>{let dx=g.position.x-x,dz=g.position.z-z;return dx*dx+dz*dz<11&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<1.7&&Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<4})
+ return !fleet.children.some(g=>{let dx=g.position.x-x,dz=g.position.z-z,q=g.auto;return dx*dx+dz*dz<(2.3+q.half)**2&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<.9+q.wide&&Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<2+q.half})
 }
 function onRoad(x,z){let r=roadNear(x,z,9);return !!r&&r.d<r.w*.5+.9}
 function showCar(){
@@ -89,7 +61,7 @@ function safeWalkNear(x,z,a){
 function enterCar(){
  if(driving||delivery||!state.ownsCar||!state.car||indoors>=0||current().age<19)return
  let [x,z,a]=state.car;if(dist(px-x,pz-z)>3.5)return
- driving=true;carSpeed=0;px=x;pz=z;carAngle=a;yaw=PI-a;actor.visible=false
+ driving=true;carGroup.auto.driver=[15,current().age];carSpeed=0;px=x;pz=z;carAngle=a;yaw=PI-a;actor.visible=false
  if(buddy)buddy.visible=false;shadowA.visible=shadowB.visible=false
  toast('W/S accelerate and brake · A/D steer · E exit when stopped');hud();save()
 }
@@ -98,11 +70,12 @@ function exitCar(){
  if(Math.abs(carSpeed)>1.2){toast('Stop the car first');return false}
  let p=safeWalkNear(px,pz,carAngle)
  if(!p){toast('No safe place to get out');return false}
- driving=false;carSpeed=0;px=p[0];pz=p[1];state.pos=[px,pz,yaw];actor.visible=true;shadowA.visible=true;showCar();save();return true
+ driving=false;parkedUp();carSpeed=0;px=p[0];pz=p[1];state.pos=[px,pz,yaw];actor.visible=true;shadowA.visible=true;showCar();save();return true
 }
+function parkedUp(){let c=carGroup.auto;c.driver=null;c.lit=c.brake=false}
 function stopDriving(){
  if(!driving)return
- driving=false;carSpeed=0;actor.visible=true;shadowA.visible=true
+ driving=false;parkedUp();carSpeed=0;actor.visible=true;shadowA.visible=true
 }
 function driveFrame(dt,f,r){
  let road=onRoad(px,pz),target=(f>0?13:f<0?-4:0)*(road?1:.42),rate=f&&Math.sign(target)===Math.sign(carSpeed)?4.1:7.2
@@ -117,7 +90,7 @@ function driveFrame(dt,f,r){
  }
  state.car=[px,pz,carAngle];state.pos=[px,pz,yaw];showCar()
  yaw=Math.atan2(Math.sin(PI-carAngle),Math.cos(PI-carAngle))
- for(let w of wheels)w.rotation.x+=carSpeed*dt/.328
+ let c=carGroup.auto;c.spin+=carSpeed*dt/.287;c.turn+=(r*(.5-.3*Math.min(1,Math.abs(carSpeed)/13))-c.turn)*(1-Math.exp(-9*dt));c.brake=f<0&&carSpeed>.3||!f&&Math.abs(carSpeed)<.2
 }
 function carPrompt(){
  if(driving)return ['Driving · '+Math.round(Math.abs(carSpeed)*3.6)+' km/h'+(Math.abs(carSpeed)<=1.2?' · E exit':' · S brake'),exitCar]

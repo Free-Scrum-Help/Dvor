@@ -1,10 +1,14 @@
 // Copernicus GLO-30, sampled in the same UTM coordinates as all OSM objects.
 // Elevations are relative to 170 m above sea level, in quarter-metre units.
 const dem=cityDetail.terrain,demBytes=Uint8Array.from(atob(dem.samples),c=>c.charCodeAt(0)),demView=new DataView(demBytes.buffer)
+// Read out once, and no helper functions in here: it's asked for a hundred thousand times as you walk into a new street
+const demTall=new Float32Array(dem.w*dem.h);for(let i=0;i<demTall.length;i++)demTall[i]=demView.getInt16(2*i,true)*.25
+// (Plain numbers rather than dem.w and the like, here and for the station below: the browser keeps throwing away its fast version otherwise)
+const demW=dem.w,demU=dem.w-1.00001,demV=dem.h-1.00001,demX=dem.x,demZ=dem.z,demStep=dem.step
 function rawTerrain(x,z){
- let u=Math.max(0,Math.min(dem.w-1.00001,(x-dem.x)/dem.step)),v=Math.max(0,Math.min(dem.h-1.00001,(z-dem.z)/dem.step))
- let i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,at=(c,d)=>demView.getInt16(2*(d*dem.w+c),true)*.25
- return (at(i,j)*(1-a)+at(i+1,j)*a)*(1-b)+(at(i,j+1)*(1-a)+at(i+1,j+1)*a)*b
+ let u=Math.max(0,Math.min(demU,(x-demX)/demStep)),v=Math.max(0,Math.min(demV,(z-demZ)/demStep))
+ let i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,k=j*demW+i
+ return (demTall[k]*(1-a)+demTall[k+1]*a)*(1-b)+(demTall[k+demW]*(1-a)+demTall[k+demW+1]*a)*b
 }
 // The playable fictional arch and training courts need level foundations.
 const [startX,startZ,startNX,startNZ]=P.venues[0]
@@ -13,27 +17,27 @@ const terrainPads=[[startX+4*startNX-28,startZ+4*startNZ+13,26,48],...(P.courts|
 // The DEM is a surface model and picks up roofs; do not make platform
 // passengers climb those roof-shaped terrain artefacts.
 const stationSite={x:-2760.7872816479594,z:-1334.8048224593986,a:.3624244165169201}
-const stationCos=Math.cos(stationSite.a),stationSin=Math.sin(stationSite.a)
-function stationLocal(x,z){let a=x-stationSite.x,b=z-stationSite.z;return [a*stationCos-b*stationSin,a*stationSin+b*stationCos]}
-function inStationIsland(x,z){if(Math.abs(x-stationSite.x)>220||Math.abs(z-stationSite.z)>130)return false;let [a,b]=stationLocal(x,z);return a>=-149&&a<=182&&b>=-19.45+Math.max(0,a)*.015&&b<=25.25}
+const stationX=stationSite.x,stationZ=stationSite.z,stationCos=Math.cos(stationSite.a),stationSin=Math.sin(stationSite.a)
+function stationLocal(x,z){let a=x-stationX,b=z-stationZ;return [a*stationCos-b*stationSin,a*stationSin+b*stationCos]}
+function inStationIsland(x,z){if(Math.abs(x-stationX)>220||Math.abs(z-stationZ)>130)return false;let [a,b]=stationLocal(x,z);return a>=-149&&a<=182&&b>=-19.45+Math.max(0,a)*.015&&b<=25.25}
+// How high the platform is: a low one, a step above the rail
+const DECK=.46,DECK_RAMP=3.5
 function stationKiosk(id){return id>=299545004&&id<=299545007}
 function stationBridgeOffset(x,z){
- if(Math.abs(x-stationSite.x)>240||Math.abs(z-stationSite.z)>185)return 0
+ if(Math.abs(x-stationX)>240||Math.abs(z-stationZ)>185)return 0
  let [a,b]=stationLocal(x,z)
  if(Math.abs(a+146)<=1.80&&b>=-87.5&&b<=96.5)return 5.85*Math.max(0,Math.min(1,(b+87)/29,(96-b)/29))
- if(a>=-144.5&&a<=-117.3&&Math.abs(b-1.6)<=1.55)return 5.85*Math.max(0,Math.min(1,(-117.4-a)/27))
+ if(a>=-144.5&&a<=-117.3&&Math.abs(b-1.6)<=1.55)return DECK-.072+(5.85+.072-DECK)*Math.max(0,Math.min(1,(-117.4-a)/27))
  return 0
 }
 function stationPlatformY(x,z){
  let bridge=stationBridgeOffset(x,z);if(bridge>0)return bridge+.072
- if(!inStationIsland(x,z))return -.02
- for(let row of grid.get(cellId(x,z))||[])if(row[0]==='g'&&inside(x,z,row[2])&&!row[3].some(h=>inside(x,z,h)))return .272
- return .072
-}
-function stationTrainObstacle(x,z){
- if(Math.abs(x-stationSite.x)>110||Math.abs(z-stationSite.z)>100)return false
- let [a,b]=stationLocal(x,z)
- return (a>-74.96&&a<-26.94&&Math.abs(b+26.65)<1.56)||(a>-49.96&&a<22.16&&Math.abs(b-33.13)<1.56)
+ if(!inStationIsland(x,z)){ // a slope at each end
+  if(Math.abs(x-stationX)>230||Math.abs(z-stationZ)>140)return -.02
+  let [a,b]=stationLocal(x,z),o=Math.max(-149-a,a-182);return o>0&&o<DECK_RAMP&&b>-19.45+Math.max(0,a)*.015&&b<25.25?Math.max(-.02,DECK*(1-o/DECK_RAMP)):-.02
+ }
+ for(let row of grid.get(cellId(x,z))||[])if(row[0]==='g'&&inside(x,z,row[2])&&!row[3].some(h=>inside(x,z,h)))return DECK+.2
+ return DECK
 }
 function terrainY(x,z){
  let h=rawTerrain(x,z)
@@ -42,7 +46,7 @@ function terrainY(x,z){
   let d=Math.hypot(x-a,z-b);if(d>=R)continue
   let t=Math.max(0,(d-r)/(R-r));t=t*t*(3-2*t);h=y+(h-y)*t
  }
- if(Math.abs(x-stationSite.x)<245&&Math.abs(z-stationSite.z)<170){
+ if(Math.abs(x-stationX)<245&&Math.abs(z-stationZ)<170){
   let [a,b]=stationLocal(x,z),w=Math.max(0,Math.abs(a)-182)/50,v=Math.max(0,Math.abs(b)-48)/35,t=Math.min(1,Math.max(w,v));t=t*t*(3-2*t)
   let grade=20.92+.0011*(a+100);h=grade+(h-grade)*t
  }

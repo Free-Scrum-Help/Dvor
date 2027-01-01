@@ -37,4 +37,4 @@ Run `python tests/facades.py` to audit every mapped building footprint, includin
 
 ## Streets
 
-Run `python tests/streets.py` to hold the height feet use up against the ground that's drawn, at 5,000 spots round each of eight places, and to check that no grass grows out of a pavement, no lamp post stands in a path and no car is parked across a crossing.
+Run `python tests/streets.py` to hold the height feet use up against the ground that's drawn, at 5,000 spots round each of nine places, two of them railway, and to check that no grass grows out of a pavement, no lamp post stands in a path or on a track, no car is parked across a crossing and no wagon stands inside another.

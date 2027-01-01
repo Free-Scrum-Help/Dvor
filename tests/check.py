@@ -12,7 +12,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as server,syn
  p.goto(f'http://127.0.0.1:{server.server_port}/')
  p.wait_for_function('window.started',timeout=90000)
  p.get_by_text('Play story',exact=True).click()
- bad=p.evaluate("""()=>{let bad=[];for(let [k,p] of Object.entries(routes))for(let i=1;i<p.length;i++){let [x,z]=p[i-1],[a,b]=p[i];for(let j=0;j<=5;j++){let u=x+(a-x)*j/5,w=z+(b-z)*j/5;if(!free(u,w)||yardSolid(u,w)){bad.push(k);break}}}return [...new Set(bad)]}""")
+ bad=p.evaluate("""()=>{for(let q of traffic)fleet.remove(q.g);let bad=[];for(let [k,p] of Object.entries(routes))for(let i=1;i<p.length;i++){let [x,z]=p[i-1],[a,b]=p[i];for(let j=0;j<=5;j++){let u=x+(a-x)*j/5,w=z+(b-z)*j/5;if(!free(u,w)||yardSolid(u,w)){bad.push(k);break}}}return [...new Set(bad)]}""")
  print('Obstructed paths:',bad,flush=True)
  res=p.evaluate(Path('src/check.js').read_text())
  print('Story, side, doors, issues:',res,flush=True)

@@ -12,6 +12,9 @@ from pathlib import Path
 import numpy as np, shapely as s
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from streets_pack import Pack, thin
+import rails
 
 ROOT = Path(__file__).resolve().parent.parent
 world = json.load(gzip.open(ROOT / 'assets/world.json.gz'))
@@ -75,7 +78,8 @@ fill = [q for q in polys(road.difference(bare.buffer(.012))) if q.area > .03 and
 solid = s.union_all([b for b, _ in builds]); wet = s.union_all(water)
 town = s.union_all([b.buffer(38, quad_segs=2) for b, k in builds if k not in ('house', 'garage', 'industrial')])
 close = s.union_all([b.buffer(26, quad_segs=2) for b, k in builds if k not in ('house', 'garage', 'industrial')])
-for g in (road, solid, wet, town, close): s.prepare(g)
+track = s.union_all([LineString(c).buffer(2.85, quad_segs=2) for c, _ in rails.load()[1]]).buffer(1).buffer(-1)
+for g in (road, solid, wet, town, close, track): s.prepare(g)
 main_tree = s.STRtree([l for l, w, t, b, p in roads if t in MAIN or t == 'residential' and w >= 7]); mains = [(l, w, t) for l, w, t, b, p in roads if t in MAIN or t == 'residential' and w >= 7]
 all_tree = s.STRtree([r[0] for r in roads])
 say('town', round(town.area / 1e6, 2), 'km2')
@@ -139,17 +143,6 @@ def runs(ok, x, z, least):
         if np.hypot(np.diff(x[idx]), np.diff(z[idx])).sum() < least: ok[idx] = False
         i = j
     return ok
-def thin(whole, tol, care=()):
-    """Keep only the points that a straight run between their neighbours would miss. `care`: how much each number after x and z matters."""
-    v = whole.copy()
-    for i, k in enumerate(care): v[:, 2 + i] *= k
-    keep = np.zeros(len(v), bool); keep[[0, -1]] = True; todo = [(0, len(v) - 1)]
-    while todo:
-        a, b = todo.pop()
-        if b - a < 2: continue
-        A, d = v[a], v[b] - v[a]; L2 = d[0] ** 2 + d[1] ** 2; m = v[a + 1:b]; f = np.clip((m[:, :2] - A[:2]) @ d[:2] / (L2 or 1), 0, 1); e = np.abs(m - A - f[:, None] * d); e = np.maximum(np.hypot(e[:, 0], e[:, 1]), e[:, 2:].max(1)); i = int(e.argmax())
-        if e[i] > tol: i += a + 1; keep[i] = True; todo += [(a, i), (i, b)]
-    return whole[keep]
 def emit(out, care, kind, x, z, *attrs):
     """Split a ring where the kind of edge changes (0 = nothing there), and write each stretch."""
     n = len(kind); v = np.column_stack([x, z, *attrs]); cut = np.flatnonzero(kind != np.roll(kind, 1))
@@ -168,7 +161,7 @@ for poly in polys(road):
         got = sample(ring)
         if got is None: continue
         x, z, nx, nz = got; ahead = lambda d: (x + nx * d, z + nz * d)
-        none = s.contains_xy(solid, *ahead(.1)) | s.contains_xy(made, x, z) | on_station(x, z)
+        none = s.contains_xy(solid, *ahead(.1)) | s.contains_xy(made, x, z) | s.contains_xy(track, x, z) | on_station(x, z)
         urban = s.contains_xy(town, x, z); over = s.contains_xy(wet, *ahead(.4))
         d, k = nearest(mouth_tree, x, z, 6) if len(mouths) else (np.full(len(x), 6.), np.full(len(x), -1))
         rise = np.where(k >= 0, smooth(.15, .95, d - np.where(k >= 0, wide[k], 0)), 1.)
@@ -226,14 +219,14 @@ for l, w in walk:
         zebras.append((c.x, c.y, math.atan2(dx, dz), rw))
 posts, drains, covers = [], [], []; zebra_tree = s.STRtree([Point(a[0], a[1]) for a in zebras] or [Point(9e9, 9e9)])
 flagged = [(z[0] + sx * (z[3] / 2 + .75) * math.cos(z[2]) + sx * 2.6 * math.sin(z[2]), z[1] - sx * (z[3] / 2 + .75) * math.sin(z[2]) + sx * 2.6 * math.cos(z[2]), z[2] + (math.pi if sx > 0 else 0)) for z in zebras for sx in (-1, 1)]
-def clear(x, z, r, wall): q = Point(x, z); return not (away(road_tree, np.array([x]), np.array([z]), r)[0] < r or away(path_tree, np.array([x]), np.array([z]), r)[0] < r or away(solid_tree, np.array([x]), np.array([z]), wall)[0] < wall) and not s.contains_xy(made, x, z) and not s.contains_xy(wet, x, z) and not on_station(np.array([x]), np.array([z]))[0]
+def clear(x, z, r, wall): q = Point(x, z); return not (away(road_tree, np.array([x]), np.array([z]), r)[0] < r or away(path_tree, np.array([x]), np.array([z]), r)[0] < r or away(solid_tree, np.array([x]), np.array([z]), wall)[0] < wall) and not s.contains_xy(made, x, z) and not s.contains_xy(track, x, z) and not s.contains_xy(wet, x, z) and not on_station(np.array([x]), np.array([z]))[0]
 signs = [f for f in flagged if clear(f[0], f[1], .3, .5)]
 order = 0
 for l, w, t in mains:
     n = int(l.length // 34)
     for i in range(n):
         a = (i + .5) * l.length / n; c = l.interpolate(a)
-        if not s.contains_xy(town, c.x, c.y) or s.contains_xy(wet, c.x, c.y): continue
+        if not s.contains_xy(town, c.x, c.y) or s.contains_xy(wet, c.x, c.y) or s.contains_xy(track, c.x, c.y): continue
         u, v = l.interpolate(max(0, a - 1)), l.interpolate(min(l.length, a + 1)); L = u.distance(v) or 1; dx, dz = (v.x - u.x) / L, (v.y - u.y) / L; order += 1
         for side in ((-1, 1) if w >= 10 and t in MAIN else ((-1,) if order % 2 else (1,))):
             for o in (0, 3, -3, 6, -6):
@@ -251,19 +244,6 @@ for kind, v in kerbs:
 say(len(zebras), 'zebras', len(signs), 'signs', len(posts), 'lamp posts', len(drains), 'drains', len(covers), 'manholes')
 
 # ---- written small: whole centimetres, each point as a step from the one before, all the xs then all the zs
-class Pack:
-    def __init__(self): self.b = bytearray()
-    def put(self, values):
-        for n in values:
-            n = int(n); n = n << 1 if n >= 0 else (-n << 1) - 1
-            while n > 127: self.b.append(n & 127 | 128); n >>= 7
-            self.b.append(n)
-    def table(self, rows, scale):   # rows of (heading numbers, points)
-        self.put([len(rows)]); [self.put([h[i] for h, _ in rows]) for i in range(len(rows[0][0]) if rows else 0)]; self.put([len(v) for _, v in rows])
-        for c, k in enumerate(scale):
-            last = 0
-            for _, v in rows:
-                q = np.round(v[:, c] * k).astype(int); self.put([q[0] - last]); self.put(np.diff(q)); last = q[0]
 grid = lambda g: polys(g) if max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) < 14 else [q for x in range(int(g.bounds[0] // 12), int(g.bounds[2] // 12) + 1) for z in range(int(g.bounds[1] // 12), int(g.bounds[3] // 12) + 1) for q in polys(g.intersection(box(x * 12, z * 12, x * 12 + 12, z * 12 + 12)))]
 near = lambda v: tuple(int(a) for a in (v[0][0] // 100, v[0][1] // 100))
 def bits(shapes): return sorted([((), s.get_coordinates(q.exterior)[:-1]) for f in shapes for q in grid(f) if q.area > .02], key=lambda r: near(r[1]))
