@@ -110,7 +110,7 @@ function ropeStart(again){
  filmCancel();closeBell();ropeReset();state.buddy=-1;state.intro=0
  outside(...spot(-34,-11),1.35);pitch=.17;ropeFrame(0);
  (async()=>{
- if(!again&&!state.seen)await ropeFilm()
+ if(!again&&!state.seen){await openingFilm();await ropeFilm()}
  state.seen=true;filmEnd();rope.run=true;yaw=1.35;pitch=.17;hud()
  toast(touchy?'Left thumb walks. Push it all the way to run.':'W walks, Shift runs, drag to look round')
  })()
@@ -168,8 +168,7 @@ async function askGran(){
 function ropeFrame(dt){
  let C=rope.cast,{kirill:K,pasha:P,viktor:V,mum:M}=C,x=px-archX,z=pz-archZ;rope.since+=dt
  let playing=rope.run&&!film,B=rope.ball,near=dist(x-B.X,z-B.Z)
- if(film?.walk){let [a,b]=film.walk,d=dist(archX+a-px,archZ+b-pz);if(d>.2){let n=1.25*dt;px+=(archX+a-px)/d*n;pz+=(archZ+b-pz)/d*n;actor.rotation.y=Math.atan2(archX+a-px,archZ+b-pz);stride+=n/(actor.scale.x*actor.gaitLength(0))*TAU;film.pace=1}else film.pace=0}
- else if(film?.face!=null)actor.rotation.y=film.face
+ filmActor(dt)
  // Mum's clock
  if(playing&&!bell?.busy){
  rope.left-=dt
@@ -181,6 +180,7 @@ function ropeFrame(dt){
  if(playing){let s=Math.sign(x);if(s!==rope.side&&Math.abs(x)>.5){rope.side=s;if(s>0)rope.crossed=z>29?'long':z>12?'hole':rope.mode==='ball'||rope.kicked?'ball':'dash'}}
  ballFrame(dt);if(rope.mode==='guard')guard(dt,x,z,playing);else if(rope.mode==='ball')ballSave(dt,x,z,playing);else if(rope.mode==='chase')chase(dt,x,z,playing)
  else if(rope.mode==='open'){hold(K,dt);hold(P,dt);K.moving=P.moving=0}
+ else if(rope.mode==='talk'){faceTo(K,...local(P),dt);faceTo(P,...local(K),dt);K.arms=null;P.arms=[[-.2,-.75,.6,.35,.05,.9],[.2,-.75,.6,-.35,.05,.9]];K.moving=P.moving=0}
  else if(rope.mode==='sorry'){faceTo(K,...BALCONY,dt);faceTo(P,...BALCONY,dt);K.moving=P.moving=0}
  else if(rope.mode==='gone'){let a=step(K,DOOR[0]+.4,DOOR[1]+1.2,1.5,dt),b=step(P,DOOR[0]+1.4,DOOR[1]+1.6,1.4,dt);if(a)K.visible=K.blob.visible=false;if(b)P.visible=P.blob.visible=false}
  if(rope.mode!=='gone')for(let p of [K,P])p.visible=p.blob.visible=true
@@ -194,12 +194,13 @@ function ropeFrame(dt){
  rope.phone.visible=!!film?.phone
  // The rope itself: held, or on the ground
  let a=handOf(K,1),b=handOf(P,0),k=rope.mode==='gone'?0:Math.min(1,rope.down)
- rope.gear.visible=rope.mode!=='gone';if(rope.gear.visible){let g1=high(-1.9,.08,-1.1),g2=high(-1.6,.08,1.25);lineOfRope(rope.mode==='open'||rope.mode==='sorry'?a:a.lerp(g1,rope.mode==='chase'?k:0),b.lerp(g2,k),.1+.5*k)}
- let shut=opening()?0:1;gate.forEach((g,i)=>g.rotation.y=(i?-1:1)*shut*1.62);gate.lock.visible=!shut
+ rope.gear.visible=!['gone','talk'].includes(rope.mode);if(rope.gear.visible){let g1=high(-1.9,.08,-1.1),g2=high(-1.6,.08,1.25);lineOfRope(rope.mode==='open'||rope.mode==='sorry'?a:a.lerp(g1,rope.mode==='chase'?k:0),b.lerp(g2,k),.1+.5*k)}
+ setGate()
  marks.bell.visible=rope.told&&!rope.way&&playing
  let on=playing&&rope.notice>.04&&rope.mode==='guard';marks.eye.visible=on;marks.seen.visible=rope.mode==='chase'&&rope.chase<1.2
  if(on){marks.eye.position.copy(P.position).y+=1.95;marks.eye.material.opacity=Math.min(1,.35+rope.notice);marks.eye.scale.setScalar(.26+.2*rope.notice)}if(marks.seen.visible)marks.seen.position.copy(K.position).y+=1.95
- if(playing&&dist(x-HOME[0],z-HOME[1])<2.7)gotHome()
+ if(rope.future)futureFrame(dt)
+ else if(playing&&dist(x-HOME[0],z-HOME[1])<2.7)gotHome()
 }
 function hold(p,dt){faceTo(p,p.position.x-archX-3,p.position.z-archZ+(p.key==='kirill'?.5:-.5),dt,6);p.arms=p.key==='kirill'?[null,[.2,-.72,.55,-.35,-.1,.9]]:[[-.2,-.72,.55,.35,-.1,.9],null]}
 function guard(dt,x,z,playing){
@@ -266,7 +267,10 @@ async function gotHome(){
  if(!rope.late)await say(M,'m1',{shot:shotOf(M,{side:-.45,back:1.45})})
  let line=rope.late?'m7':{paid:'m2',gran:'m3',ball:'m4',hole:'m5',long:'m6'}[way];if(line)await say(M,line,{shot:shotOf(M,{side:rope.late?-.45:.4,back:1.35})})
  await say(M,'m8',{shot:shotFrom(high(HOME[0]-2.6,1.5,HOME[1]+2.6),high(HOME[0]-2.3,1.45,HOME[1]+2.2),high(HOME[0]-.9,1.15,HOME[1]+.1),5)})
- let j=await pick(chap[0].choices);await say(M,j?'m10':'m9',{shot:shotOf(M,{side:-.4,back:1.3})});filmEnd()
+ let j=await pick(chap[0].choices);await say(M,j?'m10':'m9',{shot:shotOf(M,{side:-.4,back:1.3})})
+ // And meanwhile, back at the arch
+ let K=rope.cast.kirill,P=rope.cast.pasha;rope.mode='talk';place(K,-2.3,-.62,0);place(P,-2.3,.62,PI);K.rise=P.rise=null
+ film.shot=bothOf(K,P,{back:2.1,up:1.5,look:1.3});await pause(.7);await say(P,'p3',{shot:shotOn(P,.5,1.3)});await say(K,'k10',{shot:shotOn(K,-.45,1.2)});await pause(.6);filmEnd()
  state.ways=[...new Set([...(state.ways||[]),way])];state.arch=rope.late?'late':way;save();ropeDone(j,left,way)
 }
 function ropeDone(j,left,way){

@@ -28,9 +28,9 @@ def main(b,url):
  def home(way,first='Ring for'):
   at=E('walkTo(HOME[0]-1,HOME[1]+.4)');left=E('minutes()');assert E('!!film'),('not home',way,at,left,E('rope.mode'));E('listen()');pic('home-'+way);E(f"answer('{first}')");E('listen()')
   assert E('rope.way')==way,(way,E('rope.way'));text=E("panel.innerText.replace(/\\n+/g,' / ')");assert 'The rope' in text or 'THE ROPE' in text.upper(),text;pic('done-'+way);print(f'{way:5}',left,'minutes left |',text[:120],flush=True)
-  E("[...panel.querySelectorAll('button')].find(b=>b.textContent.startsWith('On to')).click()");E('tick(.3)');assert E('[state.chapter,opening(),!!film,document.body.className]')==[1,False,False,''],E('[state.chapter,opening(),!!film,document.body.className]');return left
+  E("[...panel.querySelectorAll('button')].find(b=>b.textContent.startsWith('On to')).click()");E('tick(.3)');assert E('[state.chapter,opening(),!!film,document.body.className]')==[1,False,False,'story'],E('[state.chapter,opening(),!!film,document.body.className]');return left
  # The film, once, all the way through
- p.get_by_text('Play story',exact=True).click();E('tick(.5)');assert E('!!film');E('listen(90)');assert E('rope.run&&!film');print('The film plays and hands over',flush=True)
+ p.get_by_text('Play story',exact=True).click();E('tick(.5)');assert E('!!film');E('listen(240)');assert E('rope.run&&!film');print('The film plays and hands over',flush=True)
  # You can't just walk round the arch any more, or through the rope or the gate
  for x,z in [(3,0),(3,-9),(3,9),(3,-14.5),(3,24)]:
   fresh();E(f'walkTo(-3.5,{z},{{stop:()=>rope.mode!=="guard"}})');at=E(f'walkTo({x},{z},{{stop:()=>rope.mode!=="guard"}})');assert at[0]<0,('walked through at',z,at)

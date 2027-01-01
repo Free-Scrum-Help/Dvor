@@ -1,39 +1,3 @@
-const LINES={
- o1:["Mum","Sasha, where have you got to? I’ve got to go in eleven minutes, and you’ve got my keys."],
- o2:["Sasha","I’m nearly home, Mum. I’m just coming up to the arch."],
- k0:["Kirill","Pull it tight. It’s one ruble, and nobody gets through without paying."],
- p0:["Pasha","What if it’s somebody bigger than us?"],
- k01:["Kirill","Then it’s free."],
- k1:["Kirill","Toll road. One ruble."],
- s1:["Sasha","Since when?"],
- k2:["Kirill","Since we started standing here."],
- p1:["Pasha","It’s a good rope, this. He got it off the third-floor landing."],
- k3:["Kirill","Shut up, Pasha."],
- k4:["Kirill","See? Easy. Same again tomorrow."],
- a1:["Anya","Sasha! Up here! That’s my gran’s washing line! Ring thirty-two!"],
- n1:["A neighbour","Who’s that? It’s my day off!"],
- g1:["Anya’s gran","Yes? Who is it?"],
- s2:["Sasha","It’s Sasha. I know where your washing line is."],
- g2:["Anya’s gran","Kirill! Is that my washing line? You bring that back up here this minute!"],
- k5:["Kirill","Oh no. Pasha, let go. Let go of it!"],
- p2:["Pasha","Mine! I’ve got it!"],
- k6:["Kirill","Pasha! What about the rope?"],
- k7:["Kirill","Hey! Where do you think you’re going?"],
- k8:["Kirill","Got you! The price has just gone up."],
- k9:["Kirill","Fine! Go on, then! See if I care!"],
- v1:["Viktor","That’s enough, lad. Leave the kid alone, or I’ll come up and see your father."],
- m0:["Mum","Three minutes, Sasha!"],
- m1:["Mum","There you are. Keys. Thank you, love."],
- m2:["Mum","You paid them? Then they’ll be there tomorrow as well."],
- m3:["Mum","I heard Anya’s gran from in here. I think the whole street did."],
- m4:["Mum","I saw that from the window. He’s not a bad goalkeeper, that boy."],
- m5:["Mum","Look at your coat. Did you come through that fence again?"],
- m6:["Mum","You went all the way round? Good. Nobody can charge you for that."],
- m7:["Mum","Sasha, I’ve missed my bus. That’s the second time this week."],
- m8:["Mum","What shall we do if they’re there again tomorrow?"],
- m9:["Mum","Good. Nobody should have to do that on their own."],
- m10:["Mum","All right. Then we’ll get you out of bed a bit earlier."]
-}
 // People talking out in the world: a camera on whoever's speaking, their voice, their mouth
 // moving and the words underneath. Any chapter can use it.
 //   await say(person,'k1',{to:shot})   somebody says a line, and it carries on when they've finished
@@ -50,8 +14,13 @@ function voice(id){
  return {b,loud}
  })().catch(()=>null)
 }
-function filmStart(){film={shot:null,skip:false};keys={};document.body.classList.add('film')}
-function filmEnd(){film=null;document.body.classList.remove('film');hush()}
+function filmStart(){film={shot:null,skip:false};sayBox.replaceChildren();keys={};document.body.classList.add('film')}
+function filmEnd(){film=null;document.body.classList.remove('film');lens();hush()}
+// Where you are while it's being filmed: walking somewhere, or standing the way you've been told to
+function filmActor(dt){
+ if(film?.walk){let [a,b]=film.walk,d=dist(archX+a-px,archZ+b-pz);if(d>.2&&!film.skip){let n=Math.min(d,(film.speed||1.25)*dt);px+=(archX+a-px)/d*n;pz+=(archZ+b-pz)/d*n;actor.rotation.y=Math.atan2(archX+a-px,archZ+b-pz);stride+=n/(actor.scale.x*actor.gaitLength(0))*TAU;film.pace=1}else{if(film.skip){px=archX+a;pz=archZ+b}film.pace=0;film.walk=null}}
+ else if(film?.face!=null){film.pace=0;turnTo(actor,film.face,dt,7)}
+}
 // Drop everything that was going to happen next. Whoever was waiting on it never carries on.
 function filmCancel(){waits=[];answers=null;filmEnd()}
 function hush(){
@@ -60,7 +29,7 @@ function hush(){
 }
 function pause(s){return film?.skip?Promise.resolve():new Promise(done=>waits.push({at:clock+s,done}))}
 function say(who,id,{shot,far=0}={}){
- let [name,text]=LINES[id];hush()
+ let [name,text]=LINES[id];hush();if(who)who.mouth=id
  if(film&&shot)film.shot=shot
  if(film?.skip)return Promise.resolve()
  return new Promise(done=>{
@@ -92,7 +61,7 @@ function choose(i){
 function filmKey(k){
  if(answers){if(k>='1'&&k<='9')choose(k-1);return}
  if(k==='escape')film.skip=true
- if(['e',' ','enter','escape','tap'].includes(k)){let all=film.skip?waits.splice(0):[];said();all.forEach(w=>w.done())}
+ if(['e',' ','enter','escape','tap'].includes(k)){let all=film.skip?waits.splice(0):waits.filter(w=>w.tap);waits=waits.filter(w=>!all.includes(w));said();all.forEach(w=>w.done())}
 }
 const faces=[]
 function talkFrame(){

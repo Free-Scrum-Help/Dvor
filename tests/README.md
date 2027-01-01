@@ -17,6 +17,10 @@ The web check probes walking segments, entrances, central room aisles, exit prom
 
 `python tests/chapter1.py` plays it every way there is, with the same keys and buttons you'd use: paying, the buttons by the door, the ball, the hole in the fence, the long way round, being caught, Viktor stepping in, and being late. Give it a folder and it saves pictures.
 
+## Act 1
+
+`python tests/act1.py` plays chapters 2 to 10 with the same keys and buttons, once with each set of answers, and checks that every line has a voice. Then it comes back to every part of every chapter, and tries getting it wrong: losing the match, going off on the map, knocking badly, losing Kirill. Give it a folder and it saves pictures, and then `4,9` for only those chapters.
+
 ## Beta 0.2.0 release checks
 
 ```sh

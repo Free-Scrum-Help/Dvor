@@ -12,7 +12,7 @@ function wayLeft(x,z){
  let L=near;for(let i=navIndex;i<last;i++)L+=dist(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L+(f?0:dist(p[last][0]-x,p[last][1]-z))
 }
 function prompt(){
- if(opening()&&indoors<0)return ropePrompt()
+ if(opening()&&indoors<0)return ropePrompt();if(acting()&&indoors<0)return stagePrompt()
  navigation();let msg='',v=destination(),pin=''
  action=null
  if(indoors>=0){
@@ -107,7 +107,8 @@ function frame(now){
  updateSound(0);if(mini){mini.t=.5+.48*Math.sin(now*.003+mini.offset);$('#needle').style.left=(mini.t*100)+'%'}
  requestAnimationFrame(frame);return
  }
- clock+=dt;season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=false;closeBell();if(film)filmCancel();ropeFrame(0)}
+ clock+=dt;season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
+ if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==state.chapter)stageStart();stageFrame(dt)}else if(stage.on)stageStop()
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -125,8 +126,8 @@ function frame(now){
  let dx=velocityX*dt,dz=velocityZ*dt
  if(driving){velocityX=velocityZ=0;driveFrame(dt,f,r)}
  else if(dx||dz){
-  if(!yardSolid(px+dx,pz)&&!ropeSolid(px+dx,pz)&&free(px+dx,pz))px+=dx
-  if(!yardSolid(px,pz+dz)&&!ropeSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
+  if(!yardSolid(px+dx,pz)&&!ropeSolid(px+dx,pz)&&!stageSolid(px+dx,pz)&&free(px+dx,pz))px+=dx
+  if(!yardSolid(px,pz+dz)&&!ropeSolid(px,pz+dz)&&!stageSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
   let X=px-prevX,Z=pz-prevZ,moved=dist(X,Z)
   if(moved>1e-6){
    let angle=Math.atan2(X,Z)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-19*dt))
@@ -145,7 +146,7 @@ function frame(now){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
  buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(runBlend))*TAU;buddy.pose(buddyStride,moveBlend,running,footGround(buddy),runBlend,clock)
  }
- let distance=driving?8.6:indoors>=0?3.15:(innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
+ let distance=driving?8.6:indoors>=0?3.15:(stage.far&&acting()&&!film?stage.far:innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
  for(let n=.35;n<=distance;n+=.21){
  let x=px-n*Math.sin(yaw),z=pz+n*Math.cos(yaw)
  if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):(blocked(x,z,h+n*pitch,true)||yardSolid(x,z)&&h+n*pitch<terrainY(x,z)+2.5||townTall(x,z,h+n*pitch,false)||terrainY(x,z)>h+n*pitch-.15)){distance=n-.21;break}
@@ -153,7 +154,7 @@ function frame(now){
  if(indoors<0)while(distance>1.6&&townTall(px-distance*Math.sin(yaw),pz+distance*Math.cos(yaw),h+distance*pitch,true))distance-=.21
  actor.visible=!driving&&distance>1.25
  let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:terrainY(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
- if(film&&film.shot){film.shot(dt);actor.visible=true}
+ if(film&&film.shot){film.shot(dt);actor.visible=!film.hide}
  if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
  runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz);renderer.render(scene,camera);requestAnimationFrame(frame)
@@ -166,7 +167,7 @@ addEventListener('keydown',e=>{
  if(k=='escape'){closePanel();return}
  if(!shade.hidden){if(k==' '&&mini){e.preventDefault();mini.hit()}return}
  keys[k]=true
- if(k=='e')interact();if(opening()&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
+ if(k=='e')interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
 // Left thumb walks: the stick comes to wherever you put it, and pushed all the way it runs.
@@ -201,6 +202,6 @@ async function boot(){
  await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling)
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling).then(dressAhead)
 }
 boot().catch(e=>{$('#load').textContent=e.message;console.error(e)})

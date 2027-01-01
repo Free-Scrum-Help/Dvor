@@ -14,6 +14,18 @@ function soundBurst(type,volume=.07){
  s.buffer=noiseBuffer();f.type='lowpass';f.frequency.value=type==='door'?690:type==='kick'?260:indoors>=0?1200:1800;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+time)
  s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime,Math.random());s.stop(a.currentTime+time)
 }
+// Things you hear in a scene: somebody knocking, a coin, a cup hitting the step
+function sound(kind,volume=1){
+ if(muted||!audioContext||audioContext.state!=='running')return
+ let a=audioContext,now=a.currentTime+.01,ping=(f,t,len,v,type='sine')=>{let o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v*volume,now+t);g.gain.exponentialRampToValueAtTime(.0001,now+t+len);o.connect(g);g.connect(a.destination);o.start(now+t);o.stop(now+t+len)}
+ let hiss=(t,len,v,f,type='lowpass',q=.7)=>{let s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuffer();b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v*volume,now+t);g.gain.exponentialRampToValueAtTime(.0001,now+t+len);s.connect(b);b.connect(g);g.connect(a.destination);s.start(now+t,Math.random());s.stop(now+t+len)}
+ if(kind==='knock'){ping(165,0,.10,.30,'triangle');ping(96,0,.14,.34);hiss(0,.05,.5,900)}
+ if(kind==='clap')hiss(0,.075,.55,1500,'bandpass',.9)
+ if(kind==='coin'){ping(3180,0,.35,.05);ping(4720,.005,.28,.035);ping(3180,.09,.4,.035)}
+ if(kind==='car'){hiss(0,.12,.8,240);ping(72,0,.16,.5);hiss(.02,.05,.25,2400)}
+ if(kind==='smash'){hiss(0,.28,.7,3600,'highpass');for(let [f,t] of [[2650,0],[3900,.02],[5200,.05],[3300,.11],[4400,.17],[2900,.26]])ping(f,t,.16,.05)}
+ if(kind==='drop')hiss(0,.10,.3,420)
+}
 function updateSound(distanceMoved){
  if(!audioContext||audioContext.state!=='running')return
  let a=audioContext,t=a.currentTime

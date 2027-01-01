@@ -13,7 +13,7 @@ const events=[
  [3,1,'Anya','One last walk. Do you remember where we had to stop?','Stand where the rope hung','Look back at the pitch','Now it’s your signature on the drawing. Who gets through?']
 ]
 function route(a,b){let p=routes[Math.min(a,b)+'-'+Math.max(a,b)];return p?(a>b?p.slice().reverse():p):null}
-function finale(){return !delivery&&state.active<0&&!state.roam&&state.chapter<100&&state.chapter%10===9&&(state.step||0)<3}
+function finale(){return !delivery&&state.active<0&&!state.roam&&!acting()&&state.chapter<100&&state.chapter%10===9&&(state.step||0)<3}
 function field(){
  if(!finale())return null
  let e=events[Math.floor(state.chapter/10)],p=route(e[0],current().v),i=state.step||0
@@ -89,7 +89,7 @@ function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
 function validate(s){
  if(!s||typeof s!='object'||!Array.isArray(s.pos)||s.pos.length!==3||!s.pos.every(Number.isFinite)||Math.abs(s.pos[0])>36000||Math.abs(s.pos[1])>13500)throw Error('position')
- let ints={intro:[0,4],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
+ let ints={intro:[0,4],beat:[0,9],kept:[0,1],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
  let out=initial()
  for(let [k,[lo,hi]] of Object.entries(ints)){let n=s[k]??0;if(!Number.isInteger(n)||n<lo||n>hi)throw Error(k);out[k]=n}
  for(let [k,max] of Object.entries({done:99,team:14,met:14,items:5,visited:65,decisions:1,cards:10,sites:10,accepted:99,scores:6})){
@@ -117,7 +117,7 @@ function snapshot(){
 }
 function restore(s){
  let copy=validate(s);if(blocked(copy.pos[0],copy.pos[1]))copy.pos=null
- let inside=copy.roomSave;rope.on=false;delivery=null;navKey='';stopDriving();state=copy;state.pos?outside(...state.pos):go(current().v)
+ let inside=copy.roomSave;rope.on=rope.future=false;if(stage.on)stageStop();delivery=null;navKey='';stopDriving();state=copy;state.pos?outside(...state.pos):go(current().v)
  if(inside){enter(inside[0]);if(free(inside[1],inside[2])){px=inside[1];pz=inside[2];yaw=inside[3]}save()}
  toast('Save loaded')
 }
@@ -127,7 +127,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.4</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title+' · '+state.done.length+' errands completed':'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.5</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
