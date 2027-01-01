@@ -4,6 +4,9 @@
 //   await pick(['Yes','No'])           the player answers: click, tap, or press 1 or 2
 // Call filmStart() first to take over the camera and filmEnd() afterwards. Without that it's a
 // shout across the yard, and the player keeps playing.
+// Inside one of the rooms in sets.js, or null out in the town. What's underfoot and what's in the way come from there
+let stageRoom=null
+const baseAt=(x,z)=>stageRoom?stageRoom.y:terrainY(x,z),floorAt=(x,z)=>stageRoom?stageRoom.y:surfaceHeight(x,z)
 let film=null,spoken=null,waits=[],answers=null
 const voiceClips={},sayBox=$('#say')
 function voice(id){
@@ -77,7 +80,7 @@ function shotOf(p,{side=.42,back=1.5,up=.02,aim=0,drift=.05}={}){
  let t=0,at=new T.Vector3()
  return dt=>{
  t+=dt;p.brow.getWorldPosition(at);at.y+=.085*p.scale.y;let a=p.rotation.y,far=back
- for(let n=.4;n<=back;n+=.1){let x=at.x+Math.sin(a)*n+Math.cos(a)*side*n/back,z=at.z+Math.cos(a)*n-Math.sin(a)*side*n/back;if(yardSolid(x,z)||blocked(x,z,at.y,true)){far=Math.max(.7,n-.15);break}}
+ for(let n=.4;n<=back;n+=.1){let x=at.x+Math.sin(a)*n+Math.cos(a)*side*n/back,z=at.z+Math.cos(a)*n-Math.sin(a)*side*n/back;if(!stageRoom&&(yardSolid(x,z)||blocked(x,z,at.y,true))){far=Math.max(.7,n-.15);break}}
  let s=side+drift*Math.sin(t*.35)
  camera.position.set(at.x+Math.sin(a)*far+Math.cos(a)*s,at.y+up,at.z+Math.cos(a)*far-Math.sin(a)*s)
  camera.lookAt(at.x-Math.cos(a)*aim,at.y-.05,at.z+Math.sin(a)*aim)

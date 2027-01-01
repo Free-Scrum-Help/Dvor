@@ -11,16 +11,16 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 10 01 An empty chair|Nobody’s at the arch tonight, and they’ve left their chair behind.|Find out where Kirill is|Give Kirill two rubles|Tell him to use one of ours
 10 03 Two captains|Everybody walks through at once. They can’t stop you all.|Get everybody to the arch|Misha goes first|You go first
 10 00 Eleven minutes|The door of the white car’s open. Mum leaves for work in eleven minutes.|Tell Mum|Take the ruble|Don’t take the ruble
-11 13 Away fixture|A team from Ranitsa accepts your challenge. Their ball leaks.|Patch the match ball|Share your spare|Insist on your own rules
-11 14 Tin of buttons|Your team has no shirts. The shop has old buttons in four colours.|Sort the buttons|Make one badge each|Sell the best badges
-11 12 The keeper|Pasha saves everything with bare hands. His gloves split weeks ago.|Stitch the palms|Give him both pairs|Hold one pair in reserve
-11 11 Half time|The smallest player has no lunch. He says he already ate.|Divide the sandwiches|Eat together|Offer food after practice
-11 10 A name for us|Misha draws a crest on the back of a maths book.|Trace the courtyard arch|Put every name inside|Print just the captain
-11 15 Rain permit|The indoor hall is empty. A younger group booked it first.|Check the booking ledger|Offer a shared session|Take the late slot
-11 03 Return leg|The boy from the arch asks to join as a substitute.|Count the available places|Let him earn a start|Keep the old line-up
-11 02 Net result|One goal has no net. Every disputed shot ends in a row.|Tie the loose mesh|Repair both goals|Repair your end first
-11 04 First collection|Parents leave a jar of coins for equipment. Nobody counted it.|Reconcile the jar|Post the total|Keep a private ledger
-11 13 Extra time|The final whistle sounds before a disputed goal. Both teams look at you.|Check the stopwatch|Replay the last minute|Claim the win
+11 13 Away fixture|There’s a bus waiting for the team, and nobody knows who paid for it.|Play Ranitsa away|Ask round the block first|Just get on the bus
+11 14 Tin of buttons|Eleven players, and no two shirts the same. Grandma’s got a tin of buttons.|Find eleven the same|Sew on the buttons|Wear the shirts
+11 12 The keeper|Pasha’s had enough of holding ropes. He wants to go in goal.|Mend his gloves and try him out|You’re in the team|Won’t Gleb mind?
+11 11 Half time|Three sandwiches and six players. Somebody says he’s already eaten.|Share out the food|Give him your half|Tell everybody to share
+11 10 A name for us|The team needs a badge. Misha’s got a pen.|Draw the arch and show Mum|Put every name inside|Just the arch
+11 15 Rain permit|There’s a light on in the sports hall, and it’s been locked since six.|Get in, get close and listen|Tell them what you heard|Say it was nothing
+11 03 Return leg|Kirill wants a place in the team.|Play Ranitsa at home|Let him play|He can look after the coats
+11 02 Net result|Somebody’s cut the net just before the final.|Find out who did it|I believe you|Stay away from the team
+11 04 First collection|Every family put something in the jar for the trip. Now it’s empty.|Work out who’s lying|Tell her it was Pasha|Say you don’t know
+11 13 Extra time|It’s one all in the final, and Gleb would like a word.|Next goal wins|Win it|Let them have it
 13 24 Three stops for dill|Grandma hands you a shopping list. Five neighbours add theirs.|Sort the grocery bags|Take every list|Limit the route to three
 13 21 The blue bags|Lera spots two identical bags with different amounts of change.|Match the receipts|Introduce numbered tickets|Rely on memory
 13 22 Broken axle|Six bags are too heavy for the old trolley.|Fit a second axle|Build a shared trolley|Charge for borrowing it

@@ -1,5 +1,5 @@
 function journal(side=false){if(delivery){toast("Finish or cancel the timed run in City life");return}
- modal(header(side?'Neighbourhood requests':'Your story','ДВОР  /  '+state.chapter+' chapters · '+state.done.length+' requests'),true)
+ modal(header(side?'Neighbourhood requests':'Your story','ДВОР  /  '+state.chapter+' chapters · '+state.done.length+(state.done.length===1?' request':' requests')),true)
  btn('Campaign',()=>journal(),side?'':'hot');btn('Side quests',()=>journal(true),side?'hot':'');btn('Close',closePanel)
  if(state.active>=0)btn('Untrack current request',()=>{parkJob();closePanel()})
  panel.append(document.createElement('hr'))
@@ -14,8 +14,9 @@ function journal(side=false){if(delivery){toast("Finish or cancel the timed run 
  btn('Walk alone',()=>{state.buddy=-1;recast();closePanel()})
  for(let a=0;a<10;a++)panel.insertAdjacentHTML('beforeend','<details><summary style="padding:9px;cursor:pointer">'+(a+1)+' · '+actNames[a]+'</summary>'+chap.slice(10*a,10*a+10).map((q,j)=>'<p>'+q.id+' · '+q.title+(10*a+j<state.chapter?' ✓ '+q.choices[state.decisions[10*a+j]]:'')+'</p>').join('')+'</details>')
  }else{
- let grid=document.createElement('div');grid.className='grid';panel.append(grid)
- extra.forEach((q,j)=>{
+ let open_=openQuests(),helped=QUESTS.filter(q=>state.done.includes(q.was));if(state.chapter<=20){panel.insertAdjacentHTML('beforeend','<h2>People who could do with a hand</h2>');let g=document.createElement('div');g.className='grid';panel.append(g);for(let i of open_){let q=QUESTS[i],t=document.createElement('div');t.className='tile';g.append(t);t.innerHTML='<h2>'+q.title+'</h2><p>'+q.what+'.</p>';btn('Go there',()=>{let [x,z,a]=placeOf(q);if(questing())leaveQuest();state.roam=true;outside(...spot(x+4*Math.sin(a),z+4*Math.cos(a)),-a)},'hot',t)}if(!open_.length)g.insertAdjacentHTML('beforeend','<p>Nobody just now. Try again after another chapter.</p>');for(let q of helped){let t=document.createElement('div');t.className='tile';g.append(t);t.innerHTML='<h2>'+q.title+'</h2><p>✓ Done</p>'}panel.insertAdjacentHTML('beforeend','<details><summary style="padding:9px;cursor:pointer">Requests from the old version of the game</summary></details>')}
+ let old=state.chapter<=20?panel.querySelector('details'):panel,grid=document.createElement('div');grid.className='grid';old.append(grid)
+ extra.forEach((q,j)=>{if(state.chapter<=20&&QUESTS.some(k=>k.was===j))return
  let tile=document.createElement('div');tile.className='tile';grid.append(tile)
  tile.innerHTML='<small>'+q.id+' / '+P.areas[Math.floor(q.start/6)][0]+'</small><h2>'+q.title+'</h2><p>'+q.task+'</p>'
  if(state.done.includes(j)){tile.insertAdjacentHTML('beforeend','✓ '+q.result);return}
