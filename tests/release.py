@@ -15,8 +15,8 @@ with sync_playwright() as w:
   try:wait(condition)
   finally:p.keyboard.up(key)
  press('Play story')
- # Seed the beginning of chapter 3 to exercise a new mission from door to bench.
- p.evaluate("()=>{state=initial();state.chapter=2;state.decisions=[0,0];state.intro=4;go(current().v)}")
+ # Seed the beginning of chapter 12, past the scenes of act 1, to exercise a new mission from door to bench.
+ p.evaluate("()=>{state=initial();state.chapter=11;state.decisions=Array(11).fill(0);state.intro=4;go(current().v)}")
  p.keyboard.press('e');wait('indoors===current().v')
  walk('w','pz<1.03');p.keyboard.press('e');press('Start task')
  wait('workStations.length===3')
@@ -26,7 +26,7 @@ with sync_playwright() as w:
  p.reload();wait('window.started');press('Continue')
  wait('indoors===current().v&&activeWork().phase===1')
  walk('d','px>-.12');walk('w','pz<.95')
- p.keyboard.press('e');press('Invite both sides');wait('state.chapter===3')
+ p.keyboard.press('e');press('Make one badge each');wait('state.chapter===12')
  print('Keyboard mission completed; collected item and room restored after reload',flush=True)
  # Check cross-city routing using the actual map.
  p.evaluate("()=>{state.roam=true;go(0)}")

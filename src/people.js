@@ -47,6 +47,8 @@ function lookOf(id,age){
  if(id===0||id===15)return id===15?(age<28?'sasha':'sasha_boss'):boy?'sasha_kid':'sasha_teen'
  if(id===1)return boy?'anya_kid':'anya'
  if(id===3)return 'viktor'
+ if(id===16)return 'mytnik'
+ if(id===17)return 'linegirl'
  if(id===8&&age>=60)return 'gran'
  if(id===14&&age>=34)return 'mum'
  if(id===2)return boy?'misha_kid':'misha'
@@ -131,9 +133,11 @@ function character(id,age=22){
   let ql=nu.clone().multiply(L.quaternion),nl=pq().setFromUnitVectors(_v.copy(F.position).applyQuaternion(ql).normalize(),tip.sub(knee).normalize()).multiply(ql);L.quaternion.copy(nu.invert()).multiply(nl);F.quaternion.copy(nl.invert()).multiply(keep)
  }
  function point(i,set){ // an arm, told which way each half of it should go
+  if(set)set=[...set.slice(0,6),set[6]||0]
   let w=armHeld[i]+=((set?1:0)-armHeld[i])*.16;if(set)armWas[i]=armWas[i]?armWas[i].map((v,k)=>mix(v,set[k],armHeld[i]<.3?1:.3)):[...set];if(w<.01||!armWas[i]){armWas[i]=null;return}
   let s=armWas[i],[u,l,f]=S.armBones[i];find(u);let qu=turned.clone();find(parent[u]);let qp=turned.clone(),nu=pq().setFromUnitVectors(_v.copy(bones[l].position).applyQuaternion(qu).normalize(),_w.set(s[0],s[1],s[2]).normalize()).multiply(qu),to=qp.invert().multiply(nu)
   let ql=nu.clone().multiply(bones[l].quaternion),nl=pq().setFromUnitVectors(_v.copy(bones[f].position).applyQuaternion(ql).normalize(),_w.set(s[3],s[4],s[5]).normalize()).multiply(ql);bones[u].quaternion.slerp(to,w);bones[l].quaternion.slerp(nu.invert().multiply(nl),w)
+  if(s[6])bones[f].quaternion.multiply(_s.setFromAxisAngle(_v.setFromMatrixColumn(S.palm[i],2),s[6]*w)) // and which way up the hand is
  }
  root.pose=(t,v,running=false,ground=null,runMix=Number(running),idleClock=t)=>{
   v=clamp01(v);runMix=clamp01(runMix);const phase=((t/TAU)%1+1)%1,dt=lastClock===null?1:Math.min(.1,Math.max(0,idleClock-lastClock)),first=lastClock===null;lastClock=idleClock
@@ -152,6 +156,8 @@ function character(id,age=22){
   // Kerbs, slopes and steps: down to the lower foot, and bend the other knee
   let feet=S.legs.map((L,i)=>{let p=find(L[2]).clone(),want=ground?ground(i,p.z*inner,p.x*inner)/inner:0;want=Math.max(-.3,Math.min(.3,want));step[i]+=(want-step[i])*(first||!root.easy?1:1-Math.exp(-dt*16));return p}),drop=Math.min(0,step[0],step[1])
   if(step[0]||step[1]||fit[1]>.002||fit[2]>.002){bones[0].position.y+=drop;feet.forEach((p,i)=>{p.y+=step[i]+fit[1+i];reach(S.legs[i],p,_c.set((i*2-1)*.12,.1,1))})}
+  // Crouching down, or sat on something low: the hips go down and back, and the feet stay where they are
+  let q=root.squat;if(q){let F=S.legs.map(L=>find(L[2]).clone());bones[0].position.y-=q.down*S.hip;bones[0].position.z-=(q.back||0)*S.hip;nudge('Spine1',q.lean||0,0,0);nudge('Neck',-(q.lean||0)*.8,0,0);S.legs.forEach((L,i)=>{let p=F[i];p.z+=(q.feet||0)*S.hip;reach(L,p,_c.set((i*2-1)*(q.knees??.35),.35,1))})}
   root.gait={phase,running,v,runMix,length:root.gaitLength(runMix),step}
   for(let i=0;i<2;i++)point(i,root.arms&&root.arms[i])
   let to=root.look||[0,0];for(let i=0;i<2;i++)lookAt[i]+=(to[i]-lookAt[i])*(1-Math.exp(-dt*9));if(Math.abs(lookAt[0])+Math.abs(lookAt[1])>.004){nudge('Neck',lookAt[1]*.35,lookAt[0]*.35,0);nudge('Head',lookAt[1]*.65,lookAt[0]*.65,0)}

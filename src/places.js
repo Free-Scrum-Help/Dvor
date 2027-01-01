@@ -39,15 +39,16 @@ function refreshStreet(x,z){
  })
  let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))
  for(let j=0;j<Math.min(9,sorted.length);j++){
- let [a,b,c,d,L]=sorted[j],id=1+(j*7+Math.abs(Math.floor(a)))%14,g=character(id,id==2?12:25)
+ let [a,b,c,d,L]=sorted[j],n=j*7+Math.abs(Math.floor(a)),id=profile==='story'&&state.chapter<10?8+n%7:1+n%14,g=character(id,id==2?12:25)
  street.add(g);let blob=shadow(street,0,0);walkers.push({g,blob,a,b,c,d,L,id})
  }
 }
 function animateStreet(t){
- for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening();ring.material.color.setHex(active?0xffb129:0x9eece1)}
+ for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&!acting()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening()&&!acting();ring.material.color.setHex(active?0xffb129:0x9eece1)}
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
+ g.visible=blob.visible=!film||dist(g.position.x-px,g.position.z-pz)>8&&dist(g.position.x-camera.position.x,g.position.z-camera.position.z)>7;if(!g.visible)continue
  groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g),0,t)
  }
 }

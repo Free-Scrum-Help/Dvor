@@ -5,5 +5,5 @@ Nobody here is a real person speaking. Every voice is made by a computer, with t
 | What | Where it comes from | Licence |
 | --- | --- | --- |
 | How the lines are acted | [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) by Kyutai, run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Who Anya, Kirill, Pasha, Viktor and the neighbour start from | Speakers from the [CSTR VCTK Corpus 0.92](https://doi.org/10.7488/ds/2645) by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, as voiced by [Piper](https://github.com/OHF-Voice/piper1-gpl)'s `en_GB-vctk-medium`. Changed: mixed, and made smaller, older or rougher | CC BY 4.0 |
-| Who Sasha, Mum and Anya's gran start from | British voices from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad. Changed the same way | Apache 2.0 |
+| Who Anya, Misha, Kirill, Pasha, Viktor, the neighbour, the driver and the girl with the washing line start from | Speakers from the [CSTR VCTK Corpus 0.92](https://doi.org/10.7488/ds/2645) by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh, as voiced by [Piper](https://github.com/OHF-Voice/piper1-gpl)'s `en_GB-vctk-medium`. Changed: mixed, and made smaller, older or rougher | CC BY 4.0 |
+| Who Sasha (at ten and at thirty-six), Mum, Anya's gran, Mytnik and the little boy start from | British voices from [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad. Changed the same way | Apache 2.0 |

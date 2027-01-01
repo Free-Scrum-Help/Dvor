@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.4** · Single-player 3D browser game set in Orsha. At ten, Sasha has eleven minutes to get home with Mum's keys. Two older boys have strung a rope across the courtyard. At thirty-six, Sasha owns the land beneath it.
+**Playable beta 0.5** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -30,6 +30,18 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Act 1 is a story (0.5)
+
+![Act 1](docs/act-1.jpg)
+
+The opening in 2026 and the first ten chapters are played and filmed out in the yard, and everybody speaks, in English. Every time you get past the man at the gate there's another gate behind him. Your answers come back: who you let onto the pitch, what you did with a ruble you found, whether you signed your name.
+
+- `src/actone.js` is the chapters, one part after another. `src/scene.js` is what they're made with: bringing people in, walking, following, things to do, black screens with words on, and the notebook. If you wander off, or close the game, you start again from the part you were on.
+- `src/lines.js` is everything anybody says. The subtitles come from it, and so do the voices.
+- The dots on the ground find their own way round hedges, walls and parked cars.
+- The notebook in the journal has names and promises in it, and no numbers.
+- Act 2 isn't written yet. After chapter 10 the chapters are the old ones, and they don't know about any of this.
 
 ## Real people and Orsha's own buildings (0.4)
 
@@ -87,7 +99,7 @@ The story follows Sasha from age 10 to 36. There are 100 narrative chapters acro
 - Save and restore story choices, partially completed room tasks, room position, money, assets, jobs, and company progress. The prior Orsha save schema is supported.
 - New photographic-style facade atlas, gabled roofs on suitable small footprints, better sky and lighting, water texture, detailed interior furniture and spatial game sound effects.
 
-The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. Only chapter 1 is voiced so far. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
+The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. Act 1 is voiced, in English. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
 
 On desktop, hold Shift to run. On mobile, push the stick all the way. Walking and running use distance-matched, grounded foot placement. 
 
@@ -95,7 +107,7 @@ On desktop, hold Shift to run. On mobile, push the stick all the way. Walking an
 
 Run `python3 build.py` after editing the source. Commit both generated HTML files. Python 3.12 is sufficient for the web and standalone builds. The base geographical database, generated routes and models are included.
 
-- `src/orsha.js` builds the arch and its lighting. `src/rope.js` is chapter 1, and `src/talk.js` is how people talk.
+- `src/orsha.js` builds the arch and its lighting. `src/rope.js` is chapter 1, `src/actone.js` is the opening and chapters 2 to 10, and `src/talk.js` is how people talk.
 - `src/city.js` builds the neighbourhood meshes and collision tests. `src/places.js` supplies entrances, furniture, pedestrians and props.
 - `src/game.js`, `src/beta.js`, `src/motion.js` and `src/ui.js` handle jobs, decisions, routes, saves, controls and menus.
 - `src/story.py`, `assets/clues.txt` and `assets/side-clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.

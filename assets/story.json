@@ -26,11 +26,11 @@
    "age": 10,
    "v": 1,
    "title": "A window opens",
-   "brief": "Anya saw everything from upstairs. She is scared to come down alone.",
-   "task": "Collect two cups of tea",
+   "brief": "Anya has seen everything from upstairs, and she’s writing it all down.",
+   "task": "Count who pays",
    "choices": [
-    "Walk her home",
-    "Ask her to draw a safe route"
+    "Help Anya with her list",
+    "Keep out of it"
    ],
    "puzzle": {
     "prompt": "Anya points up. “My gran’s diabetic. The cups with sugar have a line on the lid.”",
@@ -47,11 +47,11 @@
    "age": 10,
    "v": 3,
    "title": "Chalk line",
-   "brief": "The boys moved the goalposts to keep little kids off the pitch.",
-   "task": "Mark the old touchline",
+   "brief": "The boys have moved the goalposts to keep the little ones off the pitch.",
+   "task": "Get three goals past Pasha",
    "choices": [
-    "Invite both sides",
-    "Reserve it for your block"
+    "The pitch is for everybody",
+    "Our block plays first"
    ],
    "puzzle": {
     "prompt": "Rain erased everything except two parallel marks exactly six paces apart. The goal must sit halfway.",
@@ -68,11 +68,11 @@
    "age": 10,
    "v": 4,
    "title": "Exact change",
-   "brief": "Your lunch money is missing. A cashier found coins under the freezer.",
-   "task": "Check the receipt",
+   "brief": "Kirill takes the money somewhere every day at five. Find out where.",
+   "task": "Follow Kirill",
    "choices": [
-    "Return the extra coin",
-    "Keep it for tomorrow"
+    "Leave the ruble where he’ll find it",
+    "Keep the ruble"
    ],
    "puzzle": {
     "prompt": "You paid five rubles for a bun costing two and a juice costing one. How much was yours?",
@@ -89,11 +89,11 @@
    "age": 10,
    "v": 2,
    "title": "Bent wheel",
-   "brief": "Misha fled the arch on his scooter and buckled a wheel.",
-   "task": "Straighten the rim",
+   "brief": "Somebody’s wrecked Misha’s scooter, and he won’t say who.",
+   "task": "Mend the wheel",
    "choices": [
-    "Fix it together",
-    "Ask Viktor for a quick fix"
+    "Tell him it’s all right",
+    "Ask why he gave your name"
    ],
    "puzzle": {
     "prompt": "The tyre holds air. The rim swings sideways once every turn. What should you mark first?",
@@ -110,11 +110,11 @@
    "age": 10,
    "v": 0,
    "title": "Three knocks",
-   "brief": "Anya suggests a signal for anyone trapped outside.",
-   "task": "Test the kitchen window latch",
+   "brief": "You need a signal for anybody stuck outside.",
+   "task": "Teach three knocks",
    "choices": [
     "Teach the whole stairwell",
-    "Keep it between friends"
+    "Keep it between the three of you"
    ],
    "puzzle": {
     "prompt": "Two knocks mean the lift is coming. Three mean wait for a friend. You are alone at the entrance.",
@@ -131,11 +131,11 @@
    "age": 10,
    "v": 5,
    "title": "A blank form",
-   "brief": "The caretaker needs a written account before he can intervene.",
-   "task": "Find a clean report sheet",
+   "brief": "Viktor can’t go to the police with what he thinks. He needs somebody who saw it.",
+   "task": "Write down what you saw",
    "choices": [
-    "Sign your own name",
-    "Submit it anonymously"
+    "Sign your name",
+    "Leave your name off"
    ],
    "puzzle": {
     "prompt": "You saw a rope across the arch. Someone said money was stolen but you never saw it. What can you confirm?",
@@ -152,11 +152,11 @@
    "age": 10,
    "v": 1,
    "title": "An empty chair",
-   "brief": "One of the older boys sits alone after closing. He recognises you.",
-   "task": "Bring over the forgotten scarf",
+   "brief": "Nobody’s at the arch tonight, and they’ve left their chair behind.",
+   "task": "Find out where Kirill is",
    "choices": [
-    "Ask what happened",
-    "Leave the scarf and go"
+    "Give Kirill two rubles",
+    "Tell him to use one of ours"
    ],
    "puzzle": {
     "prompt": "The owner described a green scarf with a white repair on one end.",
@@ -173,11 +173,11 @@
    "age": 10,
    "v": 3,
    "title": "Two captains",
-   "brief": "Misha wants a team where nobody gets picked last.",
-   "task": "Set out coloured bibs",
+   "brief": "Everybody walks through at once. They can’t stop you all.",
+   "task": "Get everybody to the arch",
    "choices": [
-    "Let Misha pick first",
-    "Appoint yourself captain"
+    "Misha goes first",
+    "You go first"
    ],
    "puzzle": {
     "prompt": "Four players turn up for each side and two more arrive. How many bibs per team now?",
@@ -194,11 +194,11 @@
    "age": 10,
    "v": 0,
    "title": "Eleven minutes",
-   "brief": "Mum has an early shift again. A younger child waits at the arch.",
-   "task": "Collect the spare umbrella",
+   "brief": "The door of the white car’s open. Mum leaves for work in eleven minutes.",
+   "task": "Tell Mum",
    "choices": [
-    "Escort the child",
-    "Ask Anya to cover"
+    "Take the ruble",
+    "Don’t take the ruble"
    ],
    "puzzle": {
     "prompt": "The walk takes eight minutes. A lift ride takes two. How much of your eleven-minute window remains?",

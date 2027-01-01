@@ -131,6 +131,8 @@ WHO = dict(
     oleg=dict(body='M13', head='M13', wear=None),
     rita=dict(body='F05', head='F05', wear=None),
     mum=dict(body='F09', head='F09', wear=plain('#4A5268', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), big=1),
+    mytnik=dict(body='M03', head='M08', wear=plain('#1B1B1E', '#202124', '#141414', y=.62, keep=.45, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 335))) & ~((t.ax > t.at['L Hand'][0] - .07) & (t.q[..., 0] < 45) & (t.q[..., 1] > .18) & (t.L > .3))), big=1),
+    linegirl=dict(body='FC01', head='FC01', wear=girl('#B58A2C', '#D8D2C2'), hair='#8C6A40', face=dict(wide=.99, jaw=.96, nose=.75, chin=.004), big=1),
     gran=dict(body='F14', head='BF02', wear=plain('#6E3440', '#2E2A2C', y=.83), hair='#A9A6A2', fair=2, old=1.15, wide=3.2, big=1),
 )
 def movements():

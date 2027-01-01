@@ -1,11 +1,11 @@
 const $=s=>document.querySelector(s),panel=$('#panel'),shade=$('#shade'),key='dvor.orsha.beta1',dist=Math.hypot
-const initial=()=>({chapter:0,intro:0,evening:false,step:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null,works:{},staff:0,upgrade:0,turnover:0,profit:0,orders:0,arch:'',ways:[],seen:false,ownsCar:false,car:null,roomSave:null})
+const initial=()=>({chapter:0,intro:0,evening:false,step:0,beat:0,kept:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null,works:{},staff:0,upgrade:0,turnover:0,profit:0,orders:0,arch:'',ways:[],seen:false,ownsCar:false,car:null,roomSave:null})
 let profile='story';const saveKey=()=>key+(profile==='sandbox'?'.sandbox':'')
 let state=initial(),px=0,pz=0,yaw=0,pitch=.31,indoors=-1,last=[0,0],actor,buddy,shadowA=shadow(actors,0,0),shadowB=shadow(actors,0,0),clock=0,stride=0,keys={},action=null,mini=null,toastId,saveOK=true
 const touchy=matchMedia('(pointer:coarse)').matches
 const actNames=['The arch','Away games','Market day','The workshop','Borrowed ice','Left luggage','Twelve keys','The takeover','Cold storage','Right of way']
 function current(){return chap[profile==='sandbox'?99:Math.min(state.chapter,99)]}
-function destination(){if(delivery)return delivery.v;if(finale())return events[Math.floor(state.chapter/10)][0];return state.active>=0?(state.stage?extra[state.active].v:extra[state.active].start):!state.roam&&state.chapter<100?current().v:-1}
+function destination(){if(delivery)return delivery.v;if(acting())return -1;if(finale())return events[Math.floor(state.chapter/10)][0];return state.active>=0?(state.stage?extra[state.active].v:extra[state.active].start):!state.roam&&state.chapter<100?current().v:-1}
 function save(){state.roomSave=indoors>=0?[indoors,px,pz,yaw]:null;try{localStorage.setItem(saveKey(),JSON.stringify(state))}catch{saveOK=false}}
 function toast(msg){clearTimeout(toastId);$('#flash').textContent=msg;$('#flash').hidden=false;toastId=setTimeout(()=>$('#flash').hidden=true,3000)}
 function modal(html,wide=false){keys={};panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
@@ -13,9 +13,9 @@ function closePanel(){shade.hidden=true;panel.classList.remove("cover","speech")
 function btn(label,fn,cls='',parent=panel){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.appendChild(b);return b}
 function header(title,sub='ДВОР  /  ORSHA'){return '<small>'+sub+'</small><h1>'+title+'</h1>'}
 function hud(){
- document.body.classList.toggle('rope',opening())
+ document.body.classList.toggle('rope',opening());document.body.classList.toggle('story',acting())
  let v=destination(),q=state.active>=0?extra[state.active]:current(),d=state.active>=0?'Side quest '+q.id:state.roam||state.chapter>=100?'Free roam':'Chapter '+(state.chapter+1)+' / 100 · Age '+q.age
- $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?'Get home before Mum leaves':finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
+ $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0||acting()?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?'Get home before Mum leaves':acting()?stage.goals[0]?.text||'':finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
  $('#modeBtn').textContent=profile==='sandbox'?'Campaign R':state.roam?'Story R':'Roam R';if(driving)$('#card').insertAdjacentHTML('beforeend','<small>'+Math.round(Math.abs(carSpeed)*3.6)+' km/h</small>')
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
@@ -23,7 +23,7 @@ function recast(){
  dismiss(actor);dismiss(buddy)
  actor=character(current().age<19?0:15,current().age);actor.easy=true;actors.add(actor)
  buddy=null
- if(state.buddy>0){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
+ if(state.buddy>0&&!acting()){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
  shadowB.visible=!!buddy
 }
 function outside(x,z,angle=0){
@@ -36,7 +36,7 @@ function go(v){
  if(delivery)return toast("Finish or cancel the timed run first");if(driving&&!exitCar())return
  let [x,z,a,b]=P.venues[v];outside(x+a*4,z+b*4,Math.atan2(-a,b))
 }
-function travel(){if(opening())return toast('Get home first. Mum’s waiting for her keys.');if(delivery)return toast('Finish the delivery on foot or cancel it in City life');let v=destination();if(v>=0)go(v);else mapMenu()}
+function travel(){if(opening())return toast('Get home first. Mum’s waiting for her keys.');if(acting())return stageTravel();if(delivery)return toast('Finish the delivery on foot or cancel it in City life');let v=destination();if(v>=0)go(v);else mapMenu()}
 function enter(v){
  if(driving)return toast("Stop and exit your car first")
  if(delivery){if(v===delivery.v&&clock<=delivery.end){let pay=28+10*(state.sites||[]).length;state.money+=pay;state.runs=(state.runs||0)+1;earnBusiness("courier");delivery=null;save();toast('Delivered · +'+pay+' BYN');hud();return}else return toast('Deliver to '+venueNames[delivery.v]+' first')}
@@ -48,7 +48,7 @@ function enter(v){
 function leave(){outside(...state.pos)}
 function toggle(){if(profile==='sandbox')return switchProfile('story');if(delivery)return toast('Cancel the run in City life first');endPractice();state.roam=!state.roam;parkJob();closePanel();toast(state.roam?'Free roam · Chapter saved':'Story resumed')}
 function finishChoice(j){
- let n=state.chapter,q=current(),a=Math.floor(n/10)
+ let n=state.chapter,q=current(),a=Math.floor(n/10);stage.n=-1
  state.trust+=j?-1:2;state.power+=j?2:1
  state.money+=Math.round((a<5?1:10**(a-4))*(j?1.6:1))
  state.decisions.push(j)
@@ -57,7 +57,8 @@ function finishChoice(j){
  if(recruit&&(!j||n===1)&&!state.team.includes(recruit)){state.team.push(recruit);state.buddy=recruit;msg+=cast[recruit]+' joined your circle. '}
  if(n===50&&state.team.includes(4)){state.money+=100;msg+='Lera’s ledger secures a 100 BYN advance. '}
  if(n===68&&state.team.includes(5)){state.power+=5;msg+='Kirill supplies replacement hinges. +5 influence. '}
- delete state.works[q.id];state.chapter++;state.step=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();toast(msg)
+ delete state.works[q.id];state.chapter++;state.step=state.beat=state.kept=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();if(n<10){if(n===9)actOver();return}
+ toast(msg)
  if(state.chapter==100){state.roam=true;save();ending()}
  else if(state.chapter%10===0){modal(header(actNames[a+1],'Act '+(a+2)+' · Age '+current().age)+'<p>'+current().brief+'</p>');btn('Continue on foot',closePanel);btn('Travel to next chapter',travel,'hot')}
 }

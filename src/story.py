@@ -2,15 +2,15 @@ from pathlib import Path
 import json
 # age, area, venue, title, premise, objective, two decisions
 main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for work in eleven minutes.|Find the caretaker’s spare bell|Ring for the neighbours|Take the long route
-10 01 A window opens|Anya saw everything from upstairs. She is scared to come down alone.|Collect two cups of tea|Walk her home|Ask her to draw a safe route
-10 03 Chalk line|The boys moved the goalposts to keep little kids off the pitch.|Mark the old touchline|Invite both sides|Reserve it for your block
-10 04 Exact change|Your lunch money is missing. A cashier found coins under the freezer.|Check the receipt|Return the extra coin|Keep it for tomorrow
-10 02 Bent wheel|Misha fled the arch on his scooter and buckled a wheel.|Straighten the rim|Fix it together|Ask Viktor for a quick fix
-10 00 Three knocks|Anya suggests a signal for anyone trapped outside.|Test the kitchen window latch|Teach the whole stairwell|Keep it between friends
-10 05 A blank form|The caretaker needs a written account before he can intervene.|Find a clean report sheet|Sign your own name|Submit it anonymously
-10 01 An empty chair|One of the older boys sits alone after closing. He recognises you.|Bring over the forgotten scarf|Ask what happened|Leave the scarf and go
-10 03 Two captains|Misha wants a team where nobody gets picked last.|Set out coloured bibs|Let Misha pick first|Appoint yourself captain
-10 00 Eleven minutes|Mum has an early shift again. A younger child waits at the arch.|Collect the spare umbrella|Escort the child|Ask Anya to cover
+10 01 A window opens|Anya has seen everything from upstairs, and she’s writing it all down.|Count who pays|Help Anya with her list|Keep out of it
+10 03 Chalk line|The boys have moved the goalposts to keep the little ones off the pitch.|Get three goals past Pasha|The pitch is for everybody|Our block plays first
+10 04 Exact change|Kirill takes the money somewhere every day at five. Find out where.|Follow Kirill|Leave the ruble where he’ll find it|Keep the ruble
+10 02 Bent wheel|Somebody’s wrecked Misha’s scooter, and he won’t say who.|Mend the wheel|Tell him it’s all right|Ask why he gave your name
+10 00 Three knocks|You need a signal for anybody stuck outside.|Teach three knocks|Teach the whole stairwell|Keep it between the three of you
+10 05 A blank form|Viktor can’t go to the police with what he thinks. He needs somebody who saw it.|Write down what you saw|Sign your name|Leave your name off
+10 01 An empty chair|Nobody’s at the arch tonight, and they’ve left their chair behind.|Find out where Kirill is|Give Kirill two rubles|Tell him to use one of ours
+10 03 Two captains|Everybody walks through at once. They can’t stop you all.|Get everybody to the arch|Misha goes first|You go first
+10 00 Eleven minutes|The door of the white car’s open. Mum leaves for work in eleven minutes.|Tell Mum|Take the ruble|Don’t take the ruble
 11 13 Away fixture|A team from Ranitsa accepts your challenge. Their ball leaks.|Patch the match ball|Share your spare|Insist on your own rules
 11 14 Tin of buttons|Your team has no shirts. The shop has old buttons in four colours.|Sort the buttons|Make one badge each|Sell the best badges
 11 12 The keeper|Pasha saves everything with bare hands. His gloves split weeks ago.|Stitch the palms|Give him both pairs|Hold one pair in reserve

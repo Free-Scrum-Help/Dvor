@@ -179,7 +179,7 @@ function onGuide(x,z,r){
 const laneOffset=(w,q)=>w>=9?w/4:1.66-((q?.wide||.9)-.9)*.85
 function streetCars(segments,courts,x,z){
  // The ones on the move stay as they are while there's still road for them
- traffic=traffic.filter(q=>dist(q.g.position.x-x,q.g.position.z-z)<190);let moving=new Set(traffic.map(q=>q.g));for(let g of [...fleet.children])if(!moving.has(g))fleet.remove(g)
+ traffic=traffic.filter(q=>dist(q.g.position.x-x,q.g.position.z-z)<190);let moving=new Set(traffic.map(q=>q.g));for(let g of [...fleet.children])if(!moving.has(g)&&!g.keep)fleet.remove(g)
  lanes=segments;let most=mobileGraphics?14:34,spots=[]
  // Where somebody's left one doesn't change from one visit to the next
  for(let [list,every,chance] of [[segments,17,.46],[courts,13,.55]])for(let [a,b,u,v,L,wide] of list){

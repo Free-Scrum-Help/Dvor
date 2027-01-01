@@ -11,7 +11,12 @@ with sync_playwright() as pw:
  p.get_by_text('Play story',exact=True).click()
  # Reduced test resolution keeps the keyboard traversal practical in software-rendered Chromium.
  p.evaluate('renderer.setPixelRatio(.65);renderer.shadowMap.enabled=false;resize()')
- p.wait_for_function('!!film',timeout=120000);p.keyboard.press('Escape');p.wait_for_function('rope.run',timeout=120000)
+ p.wait_for_function('!!film',timeout=120000)
+ # Once for the opening in 2026, and once for the start of chapter 1
+ for _ in range(20):
+  if p.evaluate('rope.run'):break
+  p.keyboard.press('Escape');p.wait_for_timeout(2500)
+ p.wait_for_function('rope.run',timeout=120000)
  p.evaluate('()=>{[px,pz]=spot(-8,0);yaw=Math.PI/2}')
  p.keyboard.down('Shift');p.keyboard.down('w');p.wait_for_function('px>archX-4.4',timeout=120000);p.keyboard.up('w');p.keyboard.up('Shift')
  p.keyboard.press('e');p.wait_for_function('!!answers',timeout=120000)

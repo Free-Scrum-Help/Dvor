@@ -1,7 +1,7 @@
 import base64,json
 from pathlib import Path
 def read(f):return Path(f).read_text()
-game='\n'.join(read('src/'+p+'.js') for p in ('cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','motion'))
+game='\n'.join(read('src/'+p+'.js') for p in ('cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','lines','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','scene','actone','motion'))
 voices={p.stem:str(p) for p in sorted(Path('voice').glob('*.mp3'))}
 said={k:'data:audio/mpeg;base64,'+base64.b64encode(Path(v).read_bytes()).decode() for k,v in voices.items()}
 folk={p.stem:str(p) for p in sorted(Path('people').iterdir()) if p.suffix in ('.z','.webp')}
@@ -31,6 +31,6 @@ web=read('src/index.html').split('<script>THREE_LIB')[0]
 for filename in ['assets/three.min.js','assets/earcut.min.js']:
  web+='<script src="'+filename+'"></script>\n'
 web+='<script>const voiceURLs='+json.dumps(voices)+',peopleURLs='+json.dumps({**folk,'cast':recipes})+',wallURLs='+json.dumps(walls)+',autoURLs='+json.dumps(wheeled)+',rollURLs='+json.dumps(rolled)+',railData=null,townURLs='+json.dumps(furnished)+',townData=null,groundURLs='+json.dumps(ground)+',streetData=null,photoURLs='+json.dumps(photos)+',cityDetail='+read('assets/city-detail.json')+',P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
-for js in ['cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','motion']:
+for js in ['cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','lines','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','scene','actone','motion']:
  web+=f'<script src="src/{js}.js?v=v4"></script>\n'
 Path('index.html').write_text(web+'</html>')

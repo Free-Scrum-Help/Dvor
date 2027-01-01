@@ -70,19 +70,21 @@ function updatePractice(dt){
  for(let g of landmarkGroup.children)g.visible=indoors<0&&dist(px-g.position.x,pz-g.position.z)<320
  if(!practice)return
  let p=practice,c=courtViews[p.i]
- if(clock>p.end||dist(px-c.x,pz-c.z)>55){endPractice();toast('Training finished');return}
+ if(clock>p.end||dist(px-c.x,pz-c.z)>55){let q=p.story;endPractice();if(q)q.lose();else toast('Training finished');return}
  let k=Math.sin(clock*1.65)*2.4
- c.keeper.position.set(k,.05,-10.5);c.keeper.pose(clock*7,.35,false,null,0,clock);c.keeper.rotation.y=0
+ if(p.story){let s=p.story,to=p.vz<-2?p.x+p.vx*Math.min(1.4,(p.z+10.5)/-p.vz):Math.sin(clock*1.3)*1.35,far=to-s.at;s.at=Math.max(-2.3,Math.min(2.3,s.at+Math.sign(far)*Math.min(Math.abs(far),dt*(p.vz<-2?1.75:1.9))));k=s.at}
+ if(!p.story){c.keeper.position.set(k,.05,-10.5);c.keeper.pose(clock*7,.35,false,null,0,clock);c.keeper.rotation.y=0}
  let n= Math.max(1,Math.ceil(dt/.024))
  for(let j=0;j<n;j++){
  let d=dt/n,ox=p.x,oz=p.z;p.x+=p.vx*d;p.z+=p.vz*d;p.vx*=Math.exp(-.68*d);p.vz*=Math.exp(-.68*d)
  if(Math.abs(p.x)>7.15){p.x=Math.sign(p.x)*7.15;p.vx*=-.68}
- if(p.z<-10.1&&p.z>-11.1&&Math.abs(p.x-k)<.56&&p.vz<0){p.z=-10.05;p.vz*=-.63;p.vx+=p.x>k?2:-2;toast('Saved by the keeper')}
+ if(p.z<-10.1&&p.z>-11.1&&Math.abs(p.x-k)<.56&&p.vz<0){p.z=-10.05;p.vz*=-.63;p.vx+=p.x>k?2:-2;p.story?p.story.saved():toast('Saved by the keeper')}
  if(p.z<=-11.55){
  if(Math.abs(p.x)<2.55&&p.reset<=clock){
- p.score++;signal(780,.15);if(p.score>=3){
+ p.score++;signal(780,.15);if(p.story){let q=p.story;if(p.score>=3){endPractice();return q.win()}q.scored()}
+ else if(p.score>=3){
  let first=!(state.scores||[]).includes(p.i);if(first){(state.scores??=[]).push(p.i);state.trust++}state.money+=first?18:4;endPractice();save();hud();toast('Three goals! · +'+(first?18:4)+' BYN');return
- }toast('Goal! '+p.score+' / 3');resetKick()
+ }if(!p.story)toast('Goal! '+p.score+' / 3');resetKick()
  }else{p.z=-11.35;p.vz*=-.72}
  }
  if(p.z>11.35){p.z=11.35;p.vz*=-.72}
@@ -90,9 +92,9 @@ function updatePractice(dt){
  c.ball.position.set(p.x,.27,p.z);c.ball.rotation.x+=p.vz*dt*3;c.ball.rotation.z-=p.vx*dt*3
 }
 function practicePrompt(){
- if(indoors>=0||delivery||driving||opening()||!state.roam)return null
+ if(indoors>=0||delivery||driving||opening()||!state.roam&&!practice?.story)return null
  if(practice){let p=practice,c=courtViews[p.i],near=dist(px-c.x-p.x,pz-c.z-p.z)<1.7
- return ['Training · '+p.score+'/3 · '+Math.ceil(p.end-clock)+'s'+(near?' · E kick':' · Approach the ball'),near?kickBall:null]}
+ return [(p.story?'Past Pasha · ':'Training · ')+p.score+'/3 · '+Math.ceil(p.end-clock)+'s'+(near?' · E kick':' · Approach the ball'),near?kickBall:null]}
  let index=courtViews.findIndex(c=>dist(px-c.x+5.7,pz-c.z-10.4)<2.6)
  return index>=0?['E · Start training',()=>startPractice(index)]:null
 }
