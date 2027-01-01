@@ -1,6 +1,6 @@
 # Orsha-Central reconstruction
 
-The original station model incorrectly applied a symmetric entrance to its long sides. The OSM passenger building is approximately 134.6 × 23.6 metres (way 42176429). The original mapped footprint, position, gameplay entrance and all story routes are retained. The west and east elevations were reconstructed separately from publicly visible documentary photographs; modelling dimensions, secondary roof forms, decoration and individual prop placement are estimates, not survey data. No photograph was incorporated into the textures. The stationary coaches are original fictional train props, not a reconstruction of today's timetable or particular rolling stock.
+The original station model incorrectly applied a symmetric entrance to its long sides. The OSM passenger building is approximately 134.6 × 23.6 metres (way 42176429). The original mapped footprint, position, gameplay entrance and all story routes are retained. The west and east elevations were reconstructed separately from publicly visible documentary photographs; modelling dimensions, secondary roof forms, decoration and individual prop placement are estimates, not survey data. No photograph was incorporated into the textures. The trains, and which wagons stand on which track, are invented: they follow no timetable and copy no particular rolling stock.
 
 Visual references:
 

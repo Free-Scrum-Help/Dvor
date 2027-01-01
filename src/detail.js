@@ -1,6 +1,6 @@
 // All world-space texture scales are in metres.
 const photos={},surfaces={},streetDetail=group(city),fleet=group(city)
-let skyDome,traffic=[],rain,elapsed=0
+let skyDome,rain,elapsed=0
 function tiled(name,u,v,col='#ffffff'){
  let key=[name,u,v,col].join()
  if(!surfaces[key]){
@@ -14,12 +14,9 @@ async function loadSurfaces(){
  await Promise.all(Object.entries(photoURLs).map(async([name,url])=>{
  let a=await loader.loadAsync(url);a.encoding=T.sRGBEncoding;a.anisotropy=4;a.wrapS=a.wrapT=T.RepeatWrapping;photos[name]=a
  }))
- ground.material=tiled('grass_ground',1,1,'#c7ccae');ground.material.vertexColors=true;ground.material.needsUpdate=true
- box(yard,tiled('concrete_pavement',11,1),-3,.013,0,39,.04,3.25).receiveShadow=true
- for(let side of [-1,1])box(yard,'#928778',-3,.026,side*1.69,39,.06,.13)
+ ground.material=tiled('grass_ground',1,1,'#b3c896');ground.material.vertexColors=true;ground.material.needsUpdate=true
  mats[foundationMat]=tiled('concrete_wall_004',1,1,'#e1ded4')
  mats[blankWallMat]=tiled('plastered_wall_02',1,1,'#d7cdb5')
- mats[curbMat]=tiled('concrete_pavement',1,1,'#a8a6a0')
  function roofTexture(tile){
   return texture(512,512,c=>{
    let R=seeded(tile?487:610),base=tile?'#795949':'#626c71'
@@ -31,8 +28,6 @@ async function loadSurfaces(){
  }
  mats[roofMetalMat]=new T.MeshLambertMaterial({map:roofTexture(false),side:T.DoubleSide})
  mats[roofTileMat]=new T.MeshLambertMaterial({map:roofTexture(true),side:T.DoubleSide})
- leafMat.map=photos.autumn_foliage;leafMat.alphaTest=.42;leafMat.needsUpdate=true
- barkMat.map=photos.bark_brown_01;barkMat.color.set(0xffffff);barkMat.needsUpdate=true
  mats[7]=tiled('asphalt_02',1,1,'#c4c3c5')
  mats[8]=tiled('concrete_pavement',1,1,'#eee9da')
  mats[9]=tiled('grass_ground',1,1,'#dfd6af')
@@ -69,26 +64,6 @@ async function loadSurfaces(){
  else if(m.material===mat(stone))m.material=tiled('concrete_wall_004',1,.5)
  })
 }
-const grove=group(city),branches=new T.CylinderGeometry(.5,1,1,7),twig=new T.PlaneGeometry(1,1)
-function leafAtlas(){
- return texture(512,512,c=>{
- let rand=seeded(204)
- function sprig(x,y,angle,len,w,n){
- let X=x+Math.cos(angle)*len,Y=y+Math.sin(angle)*len
- c.strokeStyle='#635742';c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
- if(n>0)for(let i=-1;i<=1;i++)sprig(X,Y,angle+i*.64+.35*(rand()-.5),len*(.57+rand()*.2),w*.59,n-1)
- if(n<=2)for(let j=0;j<22;j++){
- let a=X+rand()*48-24,b=Y+rand()*48-24
- c.fillStyle=['#fff1ba','#e5be7c','#fff5d4','#af9364','#9d813e'][Math.floor(rand()*5)]
- c.beginPath();c.ellipse(a,b,2+rand()*4,5+rand()*5,rand()*PI,0,TAU);c.fill()
- }
- }
- for(let i=-2;i<=2;i++)sprig(256,471,-PI/2+i*.297,132,7,4)
- c.globalCompositeOperation='destination-in';let fade=c.createRadialGradient(256,240,155,256,240,250);fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');c.fillStyle=fade;c.fillRect(0,0,512,512)
- })
-}
-const leafMat=new T.MeshLambertMaterial({map:leafAtlas(),side:T.DoubleSide,alphaTest:.51})
-const barkMat=new T.MeshLambertMaterial({color:0x695543})
 const solidMat=new T.MeshLambertMaterial({color:0xffffff})
 const tmpObj=new T.Object3D()
 function instance(set,x,y,z,w,h,d,ry,rx,rz,color){
@@ -102,40 +77,20 @@ function batch(parent,geo,material,rows,cast=true){
  obj.receiveShadow=true;obj.castShadow=cast;obj.frustumCulled=false;parent.add(obj)
 }
 function release(g){g.children.forEach(o=>{if(o.isInstancedMesh)o.dispose()});g.clear()}
-function landscape(wanted,x,z,trees){
- release(grove);release(streetDetail)
- let wood=[],leaves=[],facades=[],poles=[],cars=[]
- function grow(a,b,h,seed){
- if(inCourt(a,b)||inStationIsland(a,b)||dist(a-x,b-z)>330)return
- let R=seeded(seed),tone=['#f1e4c3','#b7c8a9','#e9d8b8','#d8b089','#c6bd92','#e9e0ca'][Math.floor(R()*6)]
- let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.029*h,h*.78,.031*h,0,.024,.025,'#e7ded2')
- let near=dist(a-x,b-z)<75
- for(let j=0;j<(near?12:5);j++){
- let angle=j*2.4+R()*.47,r=h*(.055+R()*.20),u=Math.sin(angle),v=Math.cos(angle),top=h*(.53+R()*.37)
- if(near&&j%2===0)instance(wood,a+u*r*.46,base+top-h*.12,b+v*r*.46,.007*h,Math.hypot(r,h*.24),.007*h,angle,Math.atan2(r,h*.24),0,'#c7b9a2')
- for(let k=0;k<2;k++)instance(leaves,a+r*u,base+top,b+r*v,h*.46,h*.48,1,angle+k*1.88,R()*.7-.35,(R()-.5)*1.3,tone)
- }
- }
- for(let [a,b,s] of trees.slice(0,260))grow(a,b,4.3+s*1.45,Math.abs(Math.floor(a*12+b*53)))
- let R=seeded(206)
- for(let j=0;j<19;j++)grow(yard.position.x+j*2.75-23,yard.position.z+(j%2?1:-1)*(6+R()*3),6+R()*5,j*1934)
- let count=0
- for(let [a,b,c,d,L] of footpaths){
- if(count>50)break
- let u=(a+c)/2+(d-b)*2.5/L,v=(b+d)/2-(c-a)*2.5/L
- if(blocked(u,v)||dist(u-yard.position.x,v-yard.position.z)<25||P.venues.some(p=>dist(p[0]-u,p[1]-v)<9))continue
- if(R()<.61){grow(u,v,5+R()*4,Math.abs(Math.round(u*53+v)));count++}
- }
+function landscape(wanted,x,z){
+ release(streetDetail)
+ let facades=[],cars=[],courts=[]
  for(let row of wanted){
  let [kind,h,p,id,l,t,r,d]=row
  if(kind==='r'&&h>=7&&id===0){
- for(let i=1;i<p.length&&cars.length<60;i++){
+ for(let i=1;i<p.length&&cars.length<110;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
- if(L<18||dist((a+u)/2-x,(b+v)/2-z)>160)continue
- cars.push([a,b,u,v,L])
+ if(L<9||dist((a+u)/2-x,(b+v)/2-z)>200)continue
+ cars.push([a,b,u,v,L,h])
  }
  }
- if(kind!='b'||row.style==='station'||stationKiosk(id)||r<x-120||l>x+120||d<z-120||t>z+120)continue
+ if(kind==='r'&&h===4&&id===0&&row.roadType==='service'&&courts.length<90)for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b);if(L>13&&dist((a+u)/2-x,(b+v)/2-z)<130)courts.push([a,b,u,v,L,h])}
+ if(kind!='b'||row.style==='station'||row.style==='kiosk'||stationKiosk(id)||r<x-120||l>x+120||d<z-120||t>z+120)continue
  let base=foundation(row),plinth=plinthHeight(row),levels=buildingLevels(row),dy=(h-plinth)/levels
  for(let i=1;i<p.length;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
@@ -162,62 +117,21 @@ function landscape(wanted,x,z,trees){
  if(row.style!=='house')block(L/2,h+.055,.05,L+.13,.16,.24,'#aaa9a1')
  if(L<4.2||dist((a+u)/2-x,(b+v)/2-z)>88)continue
  if(h>4.5&&row.style!=='garage')block(.22,(plinth+h)/2,.095,.082,h-plinth,.095,'#767a78')
- if(row.style!=='apartment'||h<6)continue
- let bays=facadeBays('apartment',L),bw=L/bays
- for(let j=0;j<bays;j++){
- let m=(j+.5)*bw
- if(dist(a+dx*m-x,b+dz*m-z)>76)continue
- for(let level=0;level<levels;level++){
- let y=plinth+level*dy
- block(m,y+.27*dy,.055,bw*.63,.075,.18,'#b5b4ab')
- if(level>0&&[1,3].includes(Math.abs(id)%6)&&j%2===1){
-  block(m,y+.14,.26,bw*.92,.14,.56,'#9b9b93')
-  for(let sign of [-1,1])block(m+sign*bw*.44,y+.48,.24,.055,.68,.48,'#a3aaab')
-  block(m,y+.77,.51,bw*.91,.06,.085,'#7b8587')
- }else if(level>0&&(j*level+id)%11===0){
-  block(m,y+.18*dy,.17,.69,.43,.29,'#c1c0b9');block(m,y+.18*dy,.322,.42,.25,.034,'#777c7b')
+ wallDetail(block,row,L,plinth,levels,dy,h,m=>dist(a+dx*m-x,b+dz*m-z)<76)
  }
+ // Chimneys along the ridge, and the lift's engine room on a tall block
+ let mx=(l+r)/2,mz=(t+d)/2,q=wallsOf(row);if(row.ridge&&q.kind!=='house'){let c=row.hip.ring,e=0;for(let i=1;i<c.length;i++)if(dist(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1])>dist(c[e+1<c.length?e+1:0][0]-c[e][0],c[e+1<c.length?e+1:0][1]-c[e][1]))e=i-1
+ let A=c[e],B=c[(e+1)%c.length],L=dist(A[0]-B[0],A[1]-B[1]),n=Math.min(6,Math.floor(L/9));for(let i=0;i<n;i++){let f=(i+.5)/n;instance(facades,A[0]+(B[0]-A[0])*f,row.ridge+.35,A[1]+(B[1]-A[1])*f,1.5,1.3,.62,-Math.atan2(B[1]-A[1],B[0]-A[0]),0,0,q.roof==='green'?'#8f8c86':'#8d5546')}}
+ else if(levels>=8){let e=0;for(let i=1;i<p.length;i++)if(dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>dist(p[e+1][0]-p[e][0],p[e+1][1]-p[e][1]))e=i-1
+ let A=p[e],B=p[e+1],L=dist(A[0]-B[0],A[1]-B[1]),dx=(B[0]-A[0])/L,dz=(B[1]-A[1])/L,s=inside((A[0]+B[0])/2-dz*3,(A[1]+B[1])/2+dx*3,p)?1:-1;for(let m=12;m<L-4;m+=25)instance(facades,A[0]+dx*m-dz*6*s,base+h+1.25,A[1]+dz*m+dx*6*s,5.4,2.5,3.6,-Math.atan2(dz,dx),0,0,'#b5b2aa')}
  }
- }
- }
- }
- batch(grove,branches,barkMat,wood);batch(grove,twig,leafMat,leaves);batch(streetDetail,cube,solidMat,facades)
- streetCars(cars);renderer.shadowMap.needsUpdate=true
-}
-function streetCars(segments){
- fleet.clear();traffic=[]
- let R=seeded(837)
- for(let i=0;i<Math.min(segments.length,21);i++){
- let [a,b,u,v,L]=segments[i],dx=(u-a)/L,dz=(v-b)/L,g=group(fleet),col=['#526173','#424246','#983d30','#aea999','#e2dfd4','#29383c','#37544e'][i%7]
- let moving=i%3===0&&L>35,offset=moving?1.54:3.02
- g.rotation.y=Math.atan2(dx,dz)
- box(g,col,0,.56,0,1.78,.5,4.23)
- box(g,col,0,.82,0,1.75,.18,4.08)
- box(g,'#202d35',0,1.145,-.24,1.57,.53,2.44)
- box(g,col,0,1.423,-.24,1.55,.087,2.39)
- for(let s of [-1,1]){
- box(g,col,s*.79,1.13,-.24,.051,.52,.09)
- box(g,'#202329',0,.4,s*2.098,1.76,.155,.105)
- for(let k of [-1,1]){
- shape(g,new T.CylinderGeometry(.32,.32,.21,12),'#212126',s*.838,.36,k*1.35,1,1,1).rotation.z=PI/2
- shape(g,new T.CylinderGeometry(.188,.188,.224,12),'#898e90',s*.844,.36,k*1.35,1,1,1).rotation.z=PI/2
- box(g,k>0?'#fff3d2':'#b81c10',s*.613,.707,k*2.12,.42,.17,.05)
- }
- }
- box(g,'#ccccbc',0,.625,2.119,.51,.116,.036)
- shadow(g,0,0,1.38).scale.set(1.35,2.56,1)
- let distance=3+R()*(L-6)
- let X=a+dx*distance-dz*offset,Z=b+dz*distance+dx*offset;g.position.set(X,terrainY(X,Z)+.048,Z)
- if(moving)traffic.push({g,a,b,dx,dz,L,distance})
- }
+ batch(streetDetail,cube,solidMat,facades)
+ streetCars(cars,courts,x,z);renderer.shadowMap.needsUpdate=true
 }
 function outsideLife(t,dt){
  if(indoors>=0)return
  skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
- for(let q of traffic){
- q.distance+=dt*7.5;if(q.distance>q.L-2)q.distance=2
- let X=q.a+q.dx*q.distance-q.dz*1.54,Z=q.b+q.dz*q.distance+q.dx*1.54;q.g.position.set(X,terrainY(X,Z)+.048,Z)
- }
+ driveTraffic(dt)
 }
 function furnishRoom(v){
  const k=v%6,n=Math.floor(v/6),m=colors[k],plank=tiled('wood_floor',3,4),wall=tiled('plastered_wall_02',3,1.2),metal='#43505a'

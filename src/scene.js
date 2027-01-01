@@ -1,0 +1,170 @@
+// Scenes. In act 1 a chapter is a few beats, one after another, out in the yard: who's there, what you have to do, and what gets said.
+// The chapters themselves are in actone.js. A beat is an async function, and everything it waits for is dropped if you wander off into
+// free roam, so coming back starts that beat again. Places are measured from the arch, like in rope.js.
+const SCENES={} // chapter number, counting from 1: [beat, beat, …]
+const stage={on:false,n:-1,beat:0,fresh:false,who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,g:null,props:null}
+function acting(){return profile==='story'&&state.chapter>0&&!!SCENES[state.chapter+1]&&!state.roam&&state.active<0&&!delivery}
+const until=test=>new Promise(done=>stage.later.push({test,done})),after=s=>{let t=clock+s;return until(()=>clock>=t||film?.skip)}
+function stageClear(){
+ for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
+ Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,far:0,g:group(city),props:group(yard)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.balcony.userData.cup=null
+ rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed');sayChapter()
+}
+function stageStart(){
+ if(film)filmCancel();stageClear();stage.on=true;stage.n=state.chapter;let beats=SCENES[state.chapter+1],first=Math.min(state.beat||0,beats.length-1);ready('c'+(state.chapter+1)+'_')
+ ;(async()=>{for(let i=first;i<beats.length;i++){stage.fresh=i===first;state.beat=stage.beat=i;stage.goals=[];stage.tick=null;save();if(stage.fresh&&!i)sayChapter(state.chapter+1);await beats[i]()}})()
+}
+// Fetch the voices and the clothes before they're wanted
+function ready(line){for(let k in LINES)if(k.startsWith(line))voice(k)}
+async function dressAhead(){if(state.chapter<10)for(let who of ['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg'])await outfitOf(who).catch(()=>{})}
+function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();setGate();hud()}
+// ---- Putting people and things in the yard
+function bring(key,id,age,x,z,a=0,o={}){
+ let p=stage.who[key],there=!!p
+ if(!p){p=stage.who[key]=character(id,age);Object.assign(p,{open:0,tread:0,key,easy:true});p.blob=shadow(stage.g,0,0);stage.g.add(p)}
+ Object.assign(p,{path:null,follow:null,arms:null,stare:'me',speed:1.5,squat:null,visible:true},o);p.blob.visible=true;if(!there||stage.fresh||o.move)place(p,x,z,a);return p
+}
+function sendOff(key){let p=stage.who[key];if(p){p.blob.parent.remove(p.blob);dismiss(p);delete stage.who[key]}}
+const towards=(x,z,u,v)=>Math.atan2(u-x,v-z)
+function stand(x,z,a){[px,pz]=spot(x,z);velocityX=velocityZ=0;if(film)film.face=a;yaw=PI-a;pitch=stage.far?.31:.17;actor.rotation.y=a}
+// Where you are when a beat starts from cold. If you've just come from the beat before, you stay where you are
+function startAt(x,z,a,night=false){state.evening=night;if(stage.fresh){outside(...spot(x,z),PI-a);pitch=.17}}
+function bringCar(kind,colour,x,z,a){
+ let X=archX+x,Z=archZ+z;for(let g of [...fleet.children])if(!g.keep&&dist(g.position.x-X,g.position.z-Z)<5.2)fleet.remove(g)
+ let g=makeAuto(kind,colour,7);g.keep=true;g.position.set(X,surfaceHeight(X,Z),Z);g.rotation.y=a;g.updateMatrixWorld(true);stage.cars.push(g);return g
+}
+const WHITE=['devyatka','#E4E2DA']
+// ---- People walking, following you, or standing about
+function walk(p,pts,speed=1.5){p.follow=null;p.arms=null;p.speed=speed;p.path=pts.map(q=>[...q]);return until(()=>!p.path)}
+function movePerson(p,dt){
+ let [a,b]=local(p)
+ if(p.path){
+  if(film?.skip){let q=p.path.at(-1);place(p,...q,towards(a,b,...q));p.path=null}
+  else if(step(p,...p.path[0],p.speed,dt)){p.path.shift();if(!p.path.length){p.path=null;p.moving=p.gone=0}}
+ }else if(p.follow){ // along the way you came, so that nobody cuts through a wall
+  let [back,side]=p.follow,T=stage.trail,i=Math.min(T.length-1,Math.round(back/.5)),q=T[i]||[px-archX,pz-archZ],r=T[Math.max(0,i-2)]||q,dx=r[0]-q[0],dz=r[1]-q[1],l=dist(dx,dz)||1,x=q[0]-dz/l*side,z=q[1]+dx/l*side,d=dist(x-a,z-b)
+  if(d>.55)step(p,x,z,Math.min(3.5,1.1+d*.9),dt);else{p.moving=p.gone=0;if(!playerMoving())faceTo(p,px-archX,pz-archZ,dt,4)}
+ }else{p.moving=p.gone=0;let s=p.stare;if(s==='me')faceTo(p,px-archX,pz-archZ,dt,5);else if(Array.isArray(s))faceTo(p,...s,dt,5);else if(typeof s==='number')turnTo(p,s,dt,5);else if(s?.position)turnTo(p,Math.atan2(s.position.x-p.position.x,s.position.z-p.position.z),dt,5)}
+ if(typeof p.act==='function')p.act(dt)
+ groundPerson(p,p.position.x,p.position.z,p.blob);p.blob.visible=p.visible;p.pose(p.tread,p.moving||0,!!p.gone,footGround(p),p.gone||0,clock)
+}
+const playerMoving=()=>dist(velocityX,velocityZ)>.15
+// Hands. [right, left], and for each which way the top half and the bottom half point: across, up, forwards
+const GIVE=[[-.15,-.6,.78,.06,.16,1,1.35],null],FOLDED=[[-.25,-.93,.25,.86,.05,.5],[.25,-.93,.25,-.86,-.05,.5]],POCKETS=[[-.28,-.95,-.12,.12,-.9,.42],[.28,-.95,-.12,-.12,-.9,.42]],KNEES=[[-.15,-.7,.7,.15,-.35,.9],[.15,-.7,.7,-.15,-.35,.9]]
+const wave=()=>[null,[.35,.7,.3,.2*Math.sin(clock*9),.98,.1]]
+// ---- What you have to do: somewhere to walk to, and perhaps something to press when you're there
+const pointer=group(city);{let r=new T.Mesh(new T.RingGeometry(.50,.62,40),new T.MeshBasicMaterial({color:0xffb53a,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-PI/2;pointer.add(r);pointer.ring=r;let c=new T.Mesh(new T.OctahedronGeometry(.15),new T.MeshBasicMaterial({color:0xffb53a}));c.scale.y=1.5;pointer.add(c);pointer.gem=c;pointer.visible=false}
+function errand(x,z,text,{use,r=use?2.3:2.6,on,mark=true,hide}={}){
+ return new Promise(done=>{stage.goals.push({x,z,text,use,r,on,mark,hide,done});stage.way=null;hud()})
+}
+function goalDone(g){stage.goals=stage.goals.filter(q=>q!==g);stage.way=null;hud();g.done()}
+function nearGoal(){let x=px-archX,z=pz-archZ;return stage.goals.filter(g=>!g.hide).sort((a,b)=>dist(a.x-x,a.z-z)-dist(b.x-x,b.z-z))[0]}
+// Finding a way across the yard, round hedges, trees and parked cars. The ground's cut into squares, and it remembers which are clear.
+const PACE_=.7,squares=new Map()
+function clearAt(x,z){
+ let i=Math.round(x/PACE_),k=Math.round(z/PACE_),id=i*8192+k,v=squares.get(id),X=archX+i*PACE_,Z=archZ+k*PACE_
+ if(v===undefined){v=!(townSolid(X,Z,.55)||yardSolid(X,Z)||gateShut(X,Z)||blocked(X,Z)||blocked(X+.28,Z)||blocked(X-.28,Z)||blocked(X,Z+.28)||blocked(X,Z-.28));squares.set(id,v)}
+ return v&&!carAt(X,Z,.3)
+}
+function clearLine(a,b,u,v){let d=dist(u-a,v-b),n=Math.ceil(d/.35)||1;for(let i=1;i<n;i++)if(!clearAt(a+(u-a)*i/n,b+(v-b)*i/n))return false;return true}
+function routeTo(a,b,u,v){ // the corners to turn at, from one place to the other
+ if(clearLine(a,b,u,v))return [[a,b],[u,v]]
+ let R=q=>Math.round(q/PACE_),s=[R(a),R(b)],e=[R(u),R(v)],id=(i,k)=>i*8192+k,end=id(...e),g=new Map([[id(...s),0]]),from=new Map(),heap=[[0,...s]],done=new Set(),far=(i,k)=>{let x=Math.abs(i-e[0]),z=Math.abs(k-e[1]);return Math.max(x,z)+.414*Math.min(x,z)}
+ let push=n=>{let i=heap.length;heap.push(n);while(i){let p=i-1>>1;if(heap[p][0]<=n[0])break;heap[i]=heap[p];i=p}heap[i]=n},pop=()=>{let t=heap[0],n=heap.pop();if(heap.length){let i=0;for(;;){let c=2*i+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=n[0])break;heap[i]=heap[c];i=c}heap[i]=n}return t}
+ for(let tries=0;heap.length&&tries<26000;tries++){
+  let [,i,k]=pop(),at=id(i,k);if(done.has(at))continue;done.add(at);if(at===end)break
+  for(let x=-1;x<2;x++)for(let z=-1;z<2;z++){if(!x&&!z)continue;let n=id(i+x,k+z);if(done.has(n)||n!==end&&!clearAt((i+x)*PACE_,(k+z)*PACE_)||x&&z&&!(clearAt((i+x)*PACE_,k*PACE_)&&clearAt(i*PACE_,(k+z)*PACE_)))continue;let d=g.get(at)+(x&&z?1.414:1);if(d<(g.get(n)??Infinity)){g.set(n,d);from.set(n,[i,k]);push([d+far(i+x,k+z),i+x,k+z])}}
+ }
+ if(!from.has(end))return [[a,b],[u,v]];let line=[[u,v]];for(let q=from.get(end);q;q=from.get(id(...q)))line.unshift([q[0]*PACE_,q[1]*PACE_]);line[0]=[a,b]
+ let out=[line[0]];for(let i=0;i<line.length-1;){let j=line.length-1;while(j>i+1&&!clearLine(...line[i],...line[j]))j--;out.push(line[j]);i=j}return out
+}
+function wayTo(g){
+ let N=routeTo(px-archX,pz-archZ,g.x,g.z),out=[];for(let i=1;i<N.length;i++){let [a,b]=N[i-1],[u,v]=N[i],d=dist(u-a,v-b),m=Math.ceil(d/1.5)||1;for(let j=i>1?1:0;j<=m;j++)out.push([a+(u-a)*j/m,b+(v-b)*j/m])}
+ return {g,path:out,at:clock}
+}
+function stagePrompt(){
+ action=null;guide.visible=trail.visible=false;let g=nearGoal(),x=px-archX,z=pz-archZ,msg='',pin='';$('#keys').hidden=true
+ if(stage.clock){$('#clock').innerHTML='<b>'+stage.clock()+'</b> min<small>until Mum leaves</small>';$('#clock').classList.remove('late')}
+ if(practice?.story){let [m,a]=practicePrompt();action=a;showHint(m);$('#pin').hidden=true;pointer.visible=false;return}
+ pointer.visible=!!g&&!film&&g.mark
+ if(g&&!film&&!bell){
+  let d=dist(g.x-x,g.z-z),X=archX+g.x,Z=archZ+g.z;if(!stage.way||stage.way.g!==g)stage.way=wayTo(g)
+  let W=stage.way.path,near=Infinity,i=0;W.forEach(([a,b],k)=>{let e=dist(a-x,b-z);if(e<near+.5){near=Math.min(near,e);i=k}});if(near>5&&clock>stage.way.at+1.5)stage.way=null
+  let left=near;for(let k=i+1;k<W.length;k++)left+=dist(W[k][0]-W[k-1][0],W[k][1]-W[k-1][1])
+  pin=arrow(Math.atan2(g.x-x,z-g.z)-yaw)+' '+metres(d<3?d:left)+' · '+g.text
+  if(g.mark){let y=surfaceHeight(X,Z);pointer.position.set(X,y,Z);pointer.ring.position.y=.05;pointer.gem.position.y=2.15+.08*Math.sin(clock*3);pointer.gem.rotation.y=clock*1.5
+   trail.visible=true;beads.forEach((b,k)=>{let q=W[i+k+1];b.visible=!!q&&i+k+1<W.length-1;if(b.visible)b.position.set(archX+q[0],terrainY(archX+q[0],archZ+q[1])+.14,archZ+q[1])})}
+  for(let q of stage.goals)if(q.use&&dist(q.x-x,q.z-z)<q.r){msg='E · '+(typeof q.use==='function'?q.use():q.use);action=()=>q.on?q.on(q):goalDone(q);break}
+ }
+ if(stage.say&&!msg&&!film)msg=stage.say
+ showHint(msg);$('#pin').textContent=pin;$('#pin').hidden=!pin
+}
+// F takes you most of the way there, if there's somewhere to go
+function stageTravel(){
+ let g=nearGoal();if(film||practice||!g||!g.mark)return toast('You’ll have to walk this one')
+ let W=(stage.way?.g===g?stage.way:wayTo(g)).path,q=W.filter(([a,b])=>dist(a-g.x,b-g.z)>=3).at(-1)||W[0];stand(...q,towards(...q,g.x,g.z));stage.trail=[]
+}
+// ---- Every frame
+function stageFrame(dt){
+ filmActor(dt);let x=px-archX,z=pz-archZ,t=stage.trail;if(!t.length||dist(t[0][0]-x,t[0][1]-z)>.5){t.unshift([x,z]);if(t.length>60)t.pop()}
+ setGate();let r=stage.rope
+ if(r){let K=stage.who.kirill,P=stage.who.pasha;r.down+=((r.up?0:1)-r.down)*(1-Math.exp(-(r.up?4:7)*dt));if(r.up)for(let p of [K,P])if(!p.path)p.holding=true}
+ stageLife(dt,x,z)
+ rope.gear.visible=!!r;if(r){let K=stage.who.kirill,P=stage.who.pasha,a=handOf(K,1),b=handOf(P,0),k=Math.min(1,r.down);lineOfRope(r.dropped?a.lerp(high(-1.9,.08,-1.1),k):a,r.dropped?b.lerp(high(-1.6,.08,1.25),k):b,.1+.5*k)}
+ for(let p of [rope.cast.anya,rope.cast.gran,rope.twin])if(p?.visible&&p.parent===rope.balcony){let s=p.stare??[-1.7,0];if(typeof s!=='number'){let [u,v]=s==='me'?[x,z]:s;s=Math.max(-1.2,Math.min(1.2,Math.atan2(u-BALCONY[0],v-BALCONY[1])-rope.balcony.rotation.y))}turnTo(p,s,dt,6);p.pose(0,0,false,null,0,clock)}
+ // With a crowd behind you, whoever's right in front of the camera gets out of the way
+ for(let p of Object.values(stage.who))p.children[0].visible=!!film||!stage.far||camera.position.distanceTo(p.position)>2.4
+ if(!film)for(let g of [...stage.goals])if(!g.use&&dist(g.x-x,g.z-z)<g.r)goalDone(g)
+}
+function stageLife(dt,x,z){
+ let r=stage.rope;for(let p of Object.values(stage.who)){if(p.holding){if(r?.up&&!p.path){p.stare=null;hold(p,dt)}else{p.holding=false;p.arms=null}}movePerson(p,dt)}
+ if(stage.tick)stage.tick(dt,x,z);for(let w of stage.later.filter(w=>w.test())){stage.later.splice(stage.later.indexOf(w),1);w.done()}
+}
+function setGate(){let shut=opening()||acting();gate.forEach((g,i)=>g.rotation.y=(i?-1:1)*(shut?0:1)*1.62);gate.lock.visible=shut}
+// What only stops you in act 1: the gate, and the rope while both ends are held
+function stageSolid(x,z){return acting()&&(gateShut(x,z)||!!stage.rope&&stage.rope.down<.5&&x-archX>-2.35&&x-archX<-1.1&&Math.abs(z-archZ)<1.75)}
+// ---- Filming two people talking
+function squareUp(p,d=1.55){
+ let [a,b]=local(p),x=px-archX,z=pz-archZ,n=dist(x-a,z-b);if(n<.05){x=a+Math.sin(p.rotation.y);z=b+Math.cos(p.rotation.y);n=1}let u=a+(x-a)/n*d,v=b+(z-b)/n*d;stand(u,v,towards(u,v,a,b));p.rotation.y=towards(a,b,u,v)
+}
+// From one side of whoever's talking, wherever there's room for a camera
+function bothOf(p,q=actor,{back=2.7,up=1.45,secs=8,look=1.15}={}){
+ let a=p.position,b=q===actor?{x:px,z:pz}:q.position,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,dx=b.x-a.x,dz=b.z-a.z,l=dist(dx,dz)||1,best=null
+ for(let s of [1,-1]){let far=back;for(let n=.5;n<=back+.3;n+=.2){let x=mx-dz/l*n*s,z=mz+dx/l*n*s;if(yardSolid(x,z)||blocked(x,z)||townSolid(x,z)||carAt(x,z)){far=n-.4;break}}if(!best||far>best[1]+.2)best=[s,far]}
+ let [s,far]=best,at=(n,k)=>{let x=mx-dz/l*n*s+dx/l*k,z=mz+dx/l*n*s+dz/l*k;return new T.Vector3(x,terrainY(x,z)+up,z)},y=terrainY(mx,mz);return shotFrom(at(far,.45),at(far*.93,.1),new T.Vector3(mx,y+look,mz),secs)
+}
+const shotOn=(p,side=.42,back=1.45)=>shotOf(p,{side,back})
+function lens(f=59){camera.fov=f;camera.updateProjectionMatrix()}
+// ---- Black, with words on it or not
+const blackBox=$('#black')
+function dark(on=true,big='',small=''){document.body.classList.toggle('dark',on);if(on)blackBox.innerHTML=(small?'<small>'+small+'</small>':'')+(big?'<h1>'+big+'</h1>':'')}
+async function caption(big,small='',secs=2.6){dark(true,big,small);if(!film?.skip)await new Promise(done=>waits.push({at:clock+secs,done,tap:true}));blackBox.innerHTML=''}
+function sayChapter(n){let t=$('#chapter');t.className='';t.innerHTML=n?'<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1>':'';if(n){void t.offsetWidth;t.className='on';t.onanimationend=()=>t.className=''}}
+// Somebody speaking while you're still walking about. It doesn't hold anything up.
+function shout(p,id,far=0){if(!film)say(p,id,{far:far||(p?.position?dist(px-p.position.x,pz-p.position.z)*.6:0)})}
+// ---- Sitting somebody down for a word, and the answers
+async function reply(options){return pick(options)}
+// ---- The notebook: names, what they did and what was promised. Never numbers.
+function pages(d=state.decisions,n=state.chapter){
+ let way={paid:'I paid them one ruble.',gran:'I got them in trouble with Anya’s gran.',ball:'I got past by kicking Pasha a ball.',hole:'I got past through the hole in the fence.',long:'I went the long way round.',dash:'I ran straight past them.',late:'I was late, and Mum missed her bus.'}[state.arch]||'',paid=state.arch==='paid',L=[]
+ let add=(c,who,a,b=a)=>{if(n>=c)L.push([c,who,d[c-1]?b:a])}
+ add(1,'Kirill and Pasha','They’ve put a rope across the arch. '+way);add(1,'Mytnik','The money’s for him. I don’t know who he is.')
+ add(2,'Anya','She writes down everyone who pays. I promised I’d help her.','She writes down everyone who pays. I asked her to keep my name out of it.');add(2,'Mum','Her name’s underlined on the list. Nobody will tell me why.')
+ add(3,'Misha','I told him everybody can play. He ran to tell the little ones.','I told him our block plays first. He said that’s what Pasha said.');add(3,'A man','He’s got a white car. He clapped when I scored.')
+ add(4,'Kirill','He dropped a ruble and I left it where he’d find it.','He dropped a ruble and I kept it. He was one short because of me.');add(4,'The man in the garage','He asked Kirill what my name was. He knows it now.')
+ add(5,'Misha','He told the man it was all my idea. I said it was all right. He’s promised never to do it again.','He told the man it was all my idea. I haven’t said it’s all right.')
+ add(6,'The whole stairwell','Three knocks, and any of them will open the door.');if(n>=6&&d[5])L[L.length-1]=[6,'Anya and Misha','Three knocks. Only the three of us know.']
+ add(7,'Viktor','He asked me to write down what I saw. I signed it.','He asked me to write down what I saw. I left my name off.');add(7,'The police','Somebody there gave it away.')
+ add(8,'Kirill','He was two rubles short and I gave him two. He says he won’t forget it.','He was two rubles short. I told him to use one of ours.');add(8,'Mytnik','There are nine arches. He only ever asks about mine.')
+ add(9,'Misha','I picked him to go first. Nobody ever had.','I went first. He said of course, it was my idea.')
+ add(10,'Gleb','He’s Mytnik. '+(paid?'He gave me my ruble back.':'He gave me a ruble, and he says I owe him one.'));add(10,'Mum','She dropped her cup when I said his name.')
+ return L
+}
+const pageOf=([,who,text])=>'<p class=note><b>'+who+'</b> '+text+'</p>'
+// ---- The end of a chapter: what you wrote down, and what's next
+function chapterOver(j=0){
+ let n=state.chapter+1;lens();filmEnd();stage.goals=[];document.body.classList.remove('dark')
+ modal('<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1><div class=paper>'+pages([...state.decisions,j],n).filter(q=>q[0]===n).map(pageOf).join('')+'</div>')
+ btn(n===10?'The end of act 1':'Next: '+chap[n].title,()=>finishChoice(j),'hot');btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
+ return new Promise(()=>{})
+}

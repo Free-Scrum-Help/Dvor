@@ -15,7 +15,7 @@ const shadowMat=new T.MeshBasicMaterial({map:texture(64,64,c=>{let g=c.createRad
 const disc=new T.CircleGeometry(1,24)
 function shadow(g,x,z,size=.45){let a=shape(g,disc,shadowMat,x,.08,z,size,size*.64,1);a.rotation.x=-PI/2;return a}
 function refreshStreet(x,z){
- for(let m of markers){m.ring.geometry.dispose();m.ring.material.dispose()}street.clear();markers=[];walkers=[]
+ for(let m of markers){m.ring.geometry.dispose();m.ring.material.dispose()}for(let w of walkers)dismiss(w.g);street.clear();markers=[];walkers=[]
  P.venues.forEach(([u,v,dx,dz,id],i)=>{
  if(Math.hypot(x-u,z-v)>330)return
  let g=group(street,u,terrainY(u,v),v);g.rotation.y=Math.atan2(dx,dz)
@@ -34,25 +34,26 @@ function refreshStreet(x,z){
  label(g,signs[i%6],0,2.32,1.18,colors[i%6],2.42)
  }
  let tag=label(g,venueNames[i],0,3.37,1.2,'#102e38',3.5)
- let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(terrainY(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.10,1.85,1,1,1);ring.rotation.x=PI/2
+ let ring=shape(g,new T.RingGeometry(.82,.9,36),new T.MeshBasicMaterial({color:0xf1bd55,side:T.DoubleSide}),0,Math.max(surfaceHeight(u+dx*1.85,v+dz*1.85),renderedTerrainY(u+dx*1.85,v+dz*1.85))-g.position.y+.06,1.85,1,1,1);ring.rotation.x=PI/2
  markers.push({tag,i,ring})
  })
  let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))
  for(let j=0;j<Math.min(9,sorted.length);j++){
- let [a,b,c,d,L]=sorted[j],id=1+(j*7+Math.abs(Math.floor(a)))%14,g=character(id,id==2?12:25)
+ let [a,b,c,d,L]=sorted[j],n=j*7+Math.abs(Math.floor(a)),id=profile==='story'&&state.chapter<10?8+n%7:1+n%14,g=character(id,id==2?12:25)
  street.add(g);let blob=shadow(street,0,0);walkers.push({g,blob,a,b,c,d,L,id})
  }
 }
 function animateStreet(t){
- for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27;ring.material.color.setHex(active?0xffb129:0x9eece1)}
+ for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&!acting()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening()&&!acting();ring.material.color.setHex(active?0xffb129:0x9eece1)}
  for(let {g,blob,a,b,c,d,L,id} of walkers){
  let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
  g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
- groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g))
+ g.visible=blob.visible=!film||dist(g.position.x-px,g.position.z-pz)>8&&dist(g.position.x-camera.position.x,g.position.z-camera.position.z)>7;if(!g.visible)continue
+ groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g),0,t)
  }
 }
 function buildRoom(v){
- furniture.clear();roomObstacles=[];if(P.venues[v][4]===42176429){buildStationRoom();return}let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
+ dismiss(shopkeeper); furniture.clear();roomObstacles=[];if(P.venues[v][4]===42176429){buildStationRoom();return}let k=v%6,c=colors[k],wood=['#a16c47','#b97d54','#825b42'][Math.floor(v/6)%3],wall=['#efe4cf','#d5e1df','#e2dbcd'][v%3]
  let put=(color,x,y,z,w,h,d)=>box(furniture,color,x,y,z,w,h,d)
  function solid(color,x,y,z,w,h,d){roomObstacles.push([x,z,w/2+.28,d/2+.28]);return put(color,x,y,z,w,h,d)}
  put(wood,0,-.08,0,11,.16,12)
@@ -114,15 +115,10 @@ function addStreetLife(x,z){
  let benches=[]
  for(let [a,b,c,d,L] of footpaths.slice(0,48)){
  let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
- if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
- let g=group(street,u,terrainY(u,v)+.06,v);g.rotation.y=Math.atan2(b-d,c-a)
- if(benches.length%2){
+ if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<22)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
+ if(onPaving(u,v,.55)||postNear(u,v,1.2)||townSolid(u,v,.8))continue
+ let g=group(street,u,terrainY(u,v)+Math.max(0,underfoot(u,v).y-.03),v);g.rotation.y=Math.atan2(b-d,c-a)
  box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)
- }else{
- for(let i=0;i<4;i++)box(g,'#976241',0,.49,-.21+i*.14,1.98,.08,.12)
- for(let s of [-1,1]){box(g,'#384246',s*.72,.255,0,.119,.51,.5);box(g,'#384246',s*.72,.66,-.235,.075,.64,.065)}
- box(g,'#865536',0,.85,-.24,1.99,.22,.1)
- }
  benches.push([u,v]);if(benches.length==12)break
  }
  for(let j=0;j<11;j++){
@@ -130,7 +126,7 @@ function addStreetLife(x,z){
  if(Math.hypot(a-x,b-z)>160)continue
  let X=a+u*5.7-v*1.05,Z=b+v*5.7+u*1.05
  if(blocked(X,Z)){X=a+u*5.9;Z=b+v*5.9}
- let g=group(street,X,terrainY(X,Z)+.1,Z)
+ let g=group(street,X,surfaceHeight(X,Z)-.01,Z)
  box(g,'#263c43',0,.48,0,.16,.96,.16);box(g,'#d28038',0,1.18,0,.75,.58,.24);label(g,'POSTCARD',0,1.86,0,'#84482f',1.8)
  special.push({g,j,X,Z})
  }

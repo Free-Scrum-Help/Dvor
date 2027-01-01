@@ -1,0 +1,177 @@
+"""Makes people/ from Microsoft Rocketbox avatars (MIT). The movements are Rocketbox's too, as already packed for Krysha.
+
+  git clone https://github.com/microsoft/Microsoft-Rocketbox /tmp/k/rb
+  pip install bpy opencv-python-headless pillow numpy
+  ROCKETBOX=/tmp/k/rb KRYSHA=../krysha python tools/people/bake.py [who ...]
+
+A person is a body and a head, each a shape shared by whoever has it, then that person's own colours. The colour of the hands
+is worked out here so that they match the face. people/cast.json says who is made of what."""
+import gzip, json, os, sys, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rb import *; from pack import *
+import cv2
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../people'); KRYSHA = os.environ.get('KRYSHA', '/home/claude/krysha')
+KIND = {'M': 'Adults/Male_Adult_', 'F': 'Adults/Female_Adult_', 'BM': 'Professions/Business_Male_', 'BF': 'Professions/Business_Female_', 'MC': 'Children/Male_Child_', 'FC': 'Children/Female_Child_'}
+path = lambda k: KIND[k[:-2]] + k[-2:]
+def tex(k, what):
+    f = [x for x in sorted(glob.glob(f'{R}Avatars/{path(k)}/Textures/*_{what}.tga'), key=len) if 'm156' not in x]; return np.asarray(Image.open(f[0]).convert('RGBA' if what == 'opacity_color' else 'RGB')).astype(np.float32) / 255
+def where(part, n):
+    """For every dot of a texture, where on the body it lands (metres)"""
+    m = np.zeros((n, n, 3), np.float32); hit = np.zeros((n, n), np.uint8); uv = np.column_stack([part['uv'][:, 0] * n, (1 - part['uv'][:, 1]) * n])
+    for t in part['tri']:
+        a, b, c = uv[t]; x0, y0 = np.maximum(np.floor(np.minimum(np.minimum(a, b), c)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 2, n)
+        if x1 <= x0 or y1 <= y0: continue
+        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); d = (b[1]-c[1])*(a[0]-c[0]) + (c[0]-b[0])*(a[1]-c[1])
+        if abs(d) < 1e-9: continue
+        u = ((b[1]-c[1])*(X-c[0]) + (c[0]-b[0])*(Y-c[1])) / d; v = ((c[1]-a[1])*(X-c[0]) + (a[0]-c[0])*(Y-c[1])) / d; w = 1 - u - v; k = (u > -.08) & (v > -.08) & (w > -.08); P = part['pos'][t]; m[y0:y1, x0:x1][k] = (u[..., None]*P[0] + v[..., None]*P[1] + w[..., None]*P[2])[k]; hit[y0:y1, x0:x1][k] = 1
+    return m, hit > 0
+lum = lambda a: a[..., :3] @ np.array([.3, .59, .11], np.float32)
+hsv = lambda a: cv2.cvtColor(a.astype(np.float32), cv2.COLOR_RGB2HSV)
+soft = lambda m, s=1.2: cv2.GaussianBlur(m.astype(np.float32), (0, 0), s)
+blend = lambda a, b, m: a * (1 - m[..., None]) + b * m[..., None]
+C = lambda h: np.array([int(h[i:i+2], 16) / 255 for i in (1, 3, 5)], np.float32)
+def dye(a, m, col, keep=.85):
+    """Another colour, with the folds and the weave it had"""
+    L = lum(a); mu = max(float(np.median(L[m])), 1e-3); return blend(a, np.clip((np.clip(L / mu, 0, 3) ** keep)[..., None] * C(col), 0, 1), soft(m))
+lin = lambda c: np.where(c <= .04045, c / 12.92, ((np.clip(c, 0, 9) + .055) / 1.055) ** 2.4)
+srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 0, 9) ** (1 / 2.4) - .055)
+def patch(a, m, r=6):
+    """Takes a print or a label off, and lets the cloth close over it"""
+    s = 1024; b = cv2.inpaint(cv2.resize((np.clip(a, 0, 1) * 255).astype(np.uint8), (s, s)), cv2.resize(m.astype(np.uint8), (s, s), interpolation=0), r, cv2.INPAINT_TELEA); return blend(a, cv2.resize(b, a.shape[:2]).astype(np.float32) / 255, soft(m, 3))
+def save(a, name, size, q=84, **o):
+    im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).resize((size, size), Image.LANCZOS); im.save(f'{OUT}/{name}.webp', quality=q, method=6, **o)
+BARE = ('M16', 'M11', 'M01', 'M20', 'M06', 'F01', 'F08', 'F13', 'F17')   # short sleeves
+class Avatar:
+    def __init__(s, k):
+        s.k = k; s.bones, s.parts = avatar(path(k)); s.at = {b['name'][6:]: b['world'][:3, 3] for b in s.bones}; s.eye = s.at['LEye']
+    def cloth(s):
+        s.c = tex(s.k, 'body_color'); s.P, s.hit = where(s.parts['body'], s.c.shape[0]); s.q = hsv(s.c); s.L = lum(s.c); s.x, s.y, s.z = (s.P[..., i] for i in range(3)); s.ax = np.abs(s.x); w = s.at['L Hand']; tone = (s.q[..., 0] < 42) & (s.q[..., 1] > .15) & (s.q[..., 1] < .78) & (s.L > .16)
+        cuff = s.hit & (s.ax > w[0] - .05) & (s.ax < w[0] - .025) & (np.abs(s.y - w[1] - .03) < .12); sleeve = np.median(s.c[cuff], 0) if cuff.any() and s.k not in BARE else np.array([9, 9, 9.]); wide = .022 if s.k[0] != 'M' or s.k in BARE else -.002
+        s.hand = s.hit & (s.ax > w[0] - wide) & (np.abs(s.y - w[1]) < .22) & tone & (np.abs(s.c - sleeve).sum(-1) > .16); s.hand = cv2.morphologyEx(s.hand.astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9))); s.hand = cv2.morphologyEx(s.hand, cv2.MORPH_CLOSE, np.ones((25, 25))) > 0
+        s.skin = s.hit & tone & (s.hand | (s.k in BARE) & (s.ax > s.at['L UpperArm'][0] + .03) & (s.q[..., 1] < .62) & (s.L > .3) | (s.y > s.at['Neck'][1] - .12) & (s.ax < .12) & (s.q[..., 1] < .62) & (s.q[..., 1] > .27) & (s.L > .5) | (s.y < s.at['L Calf'][1] + .12) & (s.y > .12) & (s.q[..., 1] < .62) & (s.L > .3) & (s.k in ('F12', 'F15'))); s.shoe = s.hit & (s.y < .105); return s
+    def tone(s):
+        c = tex(s.k, 'head_color'); P, h = where(s.parts['head'], c.shape[0]); e = s.eye; m = h & (np.abs(np.abs(P[..., 0]) - .038) < .014) & (np.abs(P[..., 1] - e[1] + .040) < .014) & (P[..., 2] > e[2] - .05); return lin(np.median(c[m], 0))
+def write(name, part_of, parts, extra):
+    arr = {}; meta = dict(name=name, parts={}, **extra)
+    
+    for k, g in parts.items():
+        p, lo, sz = q16(g['pos']); uv = np.column_stack([g['uv'][:, 0], 1 - g['uv'][:, 1]]); ulo = uv.min(0); us = np.maximum(uv.max(0) - ulo, 1e-6); w8 = np.round(g['bw'] * 255); w8[:, 0] += 255 - w8.sum(1); meta['parts'][k] = dict(lo=lo, size=sz, ulo=ulo.tolist(), us=us.tolist())
+        arr[k+'.pos'] = np.column_stack([p, np.zeros(len(p), np.uint16)]); arr[k+'.nor'] = n8(g['nor']); arr[k+'.uv'] = np.round((uv - ulo) / us * 65535).astype(np.uint16); arr[k+'.bi'] = g['bi'].astype(np.uint8); arr[k+'.bw'] = w8.astype(np.uint8); arr[k+'.tri'] = g['tri'].astype(np.uint16)
+    tmp = f'{OUT}/{name}.bin'; pack(tmp, meta, arr); squeeze(tmp)
+def squeeze(tmp):
+    """Every column of numbers as steps from the one before, a byte at a time, then zipped: about two fifths of the size"""
+    sys.path.insert(0, os.path.join(KRYSHA, 'tools/models')); import importlib.util as u; m = u.spec_from_file_location('sq', os.path.join(KRYSHA, 'tools/models/squeeze.py')); q = u.module_from_spec(m); m.loader.exec_module(q); import zlib
+    d = zlib.decompress(q.squeeze(open(tmp, 'rb').read())); open(tmp[:-4] + '.z', 'wb').write(gzip.compress(d, 9, mtime=0)); os.remove(tmp)
+def reshape(V, e, wide=1., jaw=1., nose=1., chin=0., brow=0.):
+    """Somebody else's face out of the same one: broader, a different nose, a longer chin"""
+    V = V.copy(); x, y, z = V.T; dy = y - e[1]; low = np.clip((-dy - .02) / .05, 0, 1) * np.clip((dy + .17) / .04, 0, 1); f = wide + (jaw - 1) * low * np.clip((z - e[2] + .09) / .05, 0, 1); V[:, 0] *= 1 + (f - 1) * np.clip((dy + .16) / .05, 0, 1)
+    n = np.exp(-(x / .017) ** 2 - ((dy + .030) / .022) ** 2) * (z > e[2]); V[:, 2] += n * (nose - 1) * .022; V[:, 0] *= 1 + n * (nose - 1) * .6; c = np.exp(-(x / .035) ** 2 - ((dy + .108) / .025) ** 2) * (z > e[2] - .05); V[:, 1] -= c * chin; V[:, 2] += c * chin * .5; b = np.exp(-((np.abs(x) - .03) / .03) ** 2 - ((dy - .022) / .014) ** 2) * (z > e[2]); V[:, 2] += b * brow; return V
+def hair_of(a, c, P, hit, fair):
+    """Which dots of the head are hair. On a dark head it's the dark ones; on a fair one it's the yellower ones"""
+    q = hsv(cv2.GaussianBlur(c, (0, 0), 1.5)); L = lum(cv2.GaussianBlur(c, (0, 0), 1.2)); e = a.eye; dy = P[..., 1] - e[1]; x = np.abs(P[..., 0]); front = P[..., 2] > e[2] - .055
+    ears = (x > .058) & (np.abs(dy + .012) < .042) & (np.abs(P[..., 2] - e[2] + .082) < .030); behind = P[..., 2] < e[2] - .062
+    if fair == 2: return cv2.GaussianBlur((np.clip((q[..., 0] - 24) / 5, 0, 1) * (dy > -.14) * ~(front & (x < .055) & (dy < .005)) * hit).astype(np.float32), (0, 0), 4)
+    if fair:   # above the line her hair starts at, and where there are strands to see
+        line = np.interp(x, [0, .03, .05, .065, .075], [.055, .044, .024, -.006, -.03]); g = lum(c); hf = cv2.GaussianBlur(np.abs(g - cv2.GaussianBlur(g, (0, 0), 4)), (0, 0), 6); w = np.clip((dy - line + .004) / .010, 0, 1); w = np.where(dy - line < .014, w * np.clip((hf - .006) / .008, 0, 1), w); w = np.where(behind, (dy > -.105) * 1., w) * ~ears * (dy > -.12); return cv2.GaussianBlur((w * hit).astype(np.float32), (0, 0), 5)
+    w = np.clip((.40 - L) / .16, 0, 1) * (dy > -.12) * ~(front & (x < .056) & (dy < .029)); brow = front & (x > .008) & (x < .056) & (dy > .008) & (dy < .031); w = np.maximum(w, brow * np.clip((.45 - L) / .2, 0, 1) * .55); back = behind & (dy > -.03) & (L < .5); return cv2.GaussianBlur(np.maximum(w, back * 1.) * hit, (0, 0), 1.2)
+def tint(c, w, col, k=.8, most=1.7):
+    L = lum(c); mu = max(float(np.median(L[w > .5])), 1e-3); return blend(c, np.clip(np.clip((L / mu) ** k, 0, most)[..., None] * C(col), 0, 1), w)
+def winters(c, k, H, P, hit, amount=1.):
+    """Sixty-odd winters, borrowed from the face of an older man and laid on somebody else's"""
+    F = Avatar(k); o = tex(k, 'head_color'); Q, h = where(F.parts['head'], o.shape[0]); e = F.eye; m = h & (Q[..., 2] > .02) & (np.abs(Q[..., 0]) < .13) & (np.abs(Q[..., 1] - e[1]) < .16); r = 700; u = ((Q[..., 0][m] / .26 + .5) * (r-1)).astype(int); v = ((.5 - (Q[..., 1][m] - e[1]) / .32) * (r-1)).astype(int); a = np.zeros((r, r)); w = a.copy(); np.add.at(a, (v, u), lum(o)[m]); np.add.at(w, (v, u), 1); K = cv2.GaussianBlur(w, (0, 0), 1.2); a = cv2.GaussianBlur(a, (0, 0), 1.2) / np.maximum(K, 1e-3); D = np.clip(a - cv2.GaussianBlur(a, (0, 0), 16), -.10, .06); D[K < .02] = 0
+    E = H.eye; lip = lambda A: A.at['MBottomLip'][1]; km = (e[1] - lip(F)) / (E[1] - lip(H)); kx = e[0] / E[0]; d = cv2.remap(D.astype(np.float32), ((P[..., 0] * kx / .26 + .5) * (r-1)).astype(np.float32), ((.5 - (P[..., 1] - E[1]) * km / .32) * (r-1)).astype(np.float32), cv2.INTER_LINEAR, borderValue=0); q = hsv(c); skin = hit & (P[..., 2] > E[2] - .05) & (q[..., 0] < 32) & (lum(c) > .35)
+    far = np.hypot(P[..., 0] / .058, (P[..., 1] - E[1] + .022) / .080); g = soft(skin, 5) * np.clip(1.7 - far * 1.1, 0, 1); eyes = np.hypot((np.abs(P[..., 0]) - .032) / .022, (P[..., 1] - E[1]) / .012); lips = np.hypot(P[..., 0] / .030, (P[..., 1] - lip(H) - .006) / .015); return np.clip(c + (d * amount * g * np.clip(eyes - .8, 0, 1) * np.clip(lips - .9, 0, 1))[..., None], 0, 1)
+
+# ── Clothes: what to do to the colours that came with the body ──
+def plain(col, legs=None, shoes=None, y=None, logo=None, keep=.85, only=None):
+    def f(t):
+        c = t.c; line = y or t.at['Pelvis'][1] + .02; top = t.hit & (t.y > line) & ~t.skin & ~t.hand
+        if only: top &= only(t)
+        if logo is not None: print_ = logo(t) & t.hit; print_ = cv2.dilate(cv2.morphologyEx(print_.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25))), np.ones((9, 9))) > 0; c = patch(c, print_); top = cv2.dilate((top | print_).astype(np.uint8), np.ones((3, 3))) > 0 if only else top
+        c = dye(c, top, col, keep) if col else c; low = t.hit & (t.y <= t.at['Pelvis'][1] + .02) & ~top & ~t.shoe & ~t.skin & ~t.hand & (t.ax < .3)
+        if legs: c = dye(c, low, legs, .8)
+        if shoes: c = dye(c, t.shoe, shoes, .6)
+        return c
+    return f
+def tracksuit(col, stripe='#E9E8E2'):
+    def f(t):
+        red = (t.q[..., 1] > .42) & ((t.q[..., 0] < 18) | (t.q[..., 0] > 342)) & (t.y > .8) & t.hit & ~t.hand; low = t.hit & (t.y < .93) & ~t.shoe & (t.ax < .33) & ~red; return dye(dye(t.c, red, col), low, col, .8)
+    return f
+blue = lambda t: (t.q[..., 0] > 185) & (t.q[..., 0] < 235) & (t.q[..., 1] > .55)
+def inside(m, k=81):   # what's printed on it: whatever that colour goes all the way round
+    s = cv2.resize(m.astype(np.uint8), (1024, 1024), interpolation=0); f = cv2.morphologyEx(s, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))); return cv2.resize(cv2.dilate(((f > 0) & (s == 0)).astype(np.uint8), np.ones((5, 5))), m.shape[::-1], interpolation=0) > 0
+boyprint = lambda t: (inside(blue(t) & t.hit) | (t.L > 1.28 * np.median(t.L[blue(t) & t.hit]))) & (t.y > .85) & (t.y < 1.135) & (t.ax < .105) & (t.z > 0) & t.hit
+pinks = lambda t: (t.q[..., 0] > 280) | (t.q[..., 0] < 12) & (t.q[..., 1] > .3)
+girlprint = lambda t: inside(pinks(t) & (t.q[..., 1] > .85) & t.hit, 41) & (t.y < .90) & (t.y > .68) & (t.z > .01) & (t.ax < .16)
+girl = lambda col, sleeves=None: (lambda t: (lambda c: dye(c, t.hit & (t.y > t.at['Pelvis'][1]) & (t.q[..., 1] < .15) & ~t.skin & ~t.hand & (t.ax > .1), sleeves, .8) if sleeves else c)(dye(patch(t.c, girlprint(t)), t.hit & (t.y > .5) & (pinks(t) & (t.q[..., 1] > .4) | girlprint(t)) & ~t.hand, col)))
+# who: body, head, clothes, then: hair, the face, how sharp the pictures are
+WHO = dict(
+    sasha_kid=dict(body='MC01', head='MC01', wear=plain('#8F3A26', None, '#4A4C50', logo=boyprint, y=.52, only=blue), big=1),
+    sasha_teen=dict(body='M06', head='M01', wear=plain('#8C3825', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340))), big=1),
+    sasha=dict(body='M07', head='M01', wear=None, big=1),
+    sasha_boss=dict(body='BM01', head='BM01', wear=None, big=1),
+    anya_kid=dict(body='FC01', head='FC01', wear=girl('#2B6562'), big=1),
+    anya=dict(body='F01', head='F01', wear=plain('#2F6B67', only=lambda t: pinks(t)), big=1),
+    misha_kid=dict(body='MC01', head='MC01', wear=plain('#96722F', '#55524A', '#3E3A34', logo=boyprint, y=.52, only=blue), hair='#7A5836', face=dict(wide=1.045, jaw=1.09, nose=1.35, chin=-.004), big=1),
+    boy=dict(body='MC01', head='MC01', wear=plain('#465741', '#3C4048', '#24272C', logo=boyprint, y=.52, only=blue), hair='#7E6844', face=dict(wide=.97, jaw=.95, nose=.85, chin=.006)),
+    misha=dict(body='M16', head='M06', wear=plain('#8F6D31', logo=lambda t: (t.y > 1.05) & (t.y < 1.42) & (t.ax < .14) & (t.z > 0) & (t.q[..., 1] > .55))),
+    viktor=dict(body='M05', head='M05', wear=None, big=1),
+    girl=dict(body='FC01', head='FC01', wear=girl('#8A4A44', '#CFC6B4'), hair='#4A2A1C', face=dict(wide=1.03, jaw=1.06, nose=1.3)),
+    girl2=dict(body='FC01', head='FC01', wear=girl('#5C4C72'), hair='#7A5230', face=dict(wide=.97, jaw=.94, nose=.8, chin=.005)),
+    lera=dict(body='F12', head='F12', wear=None),
+    kirill=dict(body='M10', head='M11', wear=tracksuit('#1E283E'), big=1),
+    dasha=dict(body='F13', head='F13', wear=None),
+    pasha=dict(body='M20', head='M16', wear=plain('#36503F', '#39404E'), big=1),
+    nina=dict(body='F07', head='F07', wear=None),
+    ilya=dict(body='M17', head='M20', wear=None),
+    yana=dict(body='F14', head='F14', wear=None),
+    andrei=dict(body='BM06', head='BM06', wear=None),
+    zoya=dict(body='F15', head='F15', wear=None),
+    oleg=dict(body='M13', head='M13', wear=None),
+    rita=dict(body='F05', head='F05', wear=None),
+    mum=dict(body='F09', head='F09', wear=plain('#4A5268', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), big=1),
+    mytnik=dict(body='M03', head='M08', wear=plain('#1B1B1E', '#202124', '#141414', y=.62, keep=.45, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 335))) & ~((t.ax > t.at['L Hand'][0] - .07) & (t.q[..., 0] < 45) & (t.q[..., 1] > .18) & (t.L > .3))), big=1),
+    linegirl=dict(body='FC01', head='FC01', wear=girl('#B58A2C', '#D8D2C2'), hair='#8C6A40', face=dict(wide=.99, jaw=.96, nose=.75, chin=.004), big=1),
+    gran=dict(body='F14', head='BF02', wear=plain('#6E3440', '#2E2A2C', y=.83), hair='#A9A6A2', fair=2, old=1.15, wide=3.2, big=1),
+)
+def movements():
+    """Only the ones Dvor uses, out of Krysha's, which are Rocketbox's own recordings"""
+    import struct; b = open(f'{KRYSHA}/models/moves.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4+n]); D = dict(int16=np.int16, float32=np.float32); keep = 'idle idle2 look shift wait cool hurry walk slow jog run fidle fidle2 fwait fslow fstroll fwalk frun talk talk2 relaxed ftalk ftalk2 shrug'.split(); arr = {}
+    for k in keep:
+        for s in ('.q', '.p'): t, at, c, w = h['arrays'][k+s]; arr[k+s] = np.frombuffer(b, D[t], c, 4 + n + at).reshape(-1, w)
+    rigs = {}
+    for r, k in dict(M='M01', F='F01', MC='MC01', FC='FC01').items():   # everybody's skeleton comes along, so a person can stand there before their clothes arrive
+        a = Avatar(k); W = [q['world'] for q in a.bones]; rigs[r] = [dict(n=q['name'][6:], p=q['parent']) for q in a.bones]; arr['rig.' + r] = np.array([(np.linalg.inv(W[q['parent']]) @ q['world'] if q['parent'] >= 0 else q['world']).T.ravel() for q in a.bones], np.float32)
+    assert all(rigs[r] == rigs['M'] for r in rigs), 'skeletons differ'
+    pack(f'{OUT}/moves.bin', dict(bones=h['bones'], all=rigs['M'], clips={k: h['clips'][k] for k in keep}), arr); squeeze(f'{OUT}/moves.bin')
+def make(who, d, shapes):
+    b, h = d['body'], d['head']; ref = dict(body='b-' + b, head='h-' + (who if d.get('face') else h)); big = d.get('big'); S = 1024
+    B = shapes.setdefault(b, None) or Avatar(b); shapes[b] = B; H = shapes.get(h) or Avatar(h); shapes[h] = H
+    if ('b', b) not in shapes: shapes['b', b] = 1; write('b-' + b, B, dict(body=B.parts['body']), {}); save(tex(b, 'body_normal'), f'b-{b}-n', 1024 if big else 512, 72)
+    t = B.cloth(); c = d['wear'](t) if d['wear'] else t.c
+    if b != h: m = lin(np.median(t.c[t.hand], 0)); k = np.clip(H.tone() / m, .4, 2.5); c = blend(c, srgb(lin(c) * k * .96).astype(np.float32), soft(t.skin | t.hand, 2)); print('  hands', np.round(k, 2))
+    save(c, f'{who}-b', S if big else 512, 82)
+    parts = dict(head=dict(H.parts['head'])); hc = tex(h, 'head_color'); hn = ref['head']
+    if 'opacity' in H.parts: parts['hair'] = dict(H.parts['opacity'])
+    if d.get('face'):
+        for k in parts: parts[k]['pos'] = reshape(parts[k]['pos'], H.eye, **d['face'])
+    if d.get('hair'):
+        P, hit = where(H.parts['head'], hc.shape[0]); fair = d.get('fair', h.startswith('F')); m = hair_of(H, hc, P, hit, fair); hc = tint(hc, m, d['hair'], .35 if d.get('old') else .8 if fair else .45)
+        if d.get('old'): hc = winters(hc, 'BM07', H, P, hit, d['old']); hc = blend(hc, lum(hc)[..., None] * np.array([1.05, .98, .94], np.float32), soft(hit & (m < .3) & (P[..., 1] > H.eye[1] - .2), 3) * .22)
+    if ('h', hn) not in shapes: shapes['h', hn] = 1; write(hn, H, parts, dict(eye=[round(float(v), 4) for v in H.eye]))
+    if ('n', h) not in shapes: shapes['n', h] = 1; save(tex(h, 'head_normal'), f'h-{h}-n', S if big else 512, 76)
+    if d.get('wide'): ref['wide'] = d['wide']
+    ref['bump'] = f'h-{h}-n'; save(hc, f'{who}-h', S if big else 512, 86)
+    if 'hair' in parts:
+        ref['hair'] = f'h-{h}-hair'
+        if ('r', h) not in shapes: shapes['r', h] = 1; o = tex(h, 'opacity_color'); L = lum(o); o[..., :3] = np.clip((L / np.median(L[o[..., 3] > .5]))[..., None] ** (.3 if d.get('old') else .8) * C(d['hair']), 0, 1) if d.get('hair') else o[..., :3]; save(o, ref['hair'], 512, 80, alpha_quality=40)
+    if any('glass' in x for x in H.parts): g = next(x for x in H.parts if 'glass' in x); parts['glasses'] = H.parts[g]
+    return ref
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); f = f'{OUT}/cast.json'; J = json.load(open(f)) if os.path.exists(f) else {}; shapes = {}; want = sys.argv[1:]
+    if not want or 'moves' in want: movements()
+    for who, d in WHO.items():
+        if want and who not in want: continue
+        print(who, flush=True); J[who] = make(who, d, shapes)
+    json.dump(J, open(f, 'w'), separators=(',', ':')); print(sum(os.path.getsize(x) for x in glob.glob(OUT + '/*')) // 1024, 'KB', len(os.listdir(OUT)), 'files')

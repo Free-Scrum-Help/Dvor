@@ -11,7 +11,15 @@ python tests/smoke.py
 
 Set DVOR_CHROME to a local Chromium executable if needed. Tests use ephemeral browser contexts. The smoke test writes tests/encounter.png.
 
-The web check probes walking segments, entrances, central room aisles, exit prompts, transport arrivals, both opening branches and save restoration. It directly positions the player in most scenes and uses known answers to exercise story and errand transitions. It does not walk every mission or cover every choice combination. The standalone check uses keyboard movement and dialogue controls in the actual opening.
+The web check probes walking segments, entrances, central room aisles, exit prompts, transport arrivals, and save restoration, and picking chapter 1 up again after a reload. It directly positions the player in most scenes and uses known answers to exercise story and errand transitions. It does not walk every mission or cover every choice combination. The standalone check walks up to Kirill and pays him with the keyboard.
+
+## Chapter 1
+
+`python tests/chapter1.py` plays it every way there is, with the same keys and buttons you'd use: paying, the buttons by the door, the ball, the hole in the fence, the long way round, being caught, Viktor stepping in, and being late. Give it a folder and it saves pictures.
+
+## Act 1
+
+`python tests/act1.py` plays chapters 2 to 10 with the same keys and buttons, once with each set of answers, and checks that every line has a voice. Then it comes back to every part of every chapter, and tries getting it wrong: losing the match, going off on the map, knocking badly, losing Kirill. Give it a folder and it saves pictures, and then `4,9` for only those chapters.
 
 ## Beta 0.2.0 release checks
 
@@ -30,3 +38,9 @@ The gait regression now tests the actual CPU-deformed mesh throughout complete h
 ## Beta 0.3.2 building regression
 
 Run `python tests/facades.py` to audit every mapped building footprint, including slopes, and actual generated window-bearing wall vertices at several locations. It also checks the foundation mesh and foliage/terrain materials.
+
+## Streets
+
+Run `python tests/streets.py` to hold the height feet use up against the ground that's drawn, at 5,000 spots round each of nine places, two of them railway, and to check that no grass grows out of a pavement, no lamp post stands in a path or on a track, no car is parked across a crossing and no wagon stands inside another.
+
+Run `python tests/town.py` after changing anything about what stands in the streets. It puts up every bench, tree and fence in the city at once, and checks that none of them is in a road or a path, in front of a door, on a track, or on the way the game guides you along.
