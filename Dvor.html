@@ -8299,7 +8299,7 @@ function stageClear(){
  if(stageRoom)leaveRoom();endGame();endSneak();wearing=''
  for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.balcony.userData.cup=null
- rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving');marketMood();sayChapter()
+ rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving');$('#serve')?.replaceChildren();marketMood();sayChapter()
 }
 function stageStart(){
  if(film)filmCancel();stageClear();stage.on=true;stage.n=sceneKey();let quest=questing(),beats=quest?QUESTS[state.quest].beats:SCENES[state.chapter+1],first=quest?0:Math.min(state.beat||0,beats.length-1);ready(quest?'q_'+QUESTS[state.quest].key+'_':'c'+(state.chapter+1)+'_')
