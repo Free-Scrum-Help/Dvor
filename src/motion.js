@@ -121,20 +121,22 @@ function frame(now){
  let running=isRunning()
  runBlend+=((running?1:0)-runBlend)*(1-Math.exp(-11*dt))
  if(runBlend<.001)runBlend=0;if(runBlend>.999)runBlend=1
- let speed=playerSpeed(false)+(playerSpeed(true)-playerSpeed(false))*runBlend,mag=dist(f,r)||1
+ // Ice: you get going slowly, you stop slowly, and you bounce off the sides
+ let slip=!!stageRoom&&onIce(px,pz),blades=slip&&actor.bladed
+ let speed=(blades?1.42:slip?1.12:1)*(playerSpeed(false)+(playerSpeed(true)-playerSpeed(false))*runBlend),mag=dist(f,r)||1
  let vx=(f*Math.sin(yaw)+r*Math.cos(yaw))*speed/mag,vz=(-f*Math.cos(yaw)+r*Math.sin(yaw))*speed/mag
- let response=1-Math.exp(-(f||r?12:19)*dt)
+ let response=1-Math.exp(-(blades?f||r?2.7:.55:slip?f||r?1.7:.62:f||r?12:19)*dt)
  velocityX+=(vx-velocityX)*response;velocityZ+=(vz-velocityZ)*response
  if(!f&&!r&&dist(velocityX,velocityZ)<.035)velocityX=velocityZ=0
  let dx=velocityX*dt,dz=velocityZ*dt
  if(driving){velocityX=velocityZ=0;driveFrame(dt,f,r)}
  else if(dx||dz){
-  if(!yardSolid(px+dx,pz)&&!ropeSolid(px+dx,pz)&&!stageSolid(px+dx,pz)&&free(px+dx,pz))px+=dx
-  if(!yardSolid(px,pz+dz)&&!ropeSolid(px,pz+dz)&&!stageSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz
+  if(!yardSolid(px+dx,pz)&&!ropeSolid(px+dx,pz)&&!stageSolid(px+dx,pz)&&free(px+dx,pz))px+=dx;else if(slip){if(Math.abs(velocityX)>1.6)sound('drop',.6);velocityX*=-.4}
+  if(!yardSolid(px,pz+dz)&&!ropeSolid(px,pz+dz)&&!stageSolid(px,pz+dz)&&free(px,pz+dz))pz+=dz;else if(slip){if(Math.abs(velocityZ)>1.6)sound('drop',.6);velocityZ*=-.4}
   let X=px-prevX,Z=pz-prevZ,moved=dist(X,Z)
   if(moved>1e-6){
    let angle=Math.atan2(X,Z)-actor.rotation.y;actor.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-19*dt))
-   stride+=moved/(actor.scale.x*actor.gaitLength(runBlend))*TAU
+   stride+=(slip?f||r?blades?.42:.8:0:1)*moved/(actor.scale.x*actor.gaitLength(runBlend))*TAU
   }
  }
  updateSound(dist(px-prevX,pz-prevZ));if(stageRoom);else if(indoors<0){
@@ -142,7 +144,7 @@ function frame(now){
  state.pos=[px,pz,yaw]
  updateCityShadow(px,pz);animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
- let moved=driving?0:dist(px-prevX,pz-prevZ);if(film?.pace)moved=speed*dt;let want=moved>1e-5?Math.min(1,moved/(dt*speed||1)*1.12):0
+ let moved=driving?0:dist(px-prevX,pz-prevZ);if(film?.pace)moved=speed*dt;if(slip&&!film)moved=f||r?speed*dt:0;let want=moved>1e-5?Math.min(1,moved/(dt*speed||1)*1.12):0
  moveBlend+=(want-moveBlend)*(1-Math.exp(-18*dt));if(moveBlend>.985)moveBlend=1;if(moveBlend<.015)moveBlend=0
  groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,moveBlend,running,footGround(actor),runBlend,clock);updateParcel()
  if(buddy){

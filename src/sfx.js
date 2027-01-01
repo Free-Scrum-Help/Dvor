@@ -34,6 +34,7 @@ function sound(kind,volume=1){
  if(kind==='tick'){hiss(0,.02,.18,3200,'bandpass',3);ping(2100,0,.015,.02)}
  if(kind==='chime')for(let i=0;i<4;i++){ping(392,i*1.05,1.5,.09);ping(784,i*1.05,1.1,.035);ping(1083,i*1.05,.7,.018)}
  if(kind==='ring')for(let n=0;n<2;n++)for(let i=0;i<14;i++){ping(1180,n*.62+i*.032,.05,.05,'triangle');ping(1490,n*.62+.016+i*.032,.05,.04,'triangle')}
+ if(kind==='splash'){hiss(0,.10,.35,900);hiss(.04,.22,.18,2400,'bandpass',.8);ping(210,.02,.12,.10)}
  if(kind==='static')hiss(0,.16,.16,2100,'bandpass',.5)
  if(kind==='putt'){ping(88,0,.07,.16,'sawtooth');hiss(0,.06,.30,420)}
  if(kind==='grind')hiss(0,.26,.16,5200,'bandpass',2.5)

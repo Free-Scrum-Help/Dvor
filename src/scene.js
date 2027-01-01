@@ -10,7 +10,7 @@ function stageClear(){
  if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';if(shoes)inShoes(null)
  for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.balcony.userData.cup=null
- rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then');$('#serve')?.replaceChildren();marketMood();sayChapter()
+ rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then','torch');stage.night=false;season.last=undefined;$('#serve')?.replaceChildren();marketMood();sayChapter()
 }
 function stageStart(){
  if(film)filmCancel();stageClear();stage.on=true;stage.n=sceneKey();let quest=questing(),beats=quest?QUESTS[state.quest].beats:SCENES[state.chapter+1],first=quest?0:Math.min(state.beat||0,beats.length-1);ready(quest?'q_'+QUESTS[state.quest].key+'_':'c'+(state.chapter+1)+'_')
@@ -18,7 +18,7 @@ function stageStart(){
 }
 // Fetch the voices and the clothes before they're wanted
 function ready(line){for(let k in LINES)if(k.startsWith(line))voice(k)}
-async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:n<40?['sasha_teen+work','kirill_work','kirill_burnt','foreman','welder','welder2','welder3','nightshift','anya','misha','lera','mytnik','grandma','sasha_kid+older','heavy','heavy2','viktor','mum']:[])await outfitOf(who).catch(()=>{})}
+async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:n<40?['sasha_teen+work','kirill_work','kirill_burnt','foreman','welder','welder2','welder3','nightshift','anya','misha','lera','mytnik','grandma','sasha_kid+older','heavy','heavy2','viktor','mum']:n<50?['sasha_teen+late','sasha_teen+ice','misha+ice','misha+late','anya+late','lera','kirill_burnt','coach','dasha_teen','boy','mytnik_suit','photographer','viktor','mum','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','newboy+ice','scout','nightshift']:[])await outfitOf(who).catch(()=>{})}
 function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();setGate();hud()}
 // ---- Putting people and things in the yard
 function bring(key,id,age,x,z,a=0,o={}){
@@ -194,6 +194,16 @@ function pages(d=state.decisions,n=state.chapter){
  add(38,'The parts','They went on the first number seven.');add(38,'Kirill','He said he’d be at the stop before me. I sent the bus off, and then I found his coat.','He said he’d be at the stop before me. We waited. There was only his coat.')
  add(39,'The stamp','Somebody’s copied ours. Lera’s got a key now.','Somebody’s copied ours. I’ve still got the only key.');add(39,'The phone call','Come on your own. You know the garage.')
  add(40,'Gleb','No more tolls. I gave him his ruble back.','No more tolls. I kept the ruble, so that I don’t forget.');add(40,'The yard','Three knocks, and everybody came.');add(40,'The arch','He could have charged people anywhere. He told me to ask Mum why it was ours.')
+ add(41,'Dasha','She’s letting us have half the ice, every day. She’ll hit me with a skate if I hit her with a puck.','She’s letting us have the ice on Saturdays. She says it’s mostly falling over.');add(41,'The new sponsor','It says Gleb, in letters as tall as Vanya.')
+ add(42,'Dad','He was the fastest boy in Orsha, and he never passed. I’ve got his skates.');add(42,'The Moscow number','I rang it. He moved out years ago, and he owes her for the telephone.','It’s inside the left boot. I haven’t rung it.')
+ add(43,'The rivets','Every new pair was the same. I showed the coach, and he’d already seen.','Every new pair was the same. We mended them in eleven minutes, goalkeeper first.');add(43,'The box','They came from Gleb’s shop.')
+ add(44,'The photograph','I smiled. It’s on the front page.','I looked away. They printed it anyway.');add(44,'Kirill','He says it was only a few boxes, when it was him.')
+ add(45,'Vanya','I walked him as far as the arch, and he said he wasn’t little.','I told them to stay together. They didn’t.');add(45,'The arch','Three knocks. It was coming from inside.')
+ add(46,'Vanya','He was in the meter cupboard. He’s all right. There’s a drawing on the inside of the door, and Dad did it.');add(46,'Mum','She’s got the key to the tin. After my exams, she says.');add(46,'Grandma','Dill goes in last.')
+ add(47,'Misha','I picked him. He didn’t believe me.','I picked the new boy. Misha said he was being polite.');add(47,'Minsk','There’s a place for me. I’ve got until June.')
+ add(48,'Gleb','Nine hundred dollars a month. He says nobody answers, the first time.','He wrote it on a napkin, and I didn’t turn it over. I didn’t stand up, either.');add(48,'The other plate','It’s for somebody who’s eleven years late.')
+ add(49,'The five of us','Equal shares, whatever happens. My name’s at the top.','Equal shares, whatever happens. We’re in alphabetical order.');add(49,'Misha','He was the last one to sign. He was reading the top line.')
+ add(50,'The tin','It’s the first toll book, from 1995. It’s everybody in the yard, and it’s in Dad’s writing.');add(50,'Mum','She doesn’t know where he is. She’s stopped looking at trains.','Everybody who paid knew. That’s everybody.');add(50,'The train','I missed it.')
  return L
 }
 const pageOf=([,who,text])=>'<p class=note><b>'+who+'</b> '+text+'</p>'

@@ -35,7 +35,9 @@ const evenly=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace
 const skinLight=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {float edge_=1.-saturate(dot(geometry.normal,geometry.viewDir));vec3 soft_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=soft_*vec3(.15,.075,.05)*(.45+.55*edge_);}`)};m.customProgramCacheKey=()=>'skin';return m}
 // 'misha_kid+yard' is Misha with a yard shirt on
-const wornBy=who=>{let [face,kit]=who.split('+');RECIPES[who]??={...RECIPES[face]};return [face,kit?kit+'_'+RECIPES[who].body.slice(2):face]}
+// Skating clothes are a different shape altogether, so 'misha+ice' is somebody else with Misha's face
+const ICED={sasha_teen:'ice_sasha',misha:'ice_misha',newboy:'ice_new'}
+const wornBy=who=>{let [face,kit]=who.split('+');if(kit==='ice'&&ICED[face]){RECIPES[who]??={...RECIPES[ICED[face]]};return [ICED[face],ICED[face]]}RECIPES[who]??={...RECIPES[face]};return [face,kit?kit+'_'+RECIPES[who].body.slice(2):face]}
 const outfitOf=who=>bodyMats[who]??=(async()=>{
  let [face,cloth]=wornBy(who);if(!peopleURLs[cloth+'-b'])cloth=face;let r=RECIPES[who],[body,head,bn,hn,bc,hc,hair]=await Promise.all([getShape(r.body),getShape(r.head),getPicture(r.body+'-n'),getPicture(r.bump||r.head+'-n'),getPicture(cloth+'-b',true),getPicture(face+'-h',true),r.hair&&getPicture(r.hair,true)])
  let P=o=>new T.MeshStandardMaterial({skinning:true,metalness:0,...o}),out=[[r.wide?stouter(body.body,skeletonOf(who),r.wide):body.body,P({map:bc,normalMap:bn,roughness:.84})],[head.head,skinLight(P({map:hc,normalMap:hn,roughness:.6}))]]
@@ -49,7 +51,8 @@ function lookOf(id,age){
  if(id===0||id===15)return id===15?(age<28?'sasha':'sasha_boss'):boy?'sasha_kid':'sasha_teen'
  if(id===1)return boy?'anya_kid':'anya'
  if(id===3)return 'viktor'
- if(id===16)return 'mytnik'
+ if(id===16)return age>29?'mytnik_suit':'mytnik'
+ if(id===6&&age>13&&age<18)return 'dasha_teen'
  if(id===17)return 'linegirl'
  if(id===18)return 'grandma'
  if(id===19)return 'rival'
@@ -58,7 +61,7 @@ function lookOf(id,age){
  if(id===21)return 'dad'
  if(id===22)return 'starik'
  if(id===23)return 'police'
- if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2'][id-24]
+ if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3'][id-24]
  if(id===5&&age>17)return age===18?'kirill_work':'kirill_burnt'
  if(id===8&&age>=60)return 'gran'
  if(id===14&&age>=34)return 'mum'

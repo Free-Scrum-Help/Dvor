@@ -22,7 +22,7 @@ function hud(){
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
 let shoes=null // somebody else, for as long as you're playing them: [who, how old, in what]
 // What he's got on when nothing's been said about it
-const usual=()=>profile==='story'&&state.chapter>19&&state.chapter<30?'older':''
+const usual=()=>profile!=='story'?'':state.chapter>19&&state.chapter<30?'older':state.chapter>39&&state.chapter<50?'late':''
 function recast(){
  dismiss(actor);dismiss(buddy)
  actor=shoes?character(...shoes):character(current().age<19?0:15,current().age,acting()&&wearing||usual());actor.easy=true;actors.add(actor)

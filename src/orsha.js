@@ -58,15 +58,17 @@ function conversation(speaker,text,actions){
 // Where chapter 1 is standing while the title's up. The scene in rope.js starts by itself after that.
 function backToStreet(){rope.on=false;outside(archX-17,archZ-3,1.78);pitch=.168}
 function season(){
- const night=indoors<0&&state.evening!==false
+ const night=indoors<0&&state.evening!==false,deep=night&&!!stage.night
  yard.visible=indoors<0&&dist(px-archX,pz-archZ)<210
  if(rope.people)rope.people.visible=opening()&&indoors<0
  for(let l of lit)l.intensity=night?2.9:0
- if(season.last===night)return
- season.last=night;lightLamps()
+ if(season.last===(deep?2:night))return
+ season.last=deep?2:night;lightLamps()
  sun.color.setHex(night?0xffb17c:0xffedd1);sun.intensity=night?.83:1.28
  sky.color.setHex(night?0xacc0e3:0xfffaff);sky.groundColor.setHex(night?0x665f68:0xb5aa9c);sky.intensity=night?.77:.71
  scene.background.setHex(night?0x596b90:0xc2d8e5);scene.fog.color.copy(scene.background);scene.fog.density=night?.0041:.0036
  for(let i=0;i<6;i++)mats[i].emissiveIntensity=night?1:.03;for(let i of Object.values(wallMat)){mats[i].emissiveIntensity=night?.9:0;mats[i].emissive.set(0xff9d45)}
+ // The middle of the night: no sun to speak of, and the lamps and windows are all there is
+ if(deep){sun.color.setHex(0x8ea4d6);sun.intensity=.20;sky.color.setHex(0x7f92c0);sky.groundColor.setHex(0x3a3a4a);sky.intensity=.42;scene.background.setHex(0x0d1424);scene.fog.color.copy(scene.background);scene.fog.density=.010}
  renderer.shadowMap.needsUpdate=true
 }
