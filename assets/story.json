@@ -215,11 +215,11 @@
    "age": 11,
    "v": 9,
    "title": "Away fixture",
-   "brief": "A team from Ranitsa accepts your challenge. Their ball leaks.",
-   "task": "Patch the match ball",
+   "brief": "There’s a bus waiting for the team, and nobody knows who paid for it.",
+   "task": "Play Ranitsa away",
    "choices": [
-    "Share your spare",
-    "Insist on your own rules"
+    "Ask round the block first",
+    "Just get on the bus"
    ],
    "puzzle": {
     "prompt": "The ball bubbles under water only around the plug. Locate the leak.",
@@ -236,11 +236,11 @@
    "age": 11,
    "v": 10,
    "title": "Tin of buttons",
-   "brief": "Your team has no shirts. The shop has old buttons in four colours.",
-   "task": "Sort the buttons",
+   "brief": "Eleven players, and no two shirts the same. Grandma’s got a tin of buttons.",
+   "task": "Find eleven the same",
    "choices": [
-    "Make one badge each",
-    "Sell the best badges"
+    "Sew on the buttons",
+    "Wear the shirts"
    ],
    "puzzle": {
     "prompt": "Three shirts need two blue buttons each. How many should you set aside?",
@@ -257,11 +257,11 @@
    "age": 11,
    "v": 8,
    "title": "The keeper",
-   "brief": "Pasha saves everything with bare hands. His gloves split weeks ago.",
-   "task": "Stitch the palms",
+   "brief": "Pasha’s had enough of holding ropes. He wants to go in goal.",
+   "task": "Mend his gloves and try him out",
    "choices": [
-    "Give him both pairs",
-    "Hold one pair in reserve"
+    "You’re in the team",
+    "Won’t Gleb mind?"
    ],
    "puzzle": {
     "prompt": "Pasha marks his catching hand with an L. Which glove gets the extra patch?",
@@ -278,11 +278,11 @@
    "age": 11,
    "v": 7,
    "title": "Half time",
-   "brief": "The smallest player has no lunch. He says he already ate.",
-   "task": "Divide the sandwiches",
+   "brief": "Three sandwiches and six players. Somebody says he’s already eaten.",
+   "task": "Share out the food",
    "choices": [
-    "Eat together",
-    "Offer food after practice"
+    "Give him your half",
+    "Tell everybody to share"
    ],
    "puzzle": {
     "prompt": "There are three whole sandwiches and six players. Give everyone the same share.",
@@ -299,11 +299,11 @@
    "age": 11,
    "v": 6,
    "title": "A name for us",
-   "brief": "Misha draws a crest on the back of a maths book.",
-   "task": "Trace the courtyard arch",
+   "brief": "The team needs a badge. Misha’s got a pen.",
+   "task": "Draw the arch and show Mum",
    "choices": [
     "Put every name inside",
-    "Print just the captain"
+    "Just the arch"
    ],
    "puzzle": {
     "prompt": "The arch stands between two square windows. Which sketch did Misha describe?",
@@ -320,11 +320,11 @@
    "age": 11,
    "v": 11,
    "title": "Rain permit",
-   "brief": "The indoor hall is empty. A younger group booked it first.",
-   "task": "Check the booking ledger",
+   "brief": "There’s a light on in the sports hall, and it’s been locked since six.",
+   "task": "Get in, get close and listen",
    "choices": [
-    "Offer a shared session",
-    "Take the late slot"
+    "Tell them what you heard",
+    "Say it was nothing"
    ],
    "puzzle": {
     "prompt": "The first booking ends at 16.30. The hall needs ten minutes to reset.",
@@ -341,11 +341,11 @@
    "age": 11,
    "v": 3,
    "title": "Return leg",
-   "brief": "The boy from the arch asks to join as a substitute.",
-   "task": "Count the available places",
+   "brief": "Kirill wants a place in the team.",
+   "task": "Play Ranitsa at home",
    "choices": [
-    "Let him earn a start",
-    "Keep the old line-up"
+    "Let him play",
+    "He can look after the coats"
    ],
    "puzzle": {
     "prompt": "Eleven shirts are hanging up. Eight have already been claimed. Count the spare shirts.",
@@ -362,11 +362,11 @@
    "age": 11,
    "v": 2,
    "title": "Net result",
-   "brief": "One goal has no net. Every disputed shot ends in a row.",
-   "task": "Tie the loose mesh",
+   "brief": "Somebody’s cut the net just before the final.",
+   "task": "Find out who did it",
    "choices": [
-    "Repair both goals",
-    "Repair your end first"
+    "I believe you",
+    "Stay away from the team"
    ],
    "puzzle": {
     "prompt": "There are four torn sections. Each needs two knots.",
@@ -383,11 +383,11 @@
    "age": 11,
    "v": 4,
    "title": "First collection",
-   "brief": "Parents leave a jar of coins for equipment. Nobody counted it.",
-   "task": "Reconcile the jar",
+   "brief": "Every family put something in the jar for the trip. Now it’s empty.",
+   "task": "Work out who’s lying",
    "choices": [
-    "Post the total",
-    "Keep a private ledger"
+    "Tell her it was Pasha",
+    "Say you don’t know"
    ],
    "puzzle": {
     "prompt": "Three families put in four rubles each. The new pump costs five. What stays in the jar?",
@@ -404,11 +404,11 @@
    "age": 11,
    "v": 9,
    "title": "Extra time",
-   "brief": "The final whistle sounds before a disputed goal. Both teams look at you.",
-   "task": "Check the stopwatch",
+   "brief": "It’s one all in the final, and Gleb would like a word.",
+   "task": "Next goal wins",
    "choices": [
-    "Replay the last minute",
-    "Claim the win"
+    "Win it",
+    "Let them have it"
    ],
    "puzzle": {
     "prompt": "The clock shows 39.58 in a forty-minute game. How much playing time is left?",

@@ -23,9 +23,9 @@
   px=0;pz=0;interact()
   if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
- // Act 1 is all scenes, and tests/chapter1.py and tests/act1.py play them. Carry on from chapter 11 here.
- state=initial();state.intro=4;state.chapter=10;state.decisions=Array(10).fill(0);state.team=[1,2,3];closePanel()
- for(let i=10;i<100;i++){
+ // Acts 1 and 2 are all scenes, and tests/chapter1.py, act1.py and act2.py play them. Carry on from chapter 21 here.
+ state=initial();state.intro=4;state.chapter=20;state.decisions=Array(20).fill(0);state.team=[1,2,3];closePanel()
+ for(let i=20;i<100;i++){
  let q=current()
  if(finale()){
  for(let step=0;step<3;step++){

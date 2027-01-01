@@ -44,6 +44,7 @@ function prompt(){
  if(dist(px-f.pt[0],pz-f.pt[1])<2.85){msg='E · '+f.title;action=fieldAction}
  else if(near==v){msg='Follow the gold markers · '+f.title;action=null}
  }
+ let ask=askerPrompt();if(ask&&!driving)[msg,action]=ask
  let pp=practicePrompt();if(pp){[msg,action]=pp}
  let cp=carPrompt();if(cp&&!finale()){[msg,action]=cp}
  if(delivery){msg='Delivery · '+Math.ceil(delivery.end-clock)+' s · '+venueNames[delivery.v]+(near===delivery.v?' · E to deliver':'');if(clock>delivery.end){delivery=null;toast('Time up · Try again from City life');hud()}}
@@ -59,14 +60,15 @@ function meet(id){
  btn('See you later',closePanel)
 }
 function interact(){if(film)return filmKey('e');if(bell||!shade.hidden)return;prompt();if(action)action();else if(indoors<0)toast('Approach a striped entrance or a pedestrian')}
-function yardSolid(x,z){return indoors<0&&(Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32||fenceSolid(x,z))}
+function yardSolid(x,z){return indoors<0&&!stageRoom&&(Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32||fenceSolid(x,z))}
 function free(x,z){
+ if(stageRoom)return !roomSolid(x,z)
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
  return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)&&(!townSolid(x,z)||townSolid(px,pz))&&(!carAt(x,z)||carAt(px,pz))
 }
 const stick={x:0,y:0,on:false}
 let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0,runBlend=0,moveBlend=0,velocityX=0,velocityZ=0,lastMotionActor=null
-function isRunning(){return !driving&&!!(keys.shift||mobileRun||stick.on&&dist(stick.x,stick.y)>.9)}
+function isRunning(){return !driving&&!!(keys.shift||game||mobileRun||stick.on&&dist(stick.x,stick.y)>.9)}
 function playerSpeed(running){
  let base=running?3.45+(state.items.includes(2)?.55:0):1.62+(state.items.includes(1)?.25:0)
  return base*Math.min(1.04,actor.scale.x)*(indoors>=0?.78:1)
@@ -91,7 +93,7 @@ function surfaceHeight(x,z){
  return y+terrainY(x,z)
 }
 function groundPerson(person,x,z,blob){
- let y=surfaceHeight(x,z),was=person.rise,base=indoors<0?terrainY(x,z):0,lift=y-base
+ let y=floorAt(x,z),was=person.rise,base=indoors<0?baseAt(x,z):0,lift=y-base
  // Up a kerb over a step, not in one go
  if(was&&Math.abs(was.x-x)+Math.abs(was.z-z)<1.2&&clock>=was.t)lift=was.y+(lift-was.y)*(1-Math.exp(-15*Math.min(.1,clock-was.t)))
  person.rise={x,z,y:lift,t:clock};person.position.set(x,base+lift-.012*person.scale.y,z)
@@ -99,7 +101,7 @@ function groundPerson(person,x,z,blob){
 }
 function footGround(person){
  let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=person.position.y+.012*person.scale.y
- return (i,d,lateral=(i*2-1)*.103)=>{let a=lateral*sc,b=d*sc;return (surfaceHeight(x+c*a+s*b,z-s*a+c*b)-h)/sc}
+ return (i,d,lateral=(i*2-1)*.103)=>{let a=lateral*sc,b=d*sc;return (floorAt(x+c*a+s*b,z-s*a+c*b)-h)/sc}
 }
 function frame(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
@@ -107,8 +109,9 @@ function frame(now){
  updateSound(0);if(mini){mini.t=.5+.48*Math.sin(now*.003+mini.offset);$('#needle').style.left=(mini.t*100)+'%'}
  requestAnimationFrame(frame);return
  }
- clock+=dt;season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
- if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==state.chapter)stageStart();stageFrame(dt)}else if(stage.on)stageStop()
+ clock+=dt;if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
+ if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt)}else if(stage.on)stageStop()
+ askers(dt)
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -134,7 +137,7 @@ function frame(now){
    stride+=moved/(actor.scale.x*actor.gaitLength(runBlend))*TAU
   }
  }
- updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
+ updateSound(dist(px-prevX,pz-prevZ));if(stageRoom);else if(indoors<0){
  if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}grassNear(px,pz);if(indoors<0)layAhead(px,pz)
  state.pos=[px,pz,yaw]
  updateCityShadow(px,pz);animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
@@ -146,18 +149,18 @@ function frame(now){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
  buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(runBlend))*TAU;buddy.pose(buddyStride,moveBlend,running,footGround(buddy),runBlend,clock)
  }
- let distance=driving?8.6:indoors>=0?3.15:(stage.far&&acting()&&!film?stage.far:innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
- for(let n=.35;n<=distance;n+=.21){
+ let distance=driving?8.6:indoors>=0?3.15:(stageRoom?stage.far||3.3:stage.far&&acting()&&!film?stage.far:innerWidth<700?4.25:5.1),h=floorAt(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
+ if(!stageRoom)for(let n=.35;n<=distance;n+=.21){
  let x=px-n*Math.sin(yaw),z=pz+n*Math.cos(yaw)
  if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):(blocked(x,z,h+n*pitch,true)||yardSolid(x,z)&&h+n*pitch<terrainY(x,z)+2.5||townTall(x,z,h+n*pitch,false)||terrainY(x,z)>h+n*pitch-.15)){distance=n-.21;break}
  }
- if(indoors<0)while(distance>1.6&&townTall(px-distance*Math.sin(yaw),pz+distance*Math.cos(yaw),h+distance*pitch,true))distance-=.21
+ if(indoors<0&&!stageRoom)while(distance>1.6&&townTall(px-distance*Math.sin(yaw),pz+distance*Math.cos(yaw),h+distance*pitch,true))distance-=.21
  actor.visible=!driving&&distance>1.25
- let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:terrainY(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
+ let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:baseAt(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
  if(film&&film.shot){film.shot(dt);actor.visible=!film.hide}
- if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
+ if(clock>hudTime){prompt();if(driving)hud();if(!stageRoom)radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
- runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz);renderer.render(scene,camera);requestAnimationFrame(frame)
+ if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera);requestAnimationFrame(frame)
 }
 $('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
 addEventListener('keydown',e=>{
@@ -167,7 +170,7 @@ addEventListener('keydown',e=>{
  if(k=='escape'){closePanel();return}
  if(!shade.hidden){if(k==' '&&mini){e.preventDefault();mini.hit()}return}
  keys[k]=true
- if(k=='e')interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
+ if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
 // Left thumb walks: the stick comes to wherever you put it, and pushed all the way it runs.

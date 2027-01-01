@@ -21,6 +21,10 @@ The web check probes walking segments, entrances, central room aisles, exit prom
 
 `python tests/act1.py` plays chapters 2 to 10 with the same keys and buttons, once with each set of answers, and checks that every line has a voice. Then it comes back to every part of every chapter, and tries getting it wrong: losing the match, going off on the map, knocking badly, losing Kirill. Give it a folder and it saves pictures, and then `4,9` for only those chapters.
 
+## Act 2 and the people in the yard
+
+`python tests/act2.py` does the same for chapters 11 to 20 and everybody who could do with a hand. It plays the football as well, so how the matches come out is different every time, and it hides from the torch. It also walks off in the middle of every part, rooms and matches included, and checks nothing's left behind. Give it a folder or `-`, and then `11,20` for only those chapters, or `0` for only the people in the yard.
+
 ## Beta 0.2.0 release checks
 
 ```sh

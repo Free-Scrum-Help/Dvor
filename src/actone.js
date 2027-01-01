@@ -80,7 +80,7 @@ practice={i:0,score:0,end:clock+90,x:0,z:2,vx:0,vz:0,reset:0,story:{at:0,win:()=
 // ================================================================ 4. Exact change
 // Kirill's way to the garage. At the ones with a 1 he stops and looks back
 const ROUND=[[-20,-6],[-41.5,-14.6,1],[-45.6,-29.5],[-47.6,-37.2,1],[-69,-36.9,1],[-80,-29.5],[-85.6,-14.5,1],[-88.6,-3],[-91.9,.85]]
-function inSight(a,b,x,z){let d=dist(x-a,z-b),y=terrainY(archX+x,archZ+z)+1;for(let n=.9;n<d-.35;n+=.5){let u=archX+a+(x-a)*n/d,v=archZ+b+(z-b)*n/d;if(blocked(u,v)||yardSolid(u,v)||carAt(u,v,0)||townTall(u,v,y,false))return false}return true}
+function inSight(a,b,x,z){let d=dist(x-a,z-b),y=baseAt(archX+x,archZ+z)+1;for(let n=.9;n<d-.35;n+=.5){let u=archX+a+(x-a)*n/d,v=archZ+b+(z-b)*n/d;if(stageRoom){if(roomSolid(u,v,0,1))return false;continue}if(blocked(u,v)||yardSolid(u,v)||carAt(u,v,0)||townTall(u,v,y,false))return false}return true}
 function tailing(){return new Promise(done=>{
  let K=stage.who.kirill,t={i:1,from:1,notice:0,gone:0,stop:0,caught:0,called:false},leg=()=>{K.stare=null;K.speed=1.28;K.path=routeTo(...local(K),...ROUND[t.i]).slice(1)}
  stage.tail=t;leg();stage.goals.push({hide:true,text:'Follow Kirill, and don’t let him see you'});hud()
@@ -98,12 +98,13 @@ function tailing(){return new Promise(done=>{
  }
 })}
 let eyeMarks=null
-function eyes(n,p,seen=false){if(!eyeMarks){eyeMarks=[sightMark('?','#f4c873'),sightMark('!','#e0502c')];eyeMarks.forEach(m=>city.add(m))}let [q,s]=eyeMarks;q.visible=!seen&&n>.04;s.visible=seen&&n>0;if(p)for(let m of eyeMarks){m.position.copy(p.position).y+=1.95}q.material.opacity=Math.min(1,.35+n);q.scale.setScalar(.26+.2*n)}
+function eyes(n,p,seen=false){if(!eyeMarks){eyeMarks=[sightMark('?','#f4c873'),sightMark('!','#e0502c')];eyeMarks.forEach(m=>scene.add(m))}let [q,s]=eyeMarks;q.visible=!seen&&n>.04;s.visible=seen&&n>0;if(p)for(let m of eyeMarks){m.position.copy(p.position).y+=1.95}q.material.opacity=Math.min(1,.35+n);q.scale.setScalar(.26+.2*n)}
 // Something small catching the light
 let glintPic=null
 function glint(parent,x,y,z){glintPic??=texture(64,64,g=>{let d=g.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'#fffbe8');d.addColorStop(.18,'#ffe9a0aa');d.addColorStop(1,'#ffe9a000');g.fillStyle=d;g.fillRect(0,0,64,64);g.fillStyle='#fff8dc';g.fillRect(31,4,2,56);g.fillRect(4,31,56,2)});let s=new T.Sprite(new T.SpriteMaterial({map:glintPic,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));s.position.set(x,y,z);parent.add(s);s.onBeforeRender=()=>{let k=.5+.5*Math.sin(clock*4);s.material.opacity=.25+.75*k;s.scale.setScalar(.10+.10*k)};return s}
 // The old ruble. It's the same one all the way through the story
-function coin(parent,x,y,z){let g=group(parent,x,y,z),m=new T.MeshStandardMaterial({color:new T.Color('#c9c5b8').convertSRGBToLinear(),metalness:.55,roughness:.35});shape(g,new T.CylinderGeometry(.0175,.0175,.003,24),m,0,0,0,1,1,1);shape(g,new T.TorusGeometry(.0165,.0016,6,28),m,0,0,0,1,1,1).rotation.x=PI/2;return g}
+function coin(parent,x,y,z){let g=group(parent,x,y,z),m=new T.MeshStandardMaterial({color:new T.Color('#c9c5b8').convertSRGBToLinear(),metalness:.55,roughness:.35});shape(g,new T.CylinderGeometry(.0175,.0175,.003,24),m,0,0,0,1,1,1);shape(g,new T.TorusGeometry(.0165,.0016,6,28),m,0,0,0,1,1,1).rotation.x=PI/2;coinFace??=new T.MeshStandardMaterial({map:texture(128,128,c=>{let d=c.createRadialGradient(52,44,8,64,64,66);d.addColorStop(0,'#e6e2d4');d.addColorStop(1,'#a9a597');c.fillStyle=d;c.fillRect(0,0,128,128);c.textAlign='center';for(let [o,k] of [[2,'#f4f1e6'],[0,'#6f6b5e']]){c.fillStyle=c.strokeStyle=k;c.font='bold 66px Georgia,serif';c.fillText('1',64+o*.7,80+o*.7);c.font='bold 17px Georgia,serif';c.fillText('РУБЛЬ',64+o*.5,104+o*.5);c.lineWidth=2;c.beginPath();c.arc(64+o*.5,64+o*.5,55,0,TAU);c.stroke()}}),metalness:.35,roughness:.4});for(let s of [-1,1]){let f=shape(g,new T.CircleGeometry(.0162,28),coinFace,0,s*.0018,0,1,1,1);f.rotation.x=-s*PI/2}return g}
+let coinFace=null
 function garageDoors(){
  if(stage.doors?.parent===stage.props)return stage.doors;let [x,z]=GARAGE,g=group(stage.props,x,terrainY(archX+x,archZ+z)-yard.position.y,z);g.rotation.y=1.429;stage.doors=g
  box(g,'#6b6a63',0,2.42,.16,3.1,.18,.46);for(let s of [-1,1])box(g,'#6b6a63',s*1.48,1.2,.16,.16,2.4,.46);box(g,new T.MeshBasicMaterial({color:0x07080a}),0,1.17,.22,2.8,2.34,.04)
@@ -136,8 +137,8 @@ function scooter(parent,x,y,z){
  let g=group(parent,x,y,z),red='#b2382c',steel='#9aa3a6';box(g,red,0,.13,-.05,.115,.03,.52);box(g,'#22262a',0,.15,-.05,.10,.008,.46);box(g,red,0,.20,.24,.05,.05,.16).rotation.x=-.7;let f=group(g,0,.19,.31);f.rotation.x=-.2;box(f,steel,0,.33,0,.032,.7,.032);box(f,steel,0,.68,0,.36,.028,.028);for(let s of [-1,1]){box(f,'#22262a',s*.17,.68,0,.09,.04,.04);box(f,steel,s*.045,-.06,.03,.014,.2,.03)}
  let wheel=(px_,z_)=>{let w=group(g,0,.11,z_);let t=new T.Mesh(new T.TorusGeometry(.088,.02,10,26),mat('#1d2022'));t.rotation.y=PI/2;w.add(t);for(let i=0;i<6;i++){let s=box(w,steel,0,0,0,.012,.15,.008);s.rotation.x=i*PI/6}box(w,steel,0,0,0,.06,.03,.03);return w};g.front=wheel(0,.36);g.back=wheel(0,-.34);return g
 }
-const mend=(text,n)=>new Promise(done=>{ // stop the marker in the green
- modal('<small>Bent wheel</small><h2>'+text+'</h2><div id=progress><b></b><i id=needle></i></div>');panel.classList.add('speech');let b=btn('Turn the spanner'+(touchy?'':' · Space'),()=>mini&&mini.hit(),'hot')
+const mend=(text,n,title='Bent wheel',verb='Turn the spanner')=>new Promise(done=>{ // stop the marker in the green
+ modal('<small>'+title+'</small><h2>'+text+'</h2><div id=progress><b></b><i id=needle></i></div>');panel.classList.add('speech');let b=btn(verb+(touchy?'':' · Space'),()=>mini&&mini.hit(),'hot')
  mini={t:0,offset:n*2.1,hit:()=>{if(Math.abs(mini.t-.5)>.14){signal(250);toast('Not quite. Wait for the green bit.');return}signal(620);mini=null;closePanel();done()}}
 })
 SCENES[5]=[async()=>{
@@ -295,10 +296,14 @@ async function nextTime(){
  stand(MUMDOOR[0]-2.2,MUMDOOR[1]+.6,PI/2)
 }
 function stageProps(){for(let k of Object.keys(stage.who))if(k!=='mum')sendOff(k);for(let g of stage.cars)fleet.remove(g);stage.cars=[]}
-// ---- The end of the act
-function actOver(){
- state.roam=true;stageStop();save();modal(header('The arch','End of act 1')+'<p>Mytnik’s name is Gleb, and Mum knows him.</p><p>Act 2, <i>Away games</i>, is still being made. The chapters after this one are from the old version of the story, so they don’t know about any of this yet.</p>')
- btn('Wander round Orsha',closePanel,'hot');btn('Carry on with the old chapters',()=>{state.roam=false;closePanel()});btn('Play act 1 again',()=>{state=initial();state.seen=false;backToStreet()})
+// ---- The end of an act
+function actOver(a=1){
+ let more=!!SCENES[a*10+1],said=['','Mytnik’s name is Gleb, and Mum knows him.','Your father was offered the same deal. Nobody will tell you what he did with it.'][a]
+ if(!more)state.roam=true;stageStop();save();modal(header(actNames[a-1],'End of act '+a)+'<p>'+said+'</p>'+(more?'':'<p>Act '+(a+1)+', <i>'+actNames[a]+'</i>, is still being made. The chapters after this one are from the old version of the story, so they don’t know about any of this yet.</p>'))
+ if(more){btn('Act '+(a+1)+': '+actNames[a],closePanel,'hot');btn('Wander round Orsha first',()=>{state.roam=true;closePanel()})}
+ else{btn('Wander round Orsha',closePanel,'hot');btn('Carry on with the old chapters',()=>{state.roam=false;closePanel()})}
+ btn('Play from the beginning',()=>{state=initial();state.seen=false;backToStreet()})
 }
 // What happened last, for when you come back after a break
-const LAST=['','Kirill and Pasha’s toll isn’t for them. It’s for somebody called Mytnik.','Forty-one people paid this week. One name on Anya’s list is underlined, and it’s your mum’s.','You won the pitch back, and a man in a white car stood there clapping.','You followed Kirill to a garage. Whoever’s inside knows your name now.','Misha told the man in the white car that walking through together was your idea.','Three knocks means somebody needs help. And then somebody knocked on your door.','What you wrote down for the police turned up on the arch, with a red ring round it.','Mytnik only cares about your arch. Kirill doesn’t know why.','The whole yard walked through at once. Then the door of the white car opened.']
+const LAST=['','Kirill and Pasha’s toll isn’t for them. It’s for somebody called Mytnik.','Forty-one people paid this week. One name on Anya’s list is underlined, and it’s your mum’s.','You won the pitch back, and a man in a white car stood there clapping.','You followed Kirill to a garage. Whoever’s inside knows your name now.','Misha told the man in the white car that walking through together was your idea.','Three knocks means somebody needs help. And then somebody knocked on your door.','What you wrote down for the police turned up on the arch, with a red ring round it.','Mytnik only cares about your arch. Kirill doesn’t know why.','The whole yard walked through at once. Then the door of the white car opened.',
+ 'Mytnik’s name is Gleb. Mum dropped her cup when she heard it.','Somebody’s paid for a bus to every away match, and nobody knows who.','Eleven shirts turned up outside Grandma’s door. At the bottom of the box there was one ruble.','Pasha’s your keeper now. He says Gleb talks about you.','Tolik hadn’t eaten since yesterday. His dad’s still paying the man with the white car for a coat.','You made the arch your badge. Mum says your father used to draw it.','Men bet on your matches in the sports hall. The biggest bet’s against you, and it’s Gleb’s.','Kirill asked to join the team. It wasn’t his idea.','Somebody cut the net, and Kirill’s knife was lying next to it.','The jar for the trip’s empty, and there’s one ruble left at the bottom.']

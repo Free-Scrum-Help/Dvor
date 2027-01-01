@@ -34,8 +34,10 @@ const evenly=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace
 // Skin lets a little of the light through, and glows at the edges
 const skinLight=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {float edge_=1.-saturate(dot(geometry.normal,geometry.viewDir));vec3 soft_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=soft_*vec3(.15,.075,.05)*(.45+.55*edge_);}`)};m.customProgramCacheKey=()=>'skin';return m}
+// 'misha_kid+yard' is Misha with a yard shirt on
+const wornBy=who=>{let [face,kit]=who.split('+');RECIPES[who]??={...RECIPES[face]};return [face,kit?kit+'_'+RECIPES[who].body.slice(2):face]}
 const outfitOf=who=>bodyMats[who]??=(async()=>{
- let r=RECIPES[who],[body,head,bn,hn,bc,hc,hair]=await Promise.all([getShape(r.body),getShape(r.head),getPicture(r.body+'-n'),getPicture(r.bump||r.head+'-n'),getPicture(who+'-b',true),getPicture(who+'-h',true),r.hair&&getPicture(r.hair,true)])
+ let [face,cloth]=wornBy(who);if(!peopleURLs[cloth+'-b'])cloth=face;let r=RECIPES[who],[body,head,bn,hn,bc,hc,hair]=await Promise.all([getShape(r.body),getShape(r.head),getPicture(r.body+'-n'),getPicture(r.bump||r.head+'-n'),getPicture(cloth+'-b',true),getPicture(face+'-h',true),r.hair&&getPicture(r.hair,true)])
  let P=o=>new T.MeshStandardMaterial({skinning:true,metalness:0,...o}),out=[[r.wide?stouter(body.body,skeletonOf(who),r.wide):body.body,P({map:bc,normalMap:bn,roughness:.84})],[head.head,skinLight(P({map:hc,normalMap:hn,roughness:.6}))]]
  if(hair)out.push([head.hair,evenly(P({map:hair,roughness:.7,alphaTest:.38,side:T.DoubleSide}))])
  if(head.glasses)out.push([head.glasses,P({color:'#2a2624',roughness:.25,transparent:true,opacity:.3,depthWrite:false})])
@@ -49,6 +51,9 @@ function lookOf(id,age){
  if(id===3)return 'viktor'
  if(id===16)return 'mytnik'
  if(id===17)return 'linegirl'
+ if(id===18)return 'grandma'
+ if(id===19)return 'rival'
+ if(id===20)return 'rival2'
  if(id===8&&age>=60)return 'gran'
  if(id===14&&age>=34)return 'mum'
  if(id===2)return boy?'misha_kid':'misha'
@@ -101,8 +106,8 @@ function fitOf(S,name){return S.lift[name]??=(()=>{
 })()}
 function fitAt(S,name,f,out,w){let F=fitOf(S,name),x=((f%1)+1)%1*FIT,i=Math.floor(x)%FIT,j=(i+1)%FIT,u=x-Math.floor(x);for(let k=0;k<3;k++)out[k]+=w*(F[i*3+k]+(F[j*3+k]-F[i*3+k])*u)}
 function stirMoves(a,b,w,ha,hb){for(let j=0;j<a.length;j+=4){let g=a[j]*b[j]+a[j+1]*b[j+1]+a[j+2]*b[j+2]+a[j+3]*b[j+3]<0?-w:w;for(let i=j;i<j+4;i++)a[i]=a[i]*(1-w)+b[i]*g}ha.lerp(hb,w)}
-function character(id,age=22){
- const who=lookOf(id,age),S=skeletonOf(who),{at,parent}=S,root=group(null,0,0,0,cast[id]),fig=group(root),her=S.her,old=who==='gran'
+function character(id,age=22,kit=''){
+ const who=lookOf(id,age)+(kit?'+'+kit:'');wornBy(who);const S=skeletonOf(who),{at,parent}=S,root=group(null,0,0,0,cast[id]),fig=group(root),her=S.her,old=who==='gran'
  // Everything else in the game measures people against a grown man of one unit, so that stays, and the skeleton is fitted to it
  const size=(age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018),tall=old?.9:her&&!S.kid?.97:1
  root.scale.setScalar(size);const inner=S.kid?1/.776*(age<12?1:.985):tall;fig.scale.setScalar(inner);root.inner=inner
@@ -112,7 +117,7 @@ function character(id,age=22){
  if(S.kid&&age>=12)B('Head').scale.setScalar(.95);else if(!S.kid&&age<16)B('Head').scale.setScalar(1.07);else if(!S.kid&&age<18)B('Head').scale.setScalar(1.03)
  const socket=(bone,m)=>{let o=new T.Object3D();o.matrixAutoUpdate=false;o.matrix.copy(m);bones[bone].add(o);return o}
  root.brow=socket(at.Head,S.brow);root.palms=['R','L'].map((s,i)=>socket(at[s+' Hand'],S.palm[i]))
- root.dressed=outfitOf(who).then(parts=>{for(let [g,m] of parts){let s=new T.SkinnedMesh(g,m);s.name='Body';s.bind(skeleton,new T.Matrix4());s.receiveShadow=true;s.castShadow=false;fig.add(s)}if((id===0)&&age<19)fig.add(satchel(S,bones,parts[0][0]));return root}).catch(e=>console.warn(who,e.message))
+ root.dressed=outfitOf(who).then(parts=>{for(let [g,m] of parts){let s=new T.SkinnedMesh(g,m);s.name='Body';s.bind(skeleton,new T.Matrix4());s.receiveShadow=true;s.castShadow=false;fig.add(s)}if(id===0&&age<19&&!kit)fig.add(satchel(S,bones,parts[0][0]));return root}).catch(e=>console.warn(who,e.message))
  const nb=moves.bones.length*4,buf=[0,1,2].map(()=>new Float32Array(nb)),hips=[pv(),pv(),pv()],walk=old?'fslow':her?'fwalk':'hurry',jog=her?'frun':'run',talks=her?['ftalk','ftalk2']:['talk','talk2'],stand=REST[her?'F':'M'][id%(her?3:5)]
  const lengthOf=n=>strideOf(S,n)*inner,walkLength=lengthOf(walk),jogLength=lengthOf(jog)
  root.arms=null;root.look=null;root.open=0;root.gaitLength=r=>mix(walkLength,jogLength,Number(r))

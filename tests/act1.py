@@ -1,7 +1,7 @@
 """Plays act 1, chapters 2 to 10, by walking about with the same keys you do and pressing the same buttons. First with one set of
 answers and then with the other, and then it comes back to every place the game can be saved at. Only the clock's hurried.
 Chapter 1 has a test of its own. Run from the top folder: python tests/act1.py [pictures folder] [chapters, like 4,9]"""
-import os,sys,threading
+import os,re,sys,threading
 from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
@@ -59,10 +59,10 @@ def main(b,url):
    t=play(E,j,pic,bold=j==1,wrong=j==1);print(t[:150],flush=True);assert f'CHAPTER {ch}' in t.upper();assert not errors,errors
    # On to the next one, which starts by itself
    E("[...panel.querySelectorAll('button')].find(b=>/^Next|^The end/.test(b.textContent)).click()");E('tick(.4)');assert E('[state.chapter,state.beat,state.decisions.at(-1)]')==[ch,0,j]
-   if ch==10:assert 'End of act 1' in E('panel.innerText').title().replace('Of','of').replace('Act','act') or 'END OF ACT 1' in E('panel.innerText').upper();assert E('state.roam&&!stage.on&&shade.hidden===false')
+   if ch==10:assert 'END OF ACT 1' in E('panel.innerText').upper();assert E('!state.roam&&!stage.on&&shade.hidden===false');E("[...panel.querySelectorAll('button')].find(b=>/^Act 2/.test(b.textContent)).click()");E('tick(.4)');assert E('stage.on&&stage.n')==10
    else:assert E('stage.on&&stage.n')==ch
    saved=E('save(),(s=>[s.chapter,s.beat,s.decisions.length])(validate(JSON.parse(localStorage.getItem(saveKey()))))');assert saved==[ch,0,ch],saved
- heard=set(E('[...keep]'));mine=[k for k in E('Object.keys(LINES)') if k.startswith(('c','nx'))];missing=[k for k in mine if k not in heard]
+ heard=set(E('[...keep]'));mine=[k for k in E('Object.keys(LINES)') if re.match(r'(c([2-9]|10)_|nx)',k)];missing=[k for k in mine if k not in heard]
  if len(list(only))==9:assert not [k for k in missing if k not in('c3_5','c3_6','c6_14','c6_15')],missing
  print(len(heard),'lines heard. Only when something goes wrong:',missing,flush=True)
  # Coming back to it half way through: every beat of every chapter, and wandering off and back
