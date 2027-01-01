@@ -102,6 +102,11 @@ def tracksuit(col, stripe='#E9E8E2'):
     def f(t):
         red = (t.q[..., 1] > .42) & ((t.q[..., 0] < 18) | (t.q[..., 0] > 342)) & (t.y > .8) & t.hit & ~t.hand; low = t.hit & (t.y < .93) & ~t.shoe & (t.ax < .33) & ~red; return dye(dye(t.c, red, col), low, col, .8)
     return f
+def workcoat(col, legs, shoes):
+    """The same tracksuit cut, with the stripes dyed along with the rest. Goes by colour, so the wrists stay skin"""
+    def f(t):
+        white = (t.q[..., 1] < .16) & (t.L > .45) & (t.y > .8) & t.hit & ~t.hand; red = (t.q[..., 1] > .42) & ((t.q[..., 0] < 18) | (t.q[..., 0] > 342)) & (t.y > .8) & t.hit & ~t.hand; low = t.hit & (t.y < .93) & ~t.shoe & (t.ax < .33) & ~red & ~white; c = patch(t.c, cv2.dilate(white.astype(np.uint8), np.ones((7, 7))) > 0, 7); return dye(dye(dye(c, red | white, col), low, legs, .8), t.shoe, shoes, .6)
+    return f
 def unbadged(c, x0, y0, x1, y1):   # somebody's little pale logo on something dark, by where it is in the picture
     c = c.copy(); h, w = c.shape[:2]; p = c[int(y0*h):int(y1*h), int(x0*w):int(x1*w)]; s = p.astype(float) / (255 if c.max() > 2 else 1); grey = s.max(-1) - s.min(-1) < .14; pale = cv2.dilate((grey & (s.max(-1) > .22)).astype(np.uint8), np.ones((5, 5))) > 0; p[pale & (s.max(-1) - s.min(-1) < .3)] = np.median(p[grey & (s.max(-1) < .2)], 0); return c
 blue = lambda t: (t.q[..., 0] > 185) & (t.q[..., 0] < 235) & (t.q[..., 1] > .55)
@@ -111,6 +116,12 @@ boyprint = lambda t: (inside(blue(t) & t.hit) | (t.L > 1.28 * np.median(t.L[blue
 pinks = lambda t: (t.q[..., 0] > 280) | (t.q[..., 0] < 12) & (t.q[..., 1] > .3)
 girlprint = lambda t: inside(pinks(t) & (t.q[..., 1] > .85) & t.hit, 41) & (t.y < .90) & (t.y > .68) & (t.z > .01) & (t.ax < .16)
 girl = lambda col, sleeves=None: (lambda t: (lambda c: dye(c, t.hit & (t.y > t.at['Pelvis'][1]) & (t.q[..., 1] < .15) & ~t.skin & ~t.hand & (t.ax > .1), sleeves, .8) if sleeves else c)(dye(patch(t.c, girlprint(t)), t.hit & (t.y > .5) & (pinks(t) & (t.q[..., 1] > .4) | girlprint(t)) & ~t.hand, col)))
+def scarred(wear):
+    """Hands that picked up something hot: shiny pink in patches, and paler where it's healed"""
+    def f(t):
+        c = wear(t) if wear else t.c; r = np.random.default_rng(6); n = c.shape[0]; a = cv2.resize(r.random((44, 44)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC); b = cv2.resize(r.random((150, 150)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC)
+        hot = t.hand & (a * .7 + b * .3 > .46); pale = t.hand & (a * .6 + b * .4 < .33); c = blend(c, np.clip(c * np.array([1.06, .60, .56], np.float32) + np.array([.10, .02, .03], np.float32), 0, 1), soft(hot, 2.5) * .85); return blend(c, np.clip(c * .55 + np.array([.46, .36, .34], np.float32), 0, 1), soft(pale, 2.5) * .7)
+    return f
 # who: body, head, clothes, then: hair, the face, how sharp the pictures are
 WHO = dict(
     sasha_kid=dict(body='MC01', head='MC01', wear=plain('#8F3A26', None, '#4A4C50', logo=boyprint, y=.52, only=blue), big=1),
@@ -143,6 +154,15 @@ WHO = dict(
     dad=dict(body='M02', head='M02', wear=plain('#4B5A52'), big=1),
     starik=dict(body='M14', head='M03', wear=plain('#6B5F4C', '#3A3833'), old=1.15, big=1),
     police=dict(body='M08', head='M08', wear=plain('#55677A', '#2A323C', '#1B1D20', only=lambda t: ~((t.q[..., 0] < 45) & (t.q[..., 1] > .15)))),
+    kirill_burnt=dict(body='M10', head='M11', wear=scarred(tracksuit('#1E283E')), big=1),
+    kirill_work=dict(body='M10', head='M11', wear=scarred(workcoat('#35506B', '#2B4056', '#1E1C1A')), big=1),
+    foreman=dict(body='BM04', head='BM04', wear=None, big=1),
+    welder=dict(body='M08', head='M20', wear=plain('#35506B', '#2B4056', '#1E1C1A', only=lambda t: ~((t.q[..., 0] < 45) & (t.q[..., 1] > .15)))),
+    welder2=dict(body='M14', head='M16', wear=plain('#3B566F', '#2C4157', '#1E1C1A')),
+    welder3=dict(body='M08', head='BM06', wear=plain('#2F475F', '#283B50', '#1E1C1A', only=lambda t: ~((t.q[..., 0] < 45) & (t.q[..., 1] > .15)))),
+    nightshift=dict(body='F09', head='F14', wear=plain('#3A5670', '#24364A', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55)))),
+    heavy=dict(body='M03', head='M14', wear=plain('#1E2226', '#22262A', '#121212', y=.62, keep=.5, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 335))) & ~((t.ax > t.at['L Hand'][0] - .07) & (t.q[..., 0] < 45) & (t.q[..., 1] > .18) & (t.L > .3)))),
+    heavy2=dict(body='M10', head='M20', wear=tracksuit('#23272B')),
     lady=dict(own=1, body='F09', head='F15', wear=plain('#7A4B57', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), hair='#4B3326'),
     gent=dict(own=1, body='M14', head='M05', wear=plain('#3F5468', '#2F2C29'), hair='#4A4038'),
     klava=dict(own=1, body='F14', head='F07', wear=plain('#4D5E6E', '#2C2B2E', y=.83), hair='#8E8A86', old=1.0, wide=2.4),
@@ -157,6 +177,7 @@ def crest(t, c, col='#F1EEE4'):
     x = t.x - .062; y = t.y - 1.075; f = (t.z > 0) & t.hit & (t.ax < .2); m = f & ((np.abs(np.abs(x) - .021) < .0065) & (y > -.030) & (y < .012) | (np.abs(np.hypot(x, y - .010) - .021) < .0065) & (y > .008) | (np.abs(y - .038) < .004) & (np.abs(x) < .036)); return blend(c, np.ones_like(c) * C(col), soft(m, 1.5))
 KITS = dict(yard_MC01=lambda t: crest(t, plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t)), yard_FC01=lambda t: crest(t, girl('#2C6DB4', '#2C6DB4')(t)),
     plain_MC01=lambda t: plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t), plain_FC01=lambda t: girl('#2C6DB4', '#2C6DB4')(t), yard_M10=lambda t: tracksuit('#2C6DB4')(t),
+    work_M06=lambda t: plain('#35506B', '#2B4056', '#1E1C1A', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340)))(t),
     older_MC01=lambda t: plain('#3E5A4C', '#3A3F47', '#3B3632', logo=boyprint, y=.52, only=blue)(t), olderb_MC01=lambda t: plain('#7A4A34', '#33415A', '#8A867C', logo=boyprint, y=.52, only=blue)(t), older_FC01=lambda t: girl('#3F5E86', '#3F5E86')(t))
 def movements():
     """Only the ones Dvor uses, out of Krysha's, which are Rocketbox's own recordings"""

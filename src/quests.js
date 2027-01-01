@@ -26,7 +26,7 @@ function askerPrompt(){let w=waiting.find(w=>dist(px-w.p.position.x,pz-w.p.posit
 function startQuest(i){let w=waiting.find(w=>w.i===i),a=w?.p.rotation.y;askersLeave();endPractice();state.quest=i;stage.from=a;stage.n=null}
 function questDone(said,money=0){
  let i=state.quest,q=QUESTS[i];lens();filmEnd();stage.goals=[];document.body.classList.remove('dark');if(!state.done.includes(q.was))state.done.push(q.was);state.trust+=2;state.money+=money;signal(680)
- modal('<small>Somebody you helped</small><h1>'+q.title+'</h1><div class=paper><p class=note>'+said+'</p></div>'+(money?'<p>+'+money+' rubles</p>':''));let left=openQuests().length
+ modal('<small>Somebody you helped</small><h1>'+q.title+'</h1><div class=paper><p class=note>'+said+'</p></div>'+(money?'<p>+'+money+(money===1?' ruble':' rubles')+'</p>':''));panel.classList.add('ending');let left=openQuests().length
  btn('Carry on',()=>{leaveQuest();closePanel()},'hot');if(SCENES[state.chapter+1])btn('Chapter '+(state.chapter+1)+': '+current().title,()=>{leaveQuest();state.roam=false;closePanel()});if(left)panel.insertAdjacentHTML('beforeend','<small>'+(left===1?'One more person could':left+' more people could')+' do with a hand</small>')
  save();return new Promise(()=>{})
 }

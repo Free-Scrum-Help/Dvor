@@ -33,6 +33,10 @@ function sound(kind,volume=1){
  if(kind==='ratchet')for(let i=0;i<4;i++){hiss(i*.055,.025,.4,2900,'bandpass',2);ping(1250,i*.055,.02,.03)}
  if(kind==='tick'){hiss(0,.02,.18,3200,'bandpass',3);ping(2100,0,.015,.02)}
  if(kind==='chime')for(let i=0;i<4;i++){ping(392,i*1.05,1.5,.09);ping(784,i*1.05,1.1,.035);ping(1083,i*1.05,.7,.018)}
+ if(kind==='ring')for(let n=0;n<2;n++)for(let i=0;i<14;i++){ping(1180,n*.62+i*.032,.05,.05,'triangle');ping(1490,n*.62+.016+i*.032,.05,.04,'triangle')}
+ if(kind==='static')hiss(0,.16,.16,2100,'bandpass',.5)
+ if(kind==='putt'){ping(88,0,.07,.16,'sawtooth');hiss(0,.06,.30,420)}
+ if(kind==='grind')hiss(0,.26,.16,5200,'bandpass',2.5)
  if(kind==='fire')for(let i=0;i<16;i++){hiss(Math.random()*1.1,.02+.05*Math.random(),.12+.3*Math.random(),900+2600*Math.random(),'bandpass',1.4);if(!i)hiss(0,1.25,.30,320)}
  if(kind==='crash'){hiss(0,.9,.9,520);hiss(.05,.5,.6,1900);for(let i=0;i<8;i++){ping(70+i*23,i*.07,.16,.16,'triangle');hiss(.1+i*.08,.07,.4,1200+i*200)}}
  if(kind==='laugh')for(let v=0;v<9;v++){ // a crowd: each voice is a buzz through two vowels, in short bursts that get lower and quieter

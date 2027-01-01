@@ -7,10 +7,10 @@ function acting(){return questing()||profile==='story'&&state.chapter>0&&!!SCENE
 const sceneKey=()=>questing()?'q'+state.quest:state.chapter
 const until=test=>new Promise(done=>stage.later.push({test,done})),after=s=>{let t=clock+s;return until(()=>clock>=t||film?.skip)}
 function stageClear(){
- if(stageRoom)leaveRoom();endGame();endSneak();wearing=''
+ if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';if(shoes)inShoes(null)
  for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.balcony.userData.cup=null
- rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving');$('#serve')?.replaceChildren();marketMood();sayChapter()
+ rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then');$('#serve')?.replaceChildren();marketMood();sayChapter()
 }
 function stageStart(){
  if(film)filmCancel();stageClear();stage.on=true;stage.n=sceneKey();let quest=questing(),beats=quest?QUESTS[state.quest].beats:SCENES[state.chapter+1],first=quest?0:Math.min(state.beat||0,beats.length-1);ready(quest?'q_'+QUESTS[state.quest].key+'_':'c'+(state.chapter+1)+'_')
@@ -18,7 +18,7 @@ function stageStart(){
 }
 // Fetch the voices and the clothes before they're wanted
 function ready(line){for(let k in LINES)if(k.startsWith(line))voice(k)}
-async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:[])await outfitOf(who).catch(()=>{})}
+async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:n<40?['sasha_teen+work','kirill_work','kirill_burnt','foreman','welder','welder2','welder3','nightshift','anya','misha','lera','mytnik','grandma','sasha_kid+older','heavy','heavy2','viktor','mum']:[])await outfitOf(who).catch(()=>{})}
 function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();setGate();hud()}
 // ---- Putting people and things in the yard
 function bring(key,id,age,x,z,a=0,o={}){
@@ -184,13 +184,23 @@ function pages(d=state.decisions,n=state.chapter){
  add(28,'My wages','Twelve rubles. I had them for eleven minutes, and then it was pasties.','Twelve rubles. They’re for a bigger trolley. Misha says I’ll be boring.');add(28,'Grandma’s book','It’s in the green tin with the lock on. I can read it when I’m older than him. She won’t say who.')
  add(29,'The promise book','I told them all yes, and I went to every single one.','I promised three, and I went to three.');add(29,'Anya','She could smell it before I could.')
  add(30,'Kirill','He was running, and he had a can. I told the policeman.','He was running, and he had a can. I said I hadn’t seen anybody. Anya had.');add(30,'The green tin','It was still on the shelf.')
+ add(31,'Kirill','He’s at the next bench. I asked about his hands, and he said he’d picked up something hot.','He’s at the next bench. I didn’t ask about his hands. He says everybody looks.');add(31,'The foreman','He used to know somebody who held a file the way I do.')
+ add(32,'The van','One trip and not two. He wrote down two.');add(32,'The foreman','He’s got a blue bag in his office. I said the men ought to know, and they already do.','He’s got a blue bag in his office. I kept quiet, and he gave me a biscuit.')
+ add(33,'Breakfast','Sixty-one rubles before six in the morning.');add(33,'The blue bag','It turned up on the third day. We’re using it for rubbish.','It turned up on the third day. I put something in it. Just this once.')
+ add(34,'The place','I asked for it, and I got it. But it was never up to the foreman.','I said it should be Kirill’s. They gave it to me anyway.');add(34,'The phone call','Somebody told the foreman to write my name down. He didn’t say who he was.')
+ add(35,'The slips','The light in the arch, mended on the first Friday of every month. It was never broken.');add(35,'Dad','He signed for it. I’ve got one of the slips.','He signed for it. The slips are in Viktor’s drawer.')
+ add(36,'Kirill','He didn’t light it. He went back in for the tin, and that’s what happened to his hands. I told him I was sorry.','He didn’t light it. He went back in for the tin, and that’s what happened to his hands. I said thank you, and it wasn’t enough.');add(36,'The green tin','It’s on our kitchen table. Mum says to wait.')
+ add(37,'The boiler','Nobody had lit it since the nineties. It works.');add(37,'Friday','I told them nobody pays.','I told them to pay him this once. I need a week.')
+ add(38,'The parts','They went on the first number seven.');add(38,'Kirill','He said he’d be at the stop before me. I sent the bus off, and then I found his coat.','He said he’d be at the stop before me. We waited. There was only his coat.')
+ add(39,'The stamp','Somebody’s copied ours. Lera’s got a key now.','Somebody’s copied ours. I’ve still got the only key.');add(39,'The phone call','Come on your own. You know the garage.')
+ add(40,'Gleb','No more tolls. I gave him his ruble back.','No more tolls. I kept the ruble, so that I don’t forget.');add(40,'The yard','Three knocks, and everybody came.');add(40,'The arch','He could have charged people anywhere. He told me to ask Mum why it was ours.')
  return L
 }
 const pageOf=([,who,text])=>'<p class=note><b>'+who+'</b> '+text+'</p>'
 // ---- The end of a chapter: what you wrote down, and what's next
 function chapterOver(j=0){
  let n=state.chapter+1;lens();filmEnd();stage.goals=[];document.body.classList.remove('dark')
- modal('<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1><div class=paper>'+pages([...state.decisions,j],n).filter(q=>q[0]===n).map(pageOf).join('')+'</div>')
+ modal('<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1><div class=paper>'+pages([...state.decisions,j],n).filter(q=>q[0]===n).map(pageOf).join('')+'</div>');panel.classList.add('ending')
  btn(n%10===0&&SCENES[n]?'The end of act '+n/10:'Next: '+chap[n].title,()=>finishChoice(j),'hot');if(openQuests().length)btn(n>20?'Look round the market first':'Look round the yard first',()=>{finishChoice(j);closePanel();state.roam=true;stageStop();hud();save();toast('Anybody with a mark over their head could do with a hand')});btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
  return new Promise(()=>{})
 }

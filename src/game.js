@@ -9,7 +9,8 @@ function destination(){if(delivery)return delivery.v;if(acting())return -1;if(fi
 function save(){state.roomSave=indoors>=0?[indoors,px,pz,yaw]:null;try{localStorage.setItem(saveKey(),JSON.stringify(state))}catch{saveOK=false}}
 function toast(msg){clearTimeout(toastId);$('#flash').textContent=msg;$('#flash').hidden=false;toastId=setTimeout(()=>$('#flash').hidden=true,3000)}
 function modal(html,wide=false){keys={};panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
-function closePanel(){shade.hidden=true;panel.classList.remove("cover","speech");mini=null;keys={};hud();save()}
+let browsing=false // looking at the map or the journal, rather than at something in the story
+function closePanel(){shade.hidden=true;browsing=false;panel.classList.remove("cover","speech");mini=null;keys={};hud();save()}
 function btn(label,fn,cls='',parent=panel){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.appendChild(b);return b}
 function header(title,sub='ДВОР  /  ORSHA'){return '<small>'+sub+'</small><h1>'+title+'</h1>'}
 function hud(){
@@ -19,11 +20,12 @@ function hud(){
  $('#modeBtn').textContent=profile==='sandbox'?'Campaign R':state.roam?'Story R':'Roam R';if(driving)$('#card').insertAdjacentHTML('beforeend','<small>'+Math.round(Math.abs(carSpeed)*3.6)+' km/h</small>')
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
+let shoes=null // somebody else, for as long as you're playing them: [who, how old, in what]
 // What he's got on when nothing's been said about it
 const usual=()=>profile==='story'&&state.chapter>19&&state.chapter<30?'older':''
 function recast(){
  dismiss(actor);dismiss(buddy)
- actor=character(current().age<19?0:15,current().age,acting()&&wearing||usual());actor.easy=true;actors.add(actor)
+ actor=shoes?character(...shoes):character(current().age<19?0:15,current().age,acting()&&wearing||usual());actor.easy=true;actors.add(actor)
  buddy=null
  if(state.buddy>0&&!acting()){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
  shadowB.visible=!!buddy

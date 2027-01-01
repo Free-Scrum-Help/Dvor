@@ -11,12 +11,15 @@ CAST={'Sasha':P('alice',1.24,f=1,fast=1.04),'Anya':P('p233',1.25,f=1,fast=1.06),
  'Misha':P('p231',1.24,f=1,fast=1.08),'Mytnik':P('fable',.9,fast=.94),'Sasha at 36':P('george',.98,fast=.97),'A girl':P('p257',1.32,f=1,fast=1.02),'A little boy':P('emma',1.34,f=1,fast=1.06),'Driver':P('p274',.94),
  'Grandma':P('alice',.86,f=1,fast=.97,old=1),'A man':P('p243+p259',.93),'Another man':P('p259',1.0),'A lookout':P('p226+p274',.96),'Zoya':P('p268',.97,f=1,fast=1.02),'The caretaker':P('p276',.94,f=1),
  'Oleg':P('p243+p274',.95,fast=1.02),'Nina':P('p268+p276',1.02,f=1,fast=1.03),'Lera’s mum':P('p276+p257',.96,f=1),'An old man':P('p256+p258',.84,fast=.93,old=1,rough=.1),'Andrei':P('p243+p273',.97),'A policeman':P('p259+p273',.92),
+ 'The foreman':P('p270+p256',.89,fast=1.0,old=1,rough=.06),'A welder':P('p259+p270',.95,fast=1.02),'Another welder':P('p274+p258',.93),'A woman':P('p276+p268',.95,f=1,fast=.98),
  # The same people a few years older
- 'Sasha 13':P('alice',1.17,f=1,fast=1.04),'Anya 13':P('p233',1.19,f=1,fast=1.05),'Misha 13':P('p231',1.17,f=1,fast=1.07),'Lera 13':P('p268+p233',1.17,f=1,fast=1.07),'Kirill 17':P('p273',1.03,fast=1.03)}
+ 'Sasha 13':P('alice',1.17,f=1,fast=1.04),'Anya 13':P('p233',1.19,f=1,fast=1.05),'Misha 13':P('p231',1.17,f=1,fast=1.07),'Lera 13':P('p268+p233',1.17,f=1,fast=1.07),'Kirill 17':P('p273',1.03,fast=1.03),
+ 'Sasha 15':P('george',1.10,fast=1.03),'Anya 15':P('p233',1.12,f=1,fast=1.04),'Misha 15':P('p274+p226',1.09,fast=1.06),'Lera 15':P('p268+p233',1.10,f=1,fast=1.06),'Kirill 19':P('p273',.98,fast=1.02),'Dasha 12':P('p257',1.24,f=1,fast=1.03),'Dasha 14':P('p257',1.18,f=1,fast=1.03)}
 # Who's speaking, by chapter: children don't sound the same for ten years
 def aged(k,who):
- m=re.match(r'[cn]([0-9z]+)_?',k);n=30 if k.startswith('nz') else int(re.match(r'c(\d+)_',k)[1]) if re.match(r'c(\d+)_',k) else 25 if re.match('q_(socks|scales|hen|lost)_',k) else 0
- return who+{'Sasha':' 13','Anya':' 13','Misha':' 13','Lera':' 13','Kirill':' 17'}.get(who,'') if 21<=n<=30 else who
+ m=re.match(r'c(\d+)_',k);n=int(m[1]) if m else 30 if k.startswith('nz') else 41 if k.startswith('nw') else 25 if re.match('q_(socks|scales|hen|lost)_',k) else 35 if re.match('q_(radio|moped|skates)_',k) else 0
+ older={21:{'Sasha':' 13','Anya':' 13','Misha':' 13','Lera':' 13','Kirill':' 17'},31:{'Sasha':' 15','Anya':' 15','Misha':' 15','Lera':' 15','Kirill':' 19','Dasha':' 12'},41:{'Dasha':' 14'}}
+ return who+older.get((n-1)//10*10+1,{}).get(who,'')
 british.V.update({'dvor '+k:v for k,v in CAST.items()})
 import speak_en as S
 S.SAY+=[(r'\bAnya','Ahnya'),(r'\bMytnik','Mitnick')]
