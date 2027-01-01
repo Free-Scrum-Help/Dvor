@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.8** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**Playable beta 0.9** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -31,6 +31,18 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## Act 5, Borrowed ice (0.9)
+
+![Act 5](docs/act-5.jpg)
+
+Chapters 41 to 50. It's 2007, Sasha's seventeen and captain of a hockey team with no ice, and the new sponsor at the Ice Arena has got a name everybody knows.
+
+- `src/rink.js` is the inside of the Ice Arena: ice you slide on, snow you push off it, skates, sticks, helmets, and a scoreboard that keeps the score. The building outside is the real one, where it really is.
+- `src/actfive.js` is the chapters: skates from a box, a rivet that's come loose, a photograph that ends up in the paper, a boy who didn't come home, soup in the right order, a game against Vitebsk, supper laid for two, a contract you sign with your own hand, and the last schoolbag.
+- `src/icejobs.js` is two more people who could do with a hand: a man with half a tune, and a photographer who's been paid to lose somebody.
+- The hockey is the football from act 2 on ice (`src/match.js`), so everything slides and the puck comes back off the boards.
+- Act 6 isn't made yet. After chapter 50 the chapters are the old ones, and they don't know about any of this.
+
 ## Act 4, The workshop (0.8)
 
 ![Act 4](docs/act-4.jpg)
@@ -42,7 +54,6 @@ Chapters 31 to 40. It's 2005, Sasha's fifteen, and he's got a job at the repair 
 - `src/yardjobs.js` is three more people who could do with a hand: a radio, a moped and a pair of skates.
 - The works is a real building, and it's where it really is. So are the crossing, the park, and the way to the bus stop.
 - Escape in the middle of a puzzle puts the chapter down until you come back to it. It used to leave you standing there with nothing to do.
-- Act 5 isn't made yet. After chapter 40 the chapters are the old ones, and they don't know about any of this.
 
 ## Act 3, Market day (0.7)
 
