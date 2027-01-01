@@ -1,6 +1,6 @@
 """Kerbs, pavements, paths and crossings for the whole map, worked out from the road and path lines.
 
-    python3 tools/streets.py            writes assets/streets.z
+    python3 tools/streets.py            writes assets/streets.z, and tools/.streets.pickle for tools/town.py
 
 Needs numpy and shapely. The game only has to lift the result off the page (src/streets.js).
 All lengths are in centimetres in the file, metres in here. Along every line the road, or the
@@ -14,7 +14,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from streets_pack import Pack, thin
-import rails
+import rails, doors
 
 ROOT = Path(__file__).resolve().parent.parent
 world = json.load(gzip.open(ROOT / 'assets/world.json.gz'))
@@ -98,6 +98,17 @@ for x, z, u, v, *_ in places['venues']:          # a paved step out from every d
     for a in np.arange(6, 1.4, -.2):
         l = LineString([(x + u * .55, z + v * .55), (x + u * a, z + v * a)])
         if not len(walls.query(l.buffer(.8, cap_style='flat'), predicate='intersects')): walk.append((l, 1.8)); break
+porches = doors.find(world, detail, places); ways = s.STRtree([l for l, _ in paths] + [r[0] for r in roads]); kept_doors = []
+for x, z, u, v, n in porches:                     # and to the porch of every block of flats, from the nearest path or road in front of it
+    a = Point(x + u * 1.9, z + v * 1.9); best = None
+    for o in (0, -1.5, 1.5, -3, 3):
+        ray = LineString([(x + u * 1.9 - v * o, z + v * 1.9 + u * o), (x + u * 26 - v * o, z + v * 26 + u * o)]); hit = [ray.project(q if q.geom_type == 'Point' else q.centroid) for i in ways.query(ray, predicate='intersects') for q in s.get_parts(ray.intersection(ways.geometries[i]))]
+        if hit and (best is None or min(hit) < best[0] - 2): best = (min(hit), o)
+    if not best: continue
+    d, o = best; pts = [(x + u * .6, z + v * .6), (x + u * 2.6, z + v * 2.6)] + ([(x + u * 3.6 - v * o, z + v * 3.6 + u * o)] if o else []) + [(x + u * (1.9 + d) - v * o, z + v * (1.9 + d) + u * o)]; l = LineString(pts)
+    if len([i for i in walls.query(l.buffer(.7, cap_style='flat'), predicate='intersects') if walls.geometries[i].distance(Point(x + u * .6, z + v * .6)) > .7 or walls.geometries[i].intersection(l).length > .1]): continue
+    walk.append((l, 1.6)); kept_doors.append((x, z, u, v, n))
+say(len(porches), 'doorways found,', len(kept_doors), 'kept')
 for l, p in paths:
     n = max(2, int(l.length / 4)); q = [l.interpolate(i / n, normalized=True) for i in range(n + 1)]
     d, k = nearest(main_tree, np.array([a.x for a in q]), np.array([a.y for a in q]), 17)
@@ -255,6 +266,9 @@ f.table(sorted([((round(w * 10),), v) for w, v in walks], key=lambda r: near(r[1
 f.table(bits(fill), [100, 100]); f.table([(h, np.column_stack([v, level(*v.T)])) for h, v in bits(patch)], [100, 100, 200])
 for v in (zebras, signs, posts, drains, [(a, b, 0) for a, b in covers]): f.table(spots(v), [100] * (4 if v is zebras else 3))
 out = ROOT / 'assets/streets.z'; out.write_bytes(gzip.compress(bytes(f.b), 9, mtime=0))
+# What tools/town.py builds on: everything above, as shapes
+import pickle
+pickle.dump(dict(road=road, path=kept, paved=paved, solid=solid, wet=wet, track=track, made=made, island=island, town=town, roads=roads, walk=[l for l, _ in walk], zebras=zebras, signs=signs, posts=posts, doors=kept_doors, mains=mains), open(ROOT / 'tools/.streets.pickle', 'wb'))
 say('corners', len(fill), 'patches', len(patch), 'points', sum(len(v) for _, v in kerbs), sum(len(v) for _, v in edges), sum(len(v) for _, v in walks), '->', len(f.b) // 1024, 'KB,', out.stat().st_size // 1024, 'KB packed')
 if len(sys.argv) > 1:   # a drawing to look at: python3 tools/streets.py x z size out.png
     from PIL import Image, ImageDraw

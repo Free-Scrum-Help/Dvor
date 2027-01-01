@@ -9,58 +9,13 @@ import gzip, math, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'people'))
-from pack import pack, q16, n8
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shapes
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / 'rail'; OUT.mkdir(exist_ok=True); R = np.random.default_rng(1435)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
-# ---- shapes -------------------------------------------------------------------------------------------------------
-class Mesh:
-    def __init__(self): self.p, self.n, self.u, self.c, self.t = [], [], [], [], []
-    def quad(self, a, b, c, d, uv=None, col=(1, 1, 1), normals=None):      # anticlockwise from outside
-        P = [np.array(q, float) for q in (a, b, c, d)]; n = np.cross(P[1] - P[0], P[2] - P[0]); n = n if np.linalg.norm(n) > 1e-9 else np.cross(P[2] - P[0], P[3] - P[0]); n = n / (np.linalg.norm(n) or 1); k = len(self.p)
-        for i, q in enumerate(P): self.p.append(q); self.n.append(n if normals is None else np.array(normals[i], float)); self.u.append(uv[i] if uv else NOISE(q, n)); self.c.append(col if not isinstance(col[0], (tuple, list)) else col[i])
-        self.t += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-    def box(self, x, y, z, w, h, d, col=(1, 1, 1), skip='', uv=None):      # middle and size
-        X, Y, Z = (x - w / 2, x + w / 2), (y - h / 2, y + h / 2), (z - d / 2, z + d / 2)
-        F = {'r': [(1, 0, 1), (1, 0, 0), (1, 1, 0), (1, 1, 1)], 'l': [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)], 'u': [(0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)], 'd': [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], 'f': [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)], 'b': [(1, 0, 0), (0, 0, 0), (0, 1, 0), (1, 1, 0)]}
-        for k, f in F.items():
-            if k not in skip: self.quad(*[(X[i], Y[j], Z[m]) for i, j, m in f], col=col, uv=uv)
-    def tube(self, a, b, r, col=(1, 1, 1), n=8, ends=True, r2=None):       # a round bar from a to b
-        a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); s = np.cross(d, (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0)); s /= np.linalg.norm(s); t = np.cross(d, s); r2 = r if r2 is None else r2
-        for i in range(n):
-            v = [s * math.cos(q) + t * math.sin(q) for q in (i * 2 * math.pi / n, (i + 1) * 2 * math.pi / n)]
-            self.quad(a + v[1] * r, a + v[0] * r, b + v[0] * r2, b + v[1] * r2, col=col, normals=[v[1], v[0], v[0], v[1]])
-            if ends: self.quad(a, a + v[0] * r, a + v[1] * r, a, col=col); self.quad(b, b + v[1] * r2, b + v[0] * r2, b, col=col)
-    def skin(self, rows, uv, col=(1, 1, 1), close=False):                  # a surface through rows of points, lit smoothly
-        G = np.array(rows, float); du = np.gradient(G, axis=0); dv = np.gradient(G, axis=1); N = np.cross(dv, du); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9
-        for i in range(G.shape[0] - 1):
-            for j in range(G.shape[1] - 1): k = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]; self.quad(*[G[q] for q in k], uv=[uv[a][b] for a, b in k], col=col, normals=[N[q] for q in k])
-    def wall(self, side, x, y0, y1, z0, z1, holes, map, depth=.05, col=(1, 1, 1), pane=None):   # a flat side with windows let into it
-        zs = sorted({z0, z1, *[q for h in holes for q in h[:2]]}); ys = sorted({y0, y1, *[q for h in holes for q in h[2:4]]}); P = lambda y, z, d=0: (side * (x - d), y, z); turn = lambda q: q if side < 0 else q[::-1]
-        for a, b in zip(zs, zs[1:]):
-            for c, d in zip(ys, ys[1:]):
-                if any(h[0] <= a and b <= h[1] and h[2] <= c and d <= h[3] for h in holes): continue
-                q = turn([(c, a), (c, b), (d, b), (d, a)]); self.quad(*[P(*k) for k in q], uv=[map(*k) for k in q], col=col)
-        for h in holes:
-            a, b, c, d = h[:4]; C = [(c, a), (c, b), (d, b), (d, a)]
-            for i in range(4): p, q = C[i], C[(i + 1) % 4]; e = [P(*p), P(*q), P(*q, depth), P(*p, depth)]; self.quad(*(e if side < 0 else e[::-1]), col=(.20, .20, .21))
-            if pane: q = turn(C); U = h[4]; u = {C[0]: (U[0], U[3]), C[1]: (U[2], U[3]), C[2]: (U[2], U[1]), C[3]: (U[0], U[1])}; pane.quad(*[P(*k, depth) for k in q], uv=[u[k] for k in q])
-NOISE = lambda p, n: PLAIN(p, n)
-def write(name, parts, **head):
-    arrays, meta = {}, {}
-    for k, m in parts.items():
-        p = np.array(m.p); q, lo, size = q16(p); arrays[k + '.pos'] = np.column_stack([q, np.zeros(len(q), np.uint16)]).astype(np.uint16); arrays[k + '.nor'] = n8(np.array(m.n)); arrays[k + '.uv'] = np.round(np.clip(np.array(m.u), 0, 1) * 65535).astype(np.uint16); arrays[k + '.col'] = np.round(np.clip(np.array(m.c), 0, 1) ** (1 / 2.2) * 255).astype(np.uint8); arrays[k + '.tri'] = np.array(m.t, np.uint16 if len(p) < 65536 else np.uint32).ravel(); meta[k] = dict(lo=lo, size=size)
-    f = OUT / (name + '.bin'); pack(f, dict(parts=meta, **head), arrays); raw = f.read_bytes(); f.unlink(); (OUT / (name + '.z')).write_bytes(gzip.compress(squeezed(raw), 9, mtime=0)); print(name, {k: len(m.t) for k, m in parts.items()}, (OUT / (name + '.z')).stat().st_size // 1024, 'KB')
-def squeezed(raw):
-    """Each column as steps from the number before, a byte at a time: what src/people.js unpack() undoes."""
-    import json, struct
-    n = struct.unpack('<I', raw[:4])[0]; h = json.loads(raw[4:4 + n]); body = raw[4 + n:]; out = [raw[:4 + n], struct.pack('<I', len(body))]
-    for t, at, count, wide in sorted(h['arrays'].values(), key=lambda a: a[1]):
-        v = np.frombuffer(body, t, count, at); w = wide if wide and count % wide == 0 else 1; b = v.dtype.itemsize; U = {1: np.uint8, 2: np.uint16, 4: np.uint32}[b]; M = v.view(U).reshape(-1, w).T.copy()
-        if t != 'float32': M[:, 1:] = np.diff(M.astype(np.int64), axis=1).astype(U)
-        q = M.ravel(); out += [((q >> (8 * k)) & 255).astype(np.uint8).tobytes() for k in range(b)]
-    return b''.join(out)
+class Mesh(shapes.Mesh): plain = staticmethod(lambda p, n: PLAIN(p, n))
+def write(name, parts, **head): shapes.write(OUT, name, parts, **head)
 DARK, IRON, STEEL = (.055, .053, .050), (.10, .092, .084), (.35, .34, .33)
 def bogie(m, z, base=1.85, r=.475, wide=1.0):
     for e in (-1, 1):

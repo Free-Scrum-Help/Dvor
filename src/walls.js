@@ -24,6 +24,8 @@ function gapTo(x,z,line){let d=1e9;for(let j=1;j<line.length;j++){let [a,b]=line
 function onStreet(row,x,z,nx,nz){return ['улица Мира','улица Владимира Ленина'].some(n=>(roadLines[n]||[]).some(l=>{let a=gapTo(x,z,l);return a<46&&gapTo(x+nx*6,z+nz*6,l)<a-3}))}
 // Buildings somebody has drawn by hand in src/landmarks.js, and what their plain walls are made of
 const OWN={62116482:'white',62116447:'white',96989156:'blank',96989169:'timber',99725785:'blank',100792351:'blank',102853426:'blank',101366042:'blank',96989172:'blank',96618154:'blank',96989150:'brick',62297519:'brick'}
+// A plain box of a house gets a gable (src/city.js). Any other shape has a hipped roof, if one can be drawn on it
+function gabled(row){let p=row[2];if(p.length!==5)return false;let E=[0,1].map(i=>dist(p[i][0]-p[i+1][0],p[i][1]-p[i+1][1])),a=Math.min(...E),b=Math.max(...E);return a>3&&b<24&&a*b>38}
 function wallsOf(row){
  if(row.walls)return row.walls
  let id=Math.abs(row[3]),n=buildingLevels(row),s=row.style,name=row.realName||'',q={kind:null,n,roof:null},at=(row[4]+row[6])/2,up=(row[5]+row[7])/2,pick=(...a)=>a[Math.floor(id/7)%a.length],centre=dist(at-350,up-60)<900
@@ -33,7 +35,7 @@ function wallsOf(row){
   else if(n<=5&&n>=3&&streetNear(row,'проспект Текстильщиков',70))Object.assign(q,{kind:'stalin',roof:'green'})
   else if(n===5||n>5)Object.assign(q,{kind:streetNear(row,'улица Мира',75)?'silicate':pick('silicate','panel','silicate','panel','panel'),end:true,shops:streetNear(row,'улица Мира',38)||streetNear(row,'улица Владимира Ленина',38)})
   else Object.assign(q,{kind:'lenin',band:pick(1,3,4),roof:centre?pick('red','green','red'):pick('grey','grey','green','red')})
- }else if(s==='house')Object.assign(q,{kind:'house',row:pick(0,3,1,4,2,3,5,0,4,3,1),roof:null})
+ }else if(s==='house')Object.assign(q,{kind:'house',row:pick(0,3,1,4,2,3,5,0,4,3,1),roof:gabled(row)?null:pick('grey','tile','grey','green','red','dark','grey')})
  else if(s==='public')Object.assign(q,/школ|гимнази|колледж|лицей|сад|учили/i.test(name)||row[6]-row[4]>45?{kind:'civic',row:pick(0,1)}:n>1?{kind:'lenin',band:pick(1,3,4),roof:pick('red','grey','green')}:{kind:'civic',row:pick(1,0)})
  else if(s==='shop'&&n>=2&&!/ТЦ|ТРЦ|Дом/.test(name))Object.assign(q,{kind:'lenin',band:pick(1,3,4),roof:'red'})
  else if(s==='religious')Object.assign(q,{kind:'civic',row:3})

@@ -36,7 +36,8 @@ function buildRopeYard(){
  yardSet=group(yard)
  for(let [a,b] of [[-21.7,-18.2],[-10.8,-7.95],[-7.95,-5.1],[5.1,8.1],[8.1,11.1],[11.1,14.1],[14.1,17.1],[18.5,21.3],[21.3,24.1],[24.1,26.8],[26.8,29.5]]){panel2(yardSet,a+.04,b-.04);post(a);post(b)}
  // The hole: a panel that came down years ago, and what's left of the wire in it
- let gone=group(yardSet,.95,.02,HOLE+.1);panel2(gone,-.62,.62);gone.children[0].position.y=yard.position.y-terrainY(archX,archZ);gone.rotation.set(0,.2,-1.43)
+ let gone=group(yardSet,.95,.02,HOLE+.1);panel2(gone,-.62,.62);gone.children[0].position.y=yard.position.y-terrainY(archX,archZ);gone.rotation.set(0,.2,-1.55)
+ gone.updateWorldMatrix(true,true);{let b=new T.Box3().setFromObject(gone);gone.position.y-=b.min.y-terrainY((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2)+.05}
  for(let [z,h,t] of [[17.2,1.9,.35],[17.3,1.35,-.2],[18.4,2.05,-.3],[18.35,.9,.25]]){let r=box(yardSet,'#6f4a35',.02,h,z,.022,.022,.55);r.rotation.x=t}
  // The gate: open for the rest of the game, shut today
  gate=[-1,1].map(s=>{

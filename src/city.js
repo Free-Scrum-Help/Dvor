@@ -133,8 +133,6 @@ function stream(x,z){
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
  function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat||seamed.has(m))for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m!==dirtMat&&(m<6||m>=17))parts[m][1].push(0,0,1,0,1,1)}
  function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat||seamed.has(m)){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m!==dirtMat&&(m<6||m>=17))parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
- let trees=[]
- function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
  for(let row of wanted){
  let [k,h,p,b,l,t,r,d]=row,style=row.style,base=k==='b'?foundation(row):0
@@ -158,7 +156,7 @@ function stream(x,z){
    }
   }continue
  }
- if(k==='b'&&(style==='station'||stationKiosk(b)))continue
+ if(k==='b'&&(style==='station'||style==='kiosk'||stationKiosk(b)))continue
  let hole=k=='b'?[]:b,coords=p.flat(),indices=[]
  for(let ring of hole){indices.push(coords.length/2);for(let q of ring)coords.push(...q)}
  let e=k==='g'||k==='b'&&raiseRoof(tri,quad,row,base+h)?[]:earcut(coords,indices),top=k==='b'?base+h:.16
@@ -203,9 +201,6 @@ function stream(x,z){
     for(let i=0;i<n;i++)quad(contactMat,pt(i/n,.015),pt((i+1)/n,.015),pt((i+1)/n,.84),pt(i/n,.84))
    }
   }
- }else if(k=='g'){
- let seed=Math.abs(Math.round(l*91+t*73)),rand=()=>((seed=seed*16807%2147483647)/2147483647)
- for(let j=0;j<Math.min(80,Math.ceil((r-l)*(d-t)/90));j++){let a=l+(r-l)*rand(),c=t+(d-t)*rand();if(Math.abs(a-x)<320&&Math.abs(c-z)<320&&inside(a,c,p)&&!hole.some(q=>inside(a,c,q))&&!blocked(a,c)&&!P.venues.some(q=>Math.hypot(q[0]-a,q[1]-c)<8))tree(a,c,1.5+rand()*1.45)}
  }
  }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
@@ -214,5 +209,5 @@ function stream(x,z){
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
  if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=(j<7||j>=13)&&j!==contactMat;mesh.receiveShadow=j!==contactMat;mesh.renderOrder=j===contactMat?2:0;city.add(mesh);loaded.set(j,mesh)})
- raiseStreets(x,z);landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;updateCityShadow(x,z,true);roomLights.visible=false;renderer.shadowMap.needsUpdate=true
+ raiseStreets(x,z);landscape(wanted,x,z);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;updateCityShadow(x,z,true);roomLights.visible=false;renderer.shadowMap.needsUpdate=true
 }

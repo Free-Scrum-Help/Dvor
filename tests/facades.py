@@ -29,7 +29,7 @@ with sync_playwright() as pw:
    for(let id of new Set(ids)){let m=loaded.get(id);if(!m)continue;let v=m.geometry.attributes.position;
     for(let i=0;i<v.count;i++){let gap=v.getY(i)-renderedTerrainY(v.getX(i),v.getZ(i));min=Math.min(min,gap);if(gap<.12)bad++;faces++}
    }
-   return {faces,min,bad,foundation:loaded.get(foundationMat)?.geometry.attributes.position.count||0,correctMap:!!leafMat.map&&ground.material.vertexColors}
+   return {faces,min,bad,foundation:loaded.get(foundationMat)?.geometry.attributes.position.count||0,correctMap:!!ground.material.map&&ground.material.vertexColors}
   }""")
  for q in [p.evaluate('[archX-14,archZ]'),[68.15,2534],[1122.45,748.15]]:
   res=inspect(*q);print('Rendered wall audit:',q,res,flush=True)
