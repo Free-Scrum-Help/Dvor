@@ -29,7 +29,7 @@ function plantPatch(i,j){
   if(!kind&&thick<.22&&wild<.6)continue
   let h=(kind==='bank'?.085:.060)+.075*thick*R()+(wild>.965?.10:0)
   m.position.set(x,base,z);m.rotation.set(0,R()*TAU,0,'YXZ');m.scale.set(.85+h*2.6,h,.85+h*2.6);m.updateMatrix()
-  let t=.5+.5*Math.sin(x*.21+z*.17+R()*1.6);colour.setRGB(.355+t*.125,.375+t*.05,.18+t*.045).convertSRGBToLinear();grass.push([...m.matrix.elements],[colour.r,colour.g,colour.b])
+  let t=.5+.5*Math.sin(x*.21+z*.17+R()*1.6);colour.setRGB(.30+t*.125,.385+t*.05,.165+t*.04).convertSRGBToLinear();grass.push([...m.matrix.elements],[colour.r,colour.g,colour.b])
  }
  for(let n=0;n<PATCH*PATCH*LEAFY;n++){
   let x=x0+R()*PATCH,z=z0+R()*PATCH,k=underfoot(x,z);if(k.k==='road'&&R()<.8||k.k==='kerb')continue

@@ -62,7 +62,7 @@ function interact(){if(film)return filmKey('e');if(bell||!shade.hidden)return;pr
 function yardSolid(x,z){return indoors<0&&(Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32||fenceSolid(x,z))}
 function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
- return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)&&(!carAt(x,z)||carAt(px,pz))
+ return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)&&(!townSolid(x,z)||townSolid(px,pz))&&(!carAt(x,z)||carAt(px,pz))
 }
 const stick={x:0,y:0,on:false}
 let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0,runBlend=0,moveBlend=0,velocityX=0,velocityZ=0,lastMotionActor=null
@@ -148,14 +148,15 @@ function frame(now){
  let distance=driving?8.6:indoors>=0?3.15:(innerWidth<700?4.25:5.1),h=surfaceHeight(px,pz)+(driving?2.0:actor.scale.y*1.02)+Math.max(0,-pitch)*distance*1.4
  for(let n=.35;n<=distance;n+=.21){
  let x=px-n*Math.sin(yaw),z=pz+n*Math.cos(yaw)
- if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):(blocked(x,z,h+n*pitch,true)||yardSolid(x,z)&&h+n*pitch<terrainY(x,z)+2.5||terrainY(x,z)>h+n*pitch-.15)){distance=n-.21;break}
+ if(indoors>=0?(Math.abs(x)>5.18||Math.abs(z)>5.61):(blocked(x,z,h+n*pitch,true)||yardSolid(x,z)&&h+n*pitch<terrainY(x,z)+2.5||townTall(x,z,h+n*pitch,false)||terrainY(x,z)>h+n*pitch-.15)){distance=n-.21;break}
  }
+ if(indoors<0)while(distance>1.6&&townTall(px-distance*Math.sin(yaw),pz+distance*Math.cos(yaw),h+distance*pitch,true))distance-=.21
  actor.visible=!driving&&distance>1.25
  let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:terrainY(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
  if(film&&film.shot){film.shot(dt);actor.visible=true}
  if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
- runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();renderer.render(scene,camera);requestAnimationFrame(frame)
+ runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz);renderer.render(scene,camera);requestAnimationFrame(frame)
 }
 $('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
 addEventListener('keydown',e=>{
@@ -197,9 +198,9 @@ async function boot(){
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await people;setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true;loadAutos().then(loadRolling)
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling)
 }
 boot().catch(e=>{$('#load').textContent=e.message;console.error(e)})

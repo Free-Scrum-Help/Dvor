@@ -55,7 +55,7 @@ async function loadGround(){
   .replace('#include <map_fragment>','vec2 uv2=vec2(-vUv.y,vUv.x)*.83+.37;float lay2=smoothstep(.40,.60,wave2(vUv*1.15));vec4 texelColor=mapTexelToLinear(mix(texture2D(map,vUv),texture2D(map,uv2),lay2));texelColor.rgb*=.84+.30*wave2(vUv*.27+9.)+.10*wave2(vUv*1.9);diffuseColor*=texelColor;')
   .replace('#include <normal_fragment_maps>','vec3 n1=texture2D(normalMap,vUv).xyz*2.-1.,n2=texture2D(normalMap,uv2).xyz*2.-1.;vec3 mapN=mix(n1,vec3(n2.y,-n2.x,n2.z),lay2);mapN.xy*=normalScale;normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);')}
  mats[7]=surface.road=roughMat(tar,got['asphalt-n'],'#c4c3c5',1.1,{side:T.DoubleSide,specular:new T.Color(0x161616),shininess:16});surface.road.onBeforeCompile=unrepeat;railSkins(got)
- let turf=ground.material.map;ground.material=surface.lawn=roughMat(turf,got['grass-n'],'#c7ccae',.65,{vertexColors:true})
+ let turf=ground.material.map;ground.material=surface.lawn=roughMat(turf,got['grass-n'],'#b3c896',.65,{vertexColors:true})
  // The strip through the arch, laid like the rest: slabs between two rows of edging
  {let p=heap(),e=heap(),A=[-22.5,16.5];for(let j=0;j<=8;j++){let x=A[0]+j*39/8;for(let s of [-1,1])vert(p,x,YARD,-s*1.65,0,1,0,x/1.76,-s*1.76/1.76+1)}sew(p,2,9)
  for(let s of [-1,1])for(let [j,x] of A.entries())for(let [o,h,q,c] of [[0,YARD-.02,.08,-1],[0,YARD+EDGE-.006,.2,-1],[.008,YARD+EDGE,.22,0],[.082,YARD+EDGE,.34,0],[.09,YARD+EDGE-.006,.36,1],[.09,-.04,.46,1]])vert(e,s>0?x:-3*2-x,h,s*(1.65+o),0,c?.2:1,c*s,x/2,q)

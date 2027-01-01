@@ -114,16 +114,10 @@ function addStreetLife(x,z){
  let benches=[]
  for(let [a,b,c,d,L] of footpaths.slice(0,48)){
  let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
- if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
- if(onPaving(u,v,.55)||postNear(u,v,1.2))continue
+ if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<22)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
+ if(onPaving(u,v,.55)||postNear(u,v,1.2)||townSolid(u,v,.8))continue
  let g=group(street,u,terrainY(u,v)+Math.max(0,underfoot(u,v).y-.03),v);g.rotation.y=Math.atan2(b-d,c-a)
- if(benches.length%2){
  box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)
- }else{
- for(let i=0;i<4;i++)box(g,'#976241',0,.49,-.21+i*.14,1.98,.08,.12)
- for(let s of [-1,1]){box(g,'#384246',s*.72,.255,0,.119,.51,.5);box(g,'#384246',s*.72,.66,-.235,.075,.64,.065)}
- box(g,'#865536',0,.85,-.24,1.99,.22,.1)
- }
  benches.push([u,v]);if(benches.length==12)break
  }
  for(let j=0;j<11;j++){
