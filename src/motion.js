@@ -162,6 +162,7 @@ function frame(now){
  if(film&&film.shot){film.shot(dt);actor.visible=!film.hide}
  if(clock>hudTime){prompt();if(driving)hud();if(!stageRoom)radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
+ if(stageRoom?.g.door){let b=camera.position.z<archZ+INN[1]+stageRoom.d/2-.12;for(let o of stageRoom.g.door)o.visible=b} // you're stood in the doorway
  if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera);requestAnimationFrame(frame)
 }
 // The map, the journal and so on are yours to shut. A puzzle or a card belongs to the story, so Escape puts the whole chapter down till later

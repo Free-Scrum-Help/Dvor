@@ -54,6 +54,7 @@ function gameFrame(dt){
  else if(G.state==='goal'){for(let m of G.men)if(m.p){let won=m.us===G.ours;m.p.arms=won?[[-.35,.85,.25,-.1,.95,.15],[.35,.85,.25,.1,.95,.15]]:G.ice?STICK:null;idleAt(m,dt)}ballMoves(dt);if(clock>G.until){for(let m of G.men)if(m.p)m.p.arms=G.ice?STICK:null;if(G.golden||G.over)return fullTime();lineUp(!G.ours)}}
  else if(G.state==='play'){G.t+=dt;for(let m of G.men)if(m.p)playMan(m,dt);tussle(dt);ballMoves(dt);if(G.t>=G.secs&&!G.golden){sound('whistle',.6);G.over=true;G.state='end';G.until=clock+1.6}}
  else if(G.state==='end'){for(let m of G.men)if(m.p)idleAt(m,dt);ballMoves(dt);if(clock>G.until)return fullTime()}
+ if(G.ice)stageRoom?.g.tell?.(G.us,G.them,G.golden?'0:00':leftOf(G))
  if(game!==G)return
  let o=B.owner;if(o){let a=o.me?actor.rotation.y:o.p.rotation.y,far=G.ice?.84:.46,off=G.ice?.50:0,x=o.u+Math.sin(a)*far-Math.cos(a)*off,z=o.v+Math.cos(a)*far+Math.sin(a)*off,k=1-Math.exp(-16*dt),pu=B.u,pv_=B.v;B.u+=(x-B.u)*k;B.v+=(z-B.v)*k;B.y=.13;rollBall(B.u-pu,B.v-pv_)}
  let y=floorAt(G.c.x+B.u,G.c.z+B.v);G.view.position.set(G.c.x+B.u,y+Math.max(.125,B.y),G.c.z+B.v);G.view.blob.position.set(G.c.x+B.u,y+.012,G.c.z+B.v);for(let m of G.men)if(m.ring){let x=G.c.x+m.u,z=G.c.z+m.v;m.ring.position.set(x,floorAt(x,z)+.025,z)}
@@ -119,4 +120,5 @@ function playMan(m,dt){
 function holdAt(m,_,dt){let p=m.p;p.moving=p.gone=0;p.position.x=game.c.x+m.u;p.position.z=game.c.z+m.v;turnTo(p,m.us?PI:0,dt,5)}
 function spaceOf(m,G){return Math.min(...G.men.filter(q=>q.us!==m.us).map(q=>gapOf(q,m)))}
 // What it says at the top: the score, and how long there is
-const scoreBoard=(a='The yard')=>()=>{let G=game;if(!G)return '';let k=Math.min(1,G.t/G.secs),left=G.from+(G.to-G.from)*k;return '<small>'+a+' v '+G.name+'</small><b>'+G.us+' : '+G.them+'</b><small>'+(G.golden?'Next goal wins':Math.floor(Math.max(0,left)/60)+':'+String(Math.floor(Math.max(0,left)%60)).padStart(2,'0'))+'</small>'}
+const leftOf=G=>{let s=Math.max(0,G.from+(G.to-G.from)*Math.min(1,G.t/G.secs));return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+const scoreBoard=(a='The yard')=>()=>{let G=game;if(!G)return '';return '<small>'+a+' v '+G.name+'</small><b>'+G.us+' : '+G.them+'</b><small>'+(G.golden?'Next goal wins':leftOf(G))+'</small>'}
