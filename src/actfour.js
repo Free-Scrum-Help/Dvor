@@ -233,7 +233,7 @@ SCENES[40]=[async()=>{
 }]
 // ---- Next time
 async function nextTime4(){
- await caption('Next time','',1.8);for(let k of Object.keys(stage.who))sendOff(k);dusk(false);film.hide=true;let [x,z]=PITCH,D=bring('dasha',6,13,x-3,z+4,.4,{move:true,stare:.4});px=archX+x;pz=archZ+z+8;await pause(.6);film.shot=shotOn(D,.3,1.15);dark(false);await say(D,'nw1');dark(true);await pause(.5);sendOff('dasha')
+ await caption('Next time','',1.8);for(let k of Object.keys(stage.who))sendOff(k);dusk(false);film.hide=true;let [x,z]=PITCH,D=bring('dasha',6,14,x-3,z+4,.4,{move:true,stare:.4});px=archX+x;pz=archZ+z+8;await pause(.6);film.shot=shotOn(D,.3,1.15);dark(false);await say(D,'nw1');dark(true);await pause(.5);sendOff('dasha')
  let G=bring('gleb',16,30,x+5,z+6,-.5,{move:true,stare:-.5});await pause(.5);let flash_=document.createElement('div');flash_.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;z-index:2;pointer-events:none;transition:opacity .5s';document.body.append(flash_);film.shot=shotOn(G,-.26,1.1);dark(false);await say(G,'nw2');sound('switch');flash_.style.transition='none';flash_.style.opacity=.9;await pause(.06);flash_.style.transition='opacity .6s';flash_.style.opacity=0;await pause(.6);dark(true);await pause(.5);flash_.remove();sendOff('gleb')
  enterRoom('kitchen',{night:true});let M=inP('mum',14,43,.45,.1,.2,{stare:.2,arms:FOLDED});await pause(.4);film.shot=shotOn(M,.28,1.1);dark(false);await say(M,'nw3');await pause(.8);dark(true);await pause(1);leaveRoom();film.hide=false;sendOff('mum')
 }

@@ -29,6 +29,10 @@ The web check probes walking segments, entrances, central room aisles, exit prom
 
 `python tests/act3.py` does the same for chapters 21 to 30 and the four people at the market. It gets every puzzle wrong once before it gets it right, sets the clock both ways, walks up to the hen without running, and checks that the market's back the way it was when you go back to an old chapter. Give it a folder or `-`, and then `21,30` for only those chapters, or `0` for only the market.
 
+## Act 5 and two more people
+
+`python tests/act5.py` does the same for chapters 41 to 50. It pushes the snow off the ice, plays the hockey and loses a game on purpose, finds the boy in the dark by listening and nothing else, draws a signature with the mouse, gets every puzzle wrong once, and walks off halfway through the snow and the match. Give it a folder or `-`, and then `41,50` for only those chapters, or `0` for only the people in the yard.
+
 ## Act 4 and three more people
 
 `python tests/act4.py` does the same for chapters 31 to 40. It gets every puzzle wrong once, gets caught on the way to the bus on purpose, checks you're yourself again after the part where you're Kirill, and checks what Escape does in a puzzle. Give it a folder or `-`, and then `31,40` for only those chapters, or `0` for only the people in the yard.

@@ -41,16 +41,16 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 15 01 Route number seven|The parts have to be on the first bus, and there’s a car waiting outside the works.|Get to the bus stop without being seen|Send the parts|Wait for Kirill
 15 32 A red stamp|Forty orders, one stamp, and one of them isn’t yours.|Find the one that’s been copied|Give Lera a key|Keep the only key
 15 04 No more tolls|Kirill’s in the garage, and you’ve been told to come on your own.|Get Kirill out|Give Gleb his ruble back|Keep it
-17 43 Borrowed ice|A youth team loses its hour at the Orsha Ice Arena. Dasha has a spare booking.|Check the rink schedule|Alternate weeks|Reserve the entire slot
-17 44 Second-hand skates|A dozen donated skates arrive with mixed sizes.|Pair the blades|Issue them by need|Rent them to visitors
-17 42 One loose rivet|A player hears a rattle before the tournament.|Inspect the boot|Check every pair|Replace the suspect pair
-17 41 The sponsor|A café offers food in return for its logo above the goal.|Lay out the sample banner|Ask the team to vote|Accept the offer
-17 45 After nine|The sponsor wants the early slot. Children would finish late.|Compare the journeys home|Rotate the early hour|Keep the full funding
-17 40 Sunday supper|Mum asks what happens to the delivery route when you leave school.|Review the household calendar|Train your replacement|Keep weekends for orders
-17 43 The reserve list|A talented newcomer has never played on a full rink.|Prepare a trial bib|Guarantee ten minutes|Select on experience
-17 31 Shift supper|A workshop offers to pay for food if the team delivers it.|Check the hot boxes|Share the margin|Build a cash reserve
-17 05 In writing|A friend asks whether years of unpaid work count for anything.|Draft a founding pledge|Promise equal votes|Promise performance bonuses
-17 00 The last schoolbag|A train ticket and an offer of work sit on the kitchen table.|Pack the old notebook|Invite the whole group|Make the trip alone
+17 24 Borrowed ice|The team’s lost its hour at the Ice Arena, and there’s a game in three weeks.|Clear the snow off the ice|Take half of it, every day|Take all of it, on Saturdays
+17 24 Second-hand skates|Viktor’s turned up with a box. It’s been in his cupboard since the old rink shut.|Find a pair that fits everybody|Ring the number|Don’t ring it
+17 24 One loose rivet|Something’s rattling, and the game starts in twenty minutes.|Find the loose ones, and knock them in|Show the coach|Mend them, and play
+17 24 The sponsor|He’ll replace everything, and it won’t cost you a thing. He’d only like a photograph.|Stand next to him|Smile|Look away
+17 24 After nine|The little ones finish at nine now, and it’s dark. One of them hasn’t come home.|Find Vanya|Walk them home|Tell them to stay together
+17 01 Sunday supper|It’s the first Sunday without Grandma. Somebody’s got to make the soup.|Work out her recipe|Ask for the key now|Ask when you can have it
+17 24 The reserve list|There’s one place left, and a man from Minsk in the third row.|Play Vitebsk|Pick Misha|Pick the new boy
+17 05 Shift supper|Seventy-three suppers, and one of them’s for an office on Lenin Street.|Lay two places|Turn the napkin over|Leave it where it is
+17 01 In writing|Lera wants it in writing, before anybody goes anywhere.|Read it, and sign it|Your name goes first|Alphabetical order
+17 01 The last schoolbag|The exams are over, the train’s at six, and Mum’s got a key in her hand.|Open the tin|Ask where he is|Ask who knew
 19 55 Left luggage|A counter at Orsha Central is vacant. An overnight courier wants it all.|Measure the counter|Reserve a local shelf|Lease every shelf
 19 54 Brown paper|A parcel tears in the queue. Its owner needs a replacement today.|Wrap the parcel|Cover the loss|Offer store credit
 19 51 The queue|Commuters have seven minutes between connections.|Time the collection line|Open a help desk|Install an express lane

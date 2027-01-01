@@ -843,13 +843,13 @@
   {
    "id": "C041",
    "age": 17,
-   "v": 27,
+   "v": 16,
    "title": "Borrowed ice",
-   "brief": "A youth team loses its hour at the Orsha Ice Arena. Dasha has a spare booking.",
-   "task": "Check the rink schedule",
+   "brief": "The team’s lost its hour at the Ice Arena, and there’s a game in three weeks.",
+   "task": "Clear the snow off the ice",
    "choices": [
-    "Alternate weeks",
-    "Reserve the entire slot"
+    "Take half of it, every day",
+    "Take all of it, on Saturdays"
    ],
    "puzzle": {
     "prompt": "The spare slot runs from 18.15 to 19.00.",
@@ -864,13 +864,13 @@
   {
    "id": "C042",
    "age": 17,
-   "v": 28,
+   "v": 16,
    "title": "Second-hand skates",
-   "brief": "A dozen donated skates arrive with mixed sizes.",
-   "task": "Pair the blades",
+   "brief": "Viktor’s turned up with a box. It’s been in his cupboard since the old rink shut.",
+   "task": "Find a pair that fits everybody",
    "choices": [
-    "Issue them by need",
-    "Rent them to visitors"
+    "Ring the number",
+    "Don’t ring it"
    ],
    "puzzle": {
     "prompt": "The left skate says 38 regular. Pick its partner.",
@@ -885,13 +885,13 @@
   {
    "id": "C043",
    "age": 17,
-   "v": 26,
+   "v": 16,
    "title": "One loose rivet",
-   "brief": "A player hears a rattle before the tournament.",
-   "task": "Inspect the boot",
+   "brief": "Something’s rattling, and the game starts in twenty minutes.",
+   "task": "Find the loose ones, and knock them in",
    "choices": [
-    "Check every pair",
-    "Replace the suspect pair"
+    "Show the coach",
+    "Mend them, and play"
    ],
    "puzzle": {
     "prompt": "The loose rivet is under the heel, furthest from the toe.",
@@ -906,13 +906,13 @@
   {
    "id": "C044",
    "age": 17,
-   "v": 25,
+   "v": 16,
    "title": "The sponsor",
-   "brief": "A café offers food in return for its logo above the goal.",
-   "task": "Lay out the sample banner",
+   "brief": "He’ll replace everything, and it won’t cost you a thing. He’d only like a photograph.",
+   "task": "Stand next to him",
    "choices": [
-    "Ask the team to vote",
-    "Accept the offer"
+    "Smile",
+    "Look away"
    ],
    "puzzle": {
     "prompt": "The banner is two metres wide. It must be centred over a four-metre rail. Leave how much on each end?",
@@ -927,13 +927,13 @@
   {
    "id": "C045",
    "age": 17,
-   "v": 29,
+   "v": 16,
    "title": "After nine",
-   "brief": "The sponsor wants the early slot. Children would finish late.",
-   "task": "Compare the journeys home",
+   "brief": "The little ones finish at nine now, and it’s dark. One of them hasn’t come home.",
+   "task": "Find Vanya",
    "choices": [
-    "Rotate the early hour",
-    "Keep the full funding"
+    "Walk them home",
+    "Tell them to stay together"
    ],
    "puzzle": {
     "prompt": "Practice ends at 21.10. Changing and walking take 25 minutes. Earliest feasible bus?",
@@ -948,13 +948,13 @@
   {
    "id": "C046",
    "age": 17,
-   "v": 24,
+   "v": 1,
    "title": "Sunday supper",
-   "brief": "Mum asks what happens to the delivery route when you leave school.",
-   "task": "Review the household calendar",
+   "brief": "It’s the first Sunday without Grandma. Somebody’s got to make the soup.",
+   "task": "Work out her recipe",
    "choices": [
-    "Train your replacement",
-    "Keep weekends for orders"
+    "Ask for the key now",
+    "Ask when you can have it"
    ],
    "puzzle": {
     "prompt": "School ends at three. Deliveries take two hours. What is the earliest finish?",
@@ -969,13 +969,13 @@
   {
    "id": "C047",
    "age": 17,
-   "v": 27,
+   "v": 16,
    "title": "The reserve list",
-   "brief": "A talented newcomer has never played on a full rink.",
-   "task": "Prepare a trial bib",
+   "brief": "There’s one place left, and a man from Minsk in the third row.",
+   "task": "Play Vitebsk",
    "choices": [
-    "Guarantee ten minutes",
-    "Select on experience"
+    "Pick Misha",
+    "Pick the new boy"
    ],
    "puzzle": {
     "prompt": "The match lasts 30 minutes in three equal periods. How long is one period?",
@@ -990,13 +990,13 @@
   {
    "id": "C048",
    "age": 17,
-   "v": 19,
+   "v": 5,
    "title": "Shift supper",
-   "brief": "A workshop offers to pay for food if the team delivers it.",
-   "task": "Check the hot boxes",
+   "brief": "Seventy-three suppers, and one of them’s for an office on Lenin Street.",
+   "task": "Lay two places",
    "choices": [
-    "Share the margin",
-    "Build a cash reserve"
+    "Turn the napkin over",
+    "Leave it where it is"
    ],
    "puzzle": {
     "prompt": "Three insulated boxes each hold eight meals. Two meals are reserved. How many are free?",
@@ -1011,13 +1011,13 @@
   {
    "id": "C049",
    "age": 17,
-   "v": 5,
+   "v": 1,
    "title": "In writing",
-   "brief": "A friend asks whether years of unpaid work count for anything.",
-   "task": "Draft a founding pledge",
+   "brief": "Lera wants it in writing, before anybody goes anywhere.",
+   "task": "Read it, and sign it",
    "choices": [
-    "Promise equal votes",
-    "Promise performance bonuses"
+    "Your name goes first",
+    "Alphabetical order"
    ],
    "puzzle": {
     "prompt": "The original pledge names everyone who worked the first market shift. Who kept the matching tickets?",
@@ -1032,13 +1032,13 @@
   {
    "id": "C050",
    "age": 17,
-   "v": 0,
+   "v": 1,
    "title": "The last schoolbag",
-   "brief": "A train ticket and an offer of work sit on the kitchen table.",
-   "task": "Pack the old notebook",
+   "brief": "The exams are over, the train’s at six, and Mum’s got a key in her hand.",
+   "task": "Open the tin",
    "choices": [
-    "Invite the whole group",
-    "Make the trip alone"
+    "Ask where he is",
+    "Ask who knew"
    ],
    "puzzle": {
     "prompt": "Mum insists you take the earliest proof of the business. Which item came first?",
