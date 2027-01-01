@@ -34,3 +34,7 @@ The gait regression now tests the actual CPU-deformed mesh throughout complete h
 ## Beta 0.3.2 building regression
 
 Run `python tests/facades.py` to audit every mapped building footprint, including slopes, and actual generated window-bearing wall vertices at several locations. It also checks the foundation mesh and foliage/terrain materials.
+
+## Streets
+
+Run `python tests/streets.py` to hold the height feet use up against the ground that's drawn, at 5,000 spots round each of eight places, and to check that no grass grows out of a pavement, no lamp post stands in a path and no car is parked across a crossing.

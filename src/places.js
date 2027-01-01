@@ -115,7 +115,8 @@ function addStreetLife(x,z){
  for(let [a,b,c,d,L] of footpaths.slice(0,48)){
  let u=(a+c)/2+(b-d)*1.8/L,v=(b+d)/2+(c-a)*1.8/L
  if(Math.hypot(u-archX,v-archZ)<20||inStationIsland(u,v)||blocked(u,v)||benches.some(q=>Math.hypot(q[0]-u,q[1]-v)<11)||P.venues.some(q=>Math.hypot(q[0]-u,q[1]-v)<7))continue
- let g=group(street,u,terrainY(u,v)+.06,v);g.rotation.y=Math.atan2(b-d,c-a)
+ if(onPaving(u,v,.55)||postNear(u,v,1.2))continue
+ let g=group(street,u,terrainY(u,v)+Math.max(0,underfoot(u,v).y-.03),v);g.rotation.y=Math.atan2(b-d,c-a)
  if(benches.length%2){
  box(g,'#46585c',0,2.54,0,.109,5.1,.109);box(g,'#455760',0,5.11,.43,.12,.11,1.07);box(g,'#e2e4da',0,5,.87,.42,.14,.68)
  }else{
@@ -130,7 +131,7 @@ function addStreetLife(x,z){
  if(Math.hypot(a-x,b-z)>160)continue
  let X=a+u*5.7-v*1.05,Z=b+v*5.7+u*1.05
  if(blocked(X,Z)){X=a+u*5.9;Z=b+v*5.9}
- let g=group(street,X,terrainY(X,Z)+.1,Z)
+ let g=group(street,X,surfaceHeight(X,Z)-.01,Z)
  box(g,'#263c43',0,.48,0,.16,.96,.16);box(g,'#d28038',0,1.18,0,.75,.58,.24);label(g,'POSTCARD',0,1.86,0,'#84482f',1.8)
  special.push({g,j,X,Z})
  }

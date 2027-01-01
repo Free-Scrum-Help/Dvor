@@ -51,15 +51,20 @@ function allowedCar(x,z,a){
  }
  return true
 }
+// A car sits on its four wheels: nose up a hill, and leaning when one side is on the kerb. With dt it takes its springs a moment
+function settle(g,x,z,a,dt=0){
+ let s=Math.sin(a),c=Math.cos(a),h=(u,f)=>surfaceHeight(x+c*u+s*f,z-s*u+c*f),A=h(.82,1.35),B=h(-.82,1.35),C=h(.82,-1.35),D=h(-.82,-1.35),y=(A+B+C+D)/4,p=Math.atan((C+D-A-B)/5.4),r=Math.atan((A+C-B-D)/3.28),k=dt&&Math.abs(g.position.y-y)<1?1-Math.exp(-13*dt):1
+ g.rotation.order='YXZ';g.position.set(x,g.position.y+(y-g.position.y)*k,z);g.rotation.set(g.rotation.x+(p-g.rotation.x)*k,a,g.rotation.z+(r-g.rotation.z)*k)
+}
 // Room for the car: nothing solid under any corner, and no other car in the way
 function roomFor(x,z,a){
- for(let f of [-1.95,0,1.95])for(let s of [-.8,.8]){let u=x+Math.sin(a)*f+Math.cos(a)*s,v=z+Math.cos(a)*f-Math.sin(a)*s;if(blocked(u,v)||yardSolid(u,v))return false}
+ for(let f of [-1.95,0,1.95])for(let s of [-.8,.8]){let u=x+Math.sin(a)*f+Math.cos(a)*s,v=z+Math.cos(a)*f-Math.sin(a)*s;if(blocked(u,v)||yardSolid(u,v)||postNear(u,v,.45))return false}
  return !fleet.children.some(g=>{let dx=g.position.x-x,dz=g.position.z-z;return dx*dx+dz*dz<11&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<1.7&&Math.abs(dx*Math.sin(a)+dz*Math.cos(a))<4})
 }
 function onRoad(x,z){let r=roadNear(x,z,9);return !!r&&r.d<r.w*.5+.9}
 function showCar(){
  carGroup.visible=!!state.car&&indoors<0&&dist(px-state.car[0],pz-state.car[1])<190
- if(state.car){carGroup.position.set(state.car[0],terrainY(state.car[0],state.car[1])+.048,state.car[1]);carGroup.rotation.y=state.car[2]}
+ if(state.car){settle(carGroup,...state.car,driving?1/60:0)}
 }
 function locateCar(){
  if(driving)return toast('You are already driving')

@@ -81,7 +81,8 @@ const foundationMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x9a9
 const blankWallMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0xb8b3a5,side:T.DoubleSide}))
 const roofMetalMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x65686a,side:T.DoubleSide}))
 const roofTileMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x84634e,side:T.DoubleSide}))
-const curbMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x92918a,side:T.DoubleSide}))
+const dirtMat=mats.length;mats.push(new T.MeshLambertMaterial({color:0x7c6e5a,side:T.DoubleSide}))
+const sleeperMat=mats.length;mats.push(new T.MeshLambertMaterial({color:new T.Color('#5f4f41').convertSRGBToLinear(),side:T.DoubleSide}))
 const contactMat=mats.length;mats.push(new T.MeshBasicMaterial({map:texture(8,64,c=>{let g=c.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b242500');g.addColorStop(.32,'#1b242510');g.addColorStop(1,'#1b24258f');c.fillStyle=g;c.fillRect(0,0,8,64)}),transparent:true,opacity:.75,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,toneMapped:false}))
 function roofMaterial(style,id){return style==='house'?(Math.abs(id)%4===0?roofTileMat:roofMetalMat):roofMetalMat}
 function facadeBays(style,L){return Math.max(1,Math.round(L/(style==='garage'?3.2:style==='industrial'?3.1:style==='apartment'?3.2:2.8)))}
@@ -128,34 +129,48 @@ function blocked(x,z,height=0,buildOnly=false){
  if(wet)return !rows.some(([k,h,p])=>(k=='r'||k=='p')&&nearLine(x,z,p,h/2+.5))
  return false
 }
+// The station draws its own rails in more detail (src/station.js)
+function nearStation(x,z){let [a,b]=stationLocal(x,z);return a>-190&&a<190&&Math.abs(b)<62}
 function stream(x,z){
  let wanted=new Set(),parts=Array.from(mats,()=>[[],[]])
  for(let a=Math.floor(x/100)-3;a<=Math.floor(x/100)+3;a++)for(let b=Math.floor(z/100)-3;b<=Math.floor(z/100)+3;b++)for(let q of grid.get(a*10000+b)||[])wanted.add(q)
- function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat||seamed.has(m))for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m<6||m>=17)parts[m][1].push(0,0,1,0,1,1)}
- function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat||seamed.has(m)){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m<6||m>=17)parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
+ function tri(m,a,b,c){parts[m][0].push(...a,...b,...c);if(m===roofMetalMat||m===roofTileMat||seamed.has(m))for(let p of [a,b,c])parts[m][1].push(p[0]/3,p[2]/3);else if(m!==dirtMat&&(m<6||m>=17))parts[m][1].push(0,0,1,0,1,1)}
+ function quad(m,a,b,c,d,u=1,v=1,U=0,V=0){parts[m][0].push(...a,...b,...c,...a,...c,...d);if(m===roofMetalMat||m===roofTileMat||seamed.has(m)){for(let p of [a,b,c,a,c,d])parts[m][1].push(p[0]/3,p[2]/3)}else if(m!==dirtMat&&(m<6||m>=17))parts[m][1].push(U,V,U+u,V,U+u,V+v,U,V,U+u,V+v,U,V+v)}
  let trees=[]
  function tree(a,b,s){trees.push([a,b,s])}
  footpaths=[]
  for(let row of wanted){
  let [k,h,p,b,l,t,r,d]=row,style=row.style,base=k==='b'?foundation(row):0
  if(k=='r'||k=='p'||k=='t'){
+  // The two sides of a strip meet at every bend. tools/streets.py does the same sum to find the gaps that are left
+  if(k!=='p'){let q=[p[0]];for(let i=1;i<p.length;i++)if(dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])>.05)q.push(p[i]);p=q}
+  let way=[];if(k!=='p')for(let i=1;i<p.length;i++){let u=p[i][0]-p[i-1][0],v=p[i][1]-p[i-1][1],L=Math.hypot(u,v);way.push([-v/L,u/L])}
+  let meet=p.map((_,i)=>{let a=way[i-1]||way[0],b=way[i]||way[i-1];if(!a)return;let x=a[0]+b[0],z=a[1]+b[1],L=x*x+z*z;return L>.9?[x*2/L,z*2/L]:null})
   for(let i=1;i<p.length;i++){
    let [a,c]=p[i-1],[e,f]=p[i],u=e-a,v=f-c,L=Math.hypot(u,v);if(L<.05)continue
-   let A=-v*h*.5/L,B=u*h*.5/L,y=k=='r'?.048:k=='t'?.053:.029
-   let count=Math.max(1,Math.ceil(L/7)),m=k==='r'?7:k==='p'?8:11
-   const pt=(q,n,Y)=>{let X=a+u*q+A*n,Z=c+v*q+B*n;return [X,terrainY(X,Z)+Y,Z]}
+   if(k==='p'){if(L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L]);continue}
+   let y=k=='r'?.048:.053,from=meet[i-1]||way[i-1],to=meet[i]||way[i-1],half=h/2
+   let count=Math.max(1,Math.ceil(L/7)),m=k==='r'?(row.roadType==='track'?dirtMat:7):11
+   const pt=(q,n,Y)=>{let X=a+u*q+(from[0]+(to[0]-from[0])*q)*n*half,Z=c+v*q+(from[1]+(to[1]-from[1])*q)*n*half;return [X,terrainY(X,Z)+Y,Z]}
    for(let j=0;j<count;j++){
     let q=j/count,Q=(j+1)/count
-    quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
+    if(k==='r')quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
     if(k==='r'&&h>=7&&row.roadType!=='residential'&&row.roadType!=='unclassified')quad(12,pt(q,0,.063),pt(q+(Q-q)*.44,0,.063),pt(q+(Q-q)*.44,.032,.063),pt(q,.032,.063))
-    if(k==='r'&&h>=5&&row.roadType!=='service'&&L>11&&b===0)for(let side of [-1,1]){let q0=Math.max(q,1.2/L),q1=Math.min(Q,1-1.2/L);if(q0<q1){let edge=side*(1+.024);quad(curbMat,pt(q0,side,.057),pt(q1,side,.057),pt(q1,edge,.07),pt(q0,edge,.07))}}
+    if(k==='t'&&Math.hypot(a+u*(q+Q)/2-x,c+v*(q+Q)/2-z)<(mobileGraphics?80:170)&&!nearStation(a+u*q,c+v*q)){
+     // Close to: a bank of stones, sleepers lying in it and rails standing on them. Over a road, only the rails show
+     let X=a+u*(q+Q)/2,Z=c+v*(q+Q)/2,over=(grid.get(cellId(X,Z))||[]).some(o=>o[0]==='r'&&nearLine(X,Z,o[2],o[1]/2+1)),R=over?.075:.17,D=1/half
+     if(!over){quad(m,pt(q,1,.075),pt(Q,1,.075),pt(Q,-1,.075),pt(q,-1,.075));for(let s of [-1,1])quad(m,pt(q,s,.075),pt(Q,s,.075),pt(Q,s*1.5,-.06),pt(q,s*1.5,-.06))
+      for(let r=Math.ceil(q*L/.62)*.62/L;r<Q-.2/L;r+=.62/L){let e=r+.22/L;quad(sleeperMat,pt(r,-.98,.118),pt(e,-.98,.118),pt(e,.98,.118),pt(r,.98,.118));for(let t of [r,e])quad(sleeperMat,pt(t,-.98,.05),pt(t,-.98,.118),pt(t,.98,.118),pt(t,.98,.05))}}
+     for(let s of [-.76,.76]){let A=(s-.036)*D,B=(s+.036)*D;quad(6,pt(q,A,R),pt(Q,A,R),pt(Q,B,R),pt(q,B,R));for(let o of [A,B])quad(6,pt(q,o,.03),pt(Q,o,.03),pt(Q,o,R),pt(q,o,R))}
+     continue
+    }
     if(k==='t'){
+     quad(m,pt(q,1,y),pt(Q,1,y),pt(Q,-1,y),pt(q,-1,y))
      for(let side of [-.56,.56])quad(6,pt(q,side,.119),pt(Q,side,.119),pt(Q,side+.065,.119),pt(q,side+.065,.119))
      for(let j2=0;j2<Math.ceil(L/count/1.1);j2++){let r=q+j2*1.1/L;if(r>=Q)break;quad(14,pt(r,-.94,.085),pt(Math.min(Q,r+.2/L),-.94,.085),pt(Math.min(Q,r+.2/L),.94,.085),pt(r,.94,.085))}
     }
     if(b===1&&k==='r')for(let side of [-1,1])quad(6,pt(q,side,.36),pt(Q,side,.36),pt(Q,side,.05),pt(q,side,.05))
    }
-   if(k=='p'&&L>7&&Math.hypot(a-x,c-z)<92)footpaths.push([a,c,e,f,L])
   }continue
  }
  if(k==='b'&&(style==='station'||stationKiosk(b)))continue
@@ -198,6 +213,8 @@ function stream(x,z){
     if(inside((a+u)/2+nx*.12,(c+v)/2+nz*.12,p)){nx=-nx;nz=-nz}
     let n=Math.max(1,Math.ceil(L/4))
     const pt=(q,o)=>{let X=a+(u-a)*q+nx*o,Z=c+(v-c)*q+nz*o;return [X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.077,Z]}
+    if(style!=='house'&&style!=='garage'){let e=.86/L,lip=(q,o,t)=>{let X=a+(u-a)*q+nx*o,Z=c+(v-c)*q+nz*o,Y=Math.max(terrainY(X,Z),renderedTerrainY(X,Z));return [X,Y+t,Z]}
+     for(let i=0;i<n;i++){let A=i?i/n:-e,B=i<n-1?(i+1)/n:1+e;quad(8,lip(A,0,.062),lip(B,0,.062),lip(B,.86,.030),lip(A,.86,.030));quad(8,lip(A,.86,.030),lip(B,.86,.030),lip(B,.87,-.05),lip(A,.87,-.05))}}
     for(let i=0;i<n;i++)quad(contactMat,pt(i/n,.015),pt((i+1)/n,.015),pt((i+1)/n,.84),pt(i/n,.84))
    }
   }
@@ -206,21 +223,11 @@ function stream(x,z){
  for(let j=0;j<Math.min(80,Math.ceil((r-l)*(d-t)/90));j++){let a=l+(r-l)*rand(),c=t+(d-t)*rand();if(Math.abs(a-x)<320&&Math.abs(c-z)<320&&inside(a,c,p)&&!hole.some(q=>inside(a,c,q))&&!blocked(a,c)&&!P.venues.some(q=>Math.hypot(q[0]-a,q[1]-c)<8))tree(a,c,1.5+rand()*1.45)}
  }
  }
- // Small paved aprons connect the fictional accessible venues to their
- // mapped surroundings. Keep them on the actual terrain and out of buildings.
- for(let [a,b,nx,nz] of P.venues){
-  if(dist(a-x,b-z)>320||inStationIsland(a,b))continue
-  const pt=(q,k)=>{let X=a+nx*q-nz*k,Z=b+nz*q+nx*k;return [X,Math.max(terrainY(X,Z),renderedTerrainY(X,Z))+.085,Z]}
-  for(let q=.7;q<6;q+=.85){
-   if(blocked(a+nx*(q+.43),b+nz*(q+.43)))break
-   quad(8,pt(q,-.91),pt(q+.85,-.91),pt(q+.85,.91),pt(q,.91))
-  }
- }
  for(let m of loaded.values()){city.remove(m);m.geometry.dispose()}loaded.clear()
- parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10].includes(j)){
- let tile=j===10?18:j===9?7:j===8?3:6
+ parts.forEach(([p,u],j)=>{if(!p.length)return;let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if([7,8,9,10,11,dirtMat].includes(j)){
+ let tile=j===10?18:j===9?7:j===8||j===11||j===dirtMat?3:6
  for(let i=0;i<p.length;i+=3)u.push(p[i]/tile,p[i+2]/tile)
  }
- if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=(j<7||j>=13)&&j!==contactMat&&j!==curbMat;mesh.receiveShadow=j!==contactMat;mesh.renderOrder=j===contactMat?2:0;city.add(mesh);loaded.set(j,mesh)})
- landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;updateCityShadow(x,z,true);roomLights.visible=false;renderer.shadowMap.needsUpdate=true
+ if(u.length)g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();let mesh=new T.Mesh(g,mats[j]);mesh.castShadow=(j<7||j>=13)&&j!==contactMat;mesh.receiveShadow=j!==contactMat;mesh.renderOrder=j===contactMat?2:0;city.add(mesh);loaded.set(j,mesh)})
+ raiseStreets(x,z);landscape(wanted,x,z,trees);refreshLandmarks(wanted,x,z);rebuildGround(x,z);refreshStreet(x,z);addStreetLife(x,z);ground.receiveShadow=true;updateCityShadow(x,z,true);roomLights.visible=false;renderer.shadowMap.needsUpdate=true
 }
