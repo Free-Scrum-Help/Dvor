@@ -111,7 +111,7 @@ function frame(now){
  }
  clock+=dt;if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt)}else if(stage.on)stageStop()
- askers(dt)
+ askers(dt);tradersFrame(dt)
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -162,15 +162,17 @@ function frame(now){
  if(clock>storeTime){save();storeTime=clock+6}
  if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera);requestAnimationFrame(frame)
 }
-$('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
+// The map, the journal and so on are yours to shut. A puzzle or a card belongs to the story, so Escape puts the whole chapter down till later
+const browse=f=>()=>{f();browsing=!shade.hidden}
+$('#life').onclick=browse(roamPanel);$('#mapBtn').onclick=$('#radar').onclick=browse(mapMenu);$('#journalBtn').onclick=browse(()=>journal());$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=browse(help);$('#use').onclick=interact
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();if(e.repeat)return
  if(film&&shade.hidden){e.preventDefault();return filmKey(k)}
  if(bell&&(k==='escape'||/^[0-9]$/.test(k)))return bellKey(k)
- if(k=='escape'){closePanel();return}
+ if(k=='escape'){if(!shade.hidden&&acting()&&!browsing){if(!panel.classList.contains('ending'))toggle()}else closePanel();return}
  if(!shade.hidden){if(k==' '&&mini){e.preventDefault();mini.hit()}return}
  keys[k]=true
- if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')mapMenu();if(k=='j')journal();if(k=='r')toggle();if(k=='f')travel();if(k=='?')help()
+ if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')browse(mapMenu)();if(k=='j')browse(()=>journal())();if(k=='r')toggle();if(k=='f')travel();if(k=='?')browse(help)()
 })
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
 // Left thumb walks: the stick comes to wherever you put it, and pushed all the way it runs.
@@ -202,7 +204,7 @@ async function boot(){
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildMarket();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
  renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling).then(dressAhead)

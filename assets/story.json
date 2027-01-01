@@ -425,11 +425,11 @@
    "age": 13,
    "v": 16,
    "title": "Three stops for dill",
-   "brief": "Grandma hands you a shopping list. Five neighbours add theirs.",
-   "task": "Sort the grocery bags",
+   "brief": "Grandma’s opened a kiosk on Mira Street. You’ve got five neighbours’ lists, and it’s already five past eight.",
+   "task": "Fetch five things, and sort the bags",
    "choices": [
-    "Take every list",
-    "Limit the route to three"
+    "Ask if it’s Gleb",
+    "Leave it"
    ],
    "puzzle": {
     "prompt": "The chilled bag goes last into the trolley so it comes out first. Which item belongs there?",
@@ -446,11 +446,11 @@
    "age": 13,
    "v": 13,
    "title": "The blue bags",
-   "brief": "Lera spots two identical bags with different amounts of change.",
-   "task": "Match the receipts",
+   "brief": "The dill’s in a blue bag on Nina’s stall. So is something else.",
+   "task": "Find the dill, then count the blue bags",
    "choices": [
-    "Introduce numbered tickets",
-    "Rely on memory"
+    "Ask whose it is",
+    "Put it back and say nothing"
    ],
    "puzzle": {
     "prompt": "One handle reads 27B. Find Lera’s matching half.",
@@ -467,11 +467,11 @@
    "age": 13,
    "v": 14,
    "title": "Broken axle",
-   "brief": "Six bags are too heavy for the old trolley.",
-   "task": "Fit a second axle",
+   "brief": "The trolley’s old, it’s nearly twelve, and there’s one bag too many on it.",
+   "task": "Mend the wheel and get the bag back",
    "choices": [
-    "Build a shared trolley",
-    "Charge for borrowing it"
+    "Give him the bag",
+    "Say it was your fault"
    ],
    "puzzle": {
     "prompt": "The trolley pulls to the right. One wheel sticks even with the bags removed. Check which part first?",
@@ -488,11 +488,11 @@
    "age": 13,
    "v": 17,
    "title": "Missing half",
-   "brief": "A customer has lost her ticket. The order is still on the shelf.",
-   "task": "Compare the carbon copy",
+   "brief": "There’s a girl by the kiosk with her arms folded. She’s been counting.",
+   "task": "Match up the torn tickets",
    "choices": [
-    "Accept a neighbour’s word",
-    "Wait for proof"
+    "Ask her to tell you",
+    "Say you don’t want to know"
    ],
    "puzzle": {
     "prompt": "The buyer remembers rye bread, pears and no milk. Which copy fits?",
@@ -509,11 +509,11 @@
    "age": 13,
    "v": 12,
    "title": "Upstairs",
-   "brief": "A regular customer cannot manage the stairs after surgery.",
-   "task": "Collect the delivery instructions",
+   "brief": "There’s an old man on the fifth floor, and there isn’t a lift.",
+   "task": "Take him his shopping, and wind his clock",
    "choices": [
-    "Carry the bags upstairs",
-    "Set one collection hour"
+    "Ask to borrow the photograph",
+    "Leave it where it is"
    ],
    "puzzle": {
     "prompt": "The lift stops at seven. The flat is on nine. How many floors remain?",
@@ -530,11 +530,11 @@
    "age": 13,
    "v": 15,
    "title": "Busy Saturday",
-   "brief": "Two friends offer to help if they can choose the route.",
-   "task": "Arrange route cards",
+   "brief": "The whole town wants cucumbers, and somebody wants a blue bag.",
+   "task": "Serve six customers",
    "choices": [
-    "Rotate the easy streets",
-    "Keep the shortest route"
+    "Laugh",
+    "Keep a straight face"
    ],
    "puzzle": {
     "prompt": "Three routes take 10, 20 and 30 minutes. Split them evenly between two people.",
@@ -551,11 +551,11 @@
    "age": 13,
    "v": 16,
    "title": "Frost on glass",
-   "brief": "A crate of pears arrived bruised. The vendor offers a discount.",
-   "task": "Inspect the fruit",
+   "brief": "Somebody’s been at the kiosk in the night.",
+   "task": "Sweep up, and ask everybody to stand together",
    "choices": [
-    "Label the damaged bags",
-    "Return the whole crate"
+    "Go and find her",
+    "Keep her place"
    ],
    "puzzle": {
     "prompt": "The vendor wants a label for fruit with dents but no broken skin.",
@@ -572,11 +572,11 @@
    "age": 13,
    "v": 13,
    "title": "Tea money",
-   "brief": "Your first tip is enough for one meal or six teas.",
-   "task": "Count the day’s tips",
+   "brief": "Your first wages. Misha and Anya have noticed.",
+   "task": "Count out twelve rubles",
    "choices": [
-    "Buy tea for the team",
-    "Save for a bigger trolley"
+    "Buy everybody a pasty",
+    "Save it for a bigger trolley"
    ],
    "puzzle": {
     "prompt": "Six mugs at half a ruble each. How much tea money do you need?",
@@ -593,11 +593,11 @@
    "age": 13,
    "v": 17,
    "title": "The promise book",
-   "brief": "You accepted more orders than you can carry before dark.",
-   "task": "Review unfilled tickets",
+   "brief": "More orders than you can carry, and it’s nearly dark.",
+   "task": "Take them all round before dark",
    "choices": [
-    "Call every customer",
-    "Prioritise the largest order"
+    "Promise everybody",
+    "Promise three"
    ],
    "puzzle": {
     "prompt": "Nine orders were promised. Six receipts have signatures. How many are still open?",
@@ -613,12 +613,12 @@
    "id": "C030",
    "age": 13,
    "v": 0,
-   "title": "First pay",
-   "brief": "Grandma frames your first ticket. You have enough for a new ball.",
-   "task": "Open the kitchen tin",
+   "title": "Smoke on Mira Street",
+   "brief": "You can see it from the corner. The kiosk’s on fire, and Grandma was locking up.",
+   "task": "Get her out",
    "choices": [
-    "Replace the team ball",
-    "Start a savings fund"
+    "Say it was Kirill",
+    "Say you didn’t see anybody"
    ],
    "puzzle": {
     "prompt": "The original ticket was printed before the numbered roll arrived. Which goes in the frame?",
@@ -635,11 +635,11 @@
    "age": 15,
    "v": 20,
    "title": "The missing tooth",
-   "brief": "A brass gear snapped. Kirill, once a bully, is at the next bench.",
-   "task": "File the replacement tooth",
+   "brief": "Your first day at the works. Somebody you know is at the next bench, and you can’t stop looking at his hands.",
+   "task": "File a new tooth for a gear wheel",
    "choices": [
-    "Work alongside Kirill",
-    "Request a separate bench"
+    "Ask about his hands",
+    "Leave it"
    ],
    "puzzle": {
     "prompt": "The missing tooth falls between marks 11 and 13. Select its position.",
@@ -654,13 +654,13 @@
   {
    "id": "C032",
    "age": 15,
-   "v": 22,
+   "v": 20,
    "title": "Boxes by weight",
-   "brief": "A supplier charges by volume. Half your cartons travel empty.",
-   "task": "Measure a folded carton",
+   "brief": "The van’s full, and there are still six boxes on the floor.",
+   "task": "Get them all into the van",
    "choices": [
-    "Share the packing pattern",
-    "Sell the pattern"
+    "Tell the men",
+    "Keep quiet"
    ],
    "puzzle": {
     "prompt": "Four half-empty boxes hold how many full boxes of goods?",
@@ -675,13 +675,13 @@
   {
    "id": "C033",
    "age": 15,
-   "v": 19,
+   "v": 20,
    "title": "Night shift",
-   "brief": "Workers coming off shift miss the morning market.",
-   "task": "Prepare a sample breakfast",
+   "brief": "Two hundred people come off shift at six in the morning, and there’s nowhere open.",
+   "task": "Sell them breakfast",
    "choices": [
-    "Start a shared rota",
-    "Take prepaid orders only"
+    "Leave the bag empty",
+    "Put something in it"
    ],
    "puzzle": {
     "prompt": "A shift ends at six. The walk is fifteen minutes. When should breakfast be ready?",
@@ -696,13 +696,13 @@
   {
    "id": "C034",
    "age": 15,
-   "v": 21,
+   "v": 20,
    "title": "The apprenticeship",
-   "brief": "There is one training place and two applicants.",
-   "task": "Check the practical test",
+   "brief": "There’s one place, and two of you want it.",
+   "task": "Weld the seam",
    "choices": [
-    "Split the placement",
-    "Claim the full term"
+    "Ask for the place",
+    "Say it should be Kirill’s"
    ],
    "puzzle": {
     "prompt": "A four-hour placement must be split equally. How long is each shift?",
@@ -717,13 +717,13 @@
   {
    "id": "C035",
    "age": 15,
-   "v": 23,
+   "v": 1,
    "title": "Paper trail",
-   "brief": "Viktor kept every old repair slip. The dates contradict a complaint.",
-   "task": "Find the original signature",
+   "brief": "Viktor’s never thrown away a repair slip. There are six he’d like you to look at.",
+   "task": "Put the slips in order",
    "choices": [
-    "Explain the mistake openly",
-    "Settle it quietly"
+    "Take one home",
+    "Leave it with Viktor"
    ],
    "puzzle": {
     "prompt": "The client signed on Friday. The carbon below bears Saturday’s date. Which record carries the signature?",
@@ -738,13 +738,13 @@
   {
    "id": "C036",
    "age": 15,
-   "v": 18,
+   "v": 20,
    "title": "A coat on a hook",
-   "brief": "Kirill admits he quit football because he could not afford kit.",
-   "task": "Find your spare boots",
+   "brief": "Kirill’s only got one coat, and you’ve seen it before.",
+   "task": "Find out what happened at the kiosk",
    "choices": [
-    "Invite him back",
-    "Offer him a job instead"
+    "Say sorry",
+    "Say thank you"
    ],
    "puzzle": {
     "prompt": "Kirill wears size 42 and needs studs for grass.",
@@ -761,11 +761,11 @@
    "age": 15,
    "v": 20,
    "title": "Cold hands",
-   "brief": "The workshop heater fails before a promised delivery.",
-   "task": "Check the thermostat",
+   "brief": "Somebody’s cut the heating off, and it’s four degrees in the workshop.",
+   "task": "Light the old boiler",
    "choices": [
-    "Move work to the club",
-    "Postpone the order"
+    "Nobody pays",
+    "Pay him, and buy some time"
    ],
    "puzzle": {
     "prompt": "The room reads 11 degrees against a set point of 18. What is the gap?",
@@ -780,13 +780,13 @@
   {
    "id": "C038",
    "age": 15,
-   "v": 16,
+   "v": 1,
    "title": "Route number seven",
-   "brief": "A trader at the market in Orsha wants a regular collection at dawn.",
-   "task": "Plan a handover",
+   "brief": "The parts have to be on the first bus, and there’s a car waiting outside the works.",
+   "task": "Get to the bus stop without being seen",
    "choices": [
-    "Train a second rider",
-    "Take every shift"
+    "Send the parts",
+    "Wait for Kirill"
    ],
    "puzzle": {
     "prompt": "The stall opens at seven. Loading takes ten minutes before opening.",
@@ -801,13 +801,13 @@
   {
    "id": "C039",
    "age": 15,
-   "v": 17,
+   "v": 20,
    "title": "A red stamp",
-   "brief": "Your notebook is full. Lera proposes a proper order desk.",
-   "task": "Test the ticket stamp",
+   "brief": "Forty orders, one stamp, and one of them isn’t yours.",
+   "task": "Find the one that’s been copied",
    "choices": [
     "Give Lera a key",
-    "Keep one signatory"
+    "Keep the only key"
    ],
    "puzzle": {
     "prompt": "The wet impression reads 086. The number advances by one per ticket.",
@@ -822,13 +822,13 @@
   {
    "id": "C040",
    "age": 15,
-   "v": 21,
+   "v": 4,
    "title": "No more tolls",
-   "brief": "A new group has taken over the old arch. Kirill wants to help.",
-   "task": "Prepare an open practice",
+   "brief": "Kirill’s in the garage, and you’ve been told to come on your own.",
+   "task": "Get Kirill out",
    "choices": [
-    "Ask him to coach",
-    "Keep him backstage"
+    "Give Gleb his ruble back",
+    "Keep it"
    ],
    "puzzle": {
     "prompt": "There are twelve new players and three coaches. Split the players evenly.",

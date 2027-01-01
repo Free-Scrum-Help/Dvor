@@ -142,6 +142,7 @@ const sole={k:'',y:0}
 // What's under a spot and how high it is: road, kerb, pave, path, edge, bank, or '' for plain grass
 function underfoot(x,z){
  if(x>651&&x<729&&z>12&&z<76){sole.k='pave';sole.y=.066;return sole} // Lenin Square's own paving
+ if(x>-562&&x<-520&&z>-388&&z<-361&&inMarket(x,z)){sole.k='pave';sole.y=MKY;return sole}
  let over=railFoot(x,z);if(over){sole.k=over.k;sole.y=over.y;return sole}
  let near=null,side=0,best=9,at=0,edge=null,eo=9,ef=0,low=0,path=-1
  for(let s of binAt(x,z)){

@@ -15,8 +15,9 @@ with sync_playwright() as w:
   try:wait(condition)
   finally:p.keyboard.up(key)
  press('Play story')
- # Seed the beginning of chapter 22, past the acts that are scenes, to exercise a new mission from door to bench.
- p.evaluate("()=>{state=initial();state.chapter=21;state.decisions=Array(21).fill(0);state.intro=4;go(current().v)}")
+ # Seed the beginning of a chapter past the acts that are scenes, to exercise a mission from door to bench.
+ first=p.evaluate("chap.findIndex((q,i)=>i&&!SCENES[i+1])+1")
+ p.evaluate("n=>{state=initial();state.chapter=n;state.decisions=Array(n).fill(0);state.intro=4;go(current().v)}",first)
  p.keyboard.press('e');wait('indoors===current().v')
  walk('w','pz<1.03');p.keyboard.press('e');press('Start task')
  wait('workStations.length===3')
@@ -30,7 +31,7 @@ with sync_playwright() as w:
  p.reload();wait('window.started');press('Continue')
  wait('indoors===current().v&&activeWork().phase===1')
  walk('s','pz>1.9') if p.evaluate('pz<1.9') else None;walk('d','px>-.12') if p.evaluate('px<-.12') else walk('a','px<.12');walk('w','pz<.95')
- p.keyboard.press('e');press('Introduce numbered tickets');wait('state.chapter===22')
+ p.keyboard.press('e');press(p.evaluate('current().choices[0]'));wait(f'state.chapter==={first+1}')
  print('Keyboard mission completed; collected item and room restored after reload',flush=True)
  # Check cross-city routing using the actual map.
  p.evaluate("()=>{state.roam=true;go(0)}")

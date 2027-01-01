@@ -8,7 +8,7 @@ CHECK = """async()=>{
  for(let way of Object.values(routes))for(let i=1;i<way.length;i++)along(way[i-1],way[i],.5,(x,z)=>{seen.way++;if(townSolid(x,z,.3))bad.way.push([x,z])})
  for(let [x,z,u,v] of P.venues)for(let d=.8;d<5;d+=.4){seen.door++;if(townSolid(x+u*d,z+v*d,.3))bad.door.push([x,z])}
  for(let [k,w,p,bridge] of worldRows){
-  if(k==='p')for(let i=1;i<p.length;i++)along(p[i-1],p[i],1,(x,z)=>{if(inStationIsland(x,z)||blocked(x,z))return;seen.path++;if(townSolid(x,z,.35))bad.path.push([x,z])})
+  if(k==='p')for(let i=1;i<p.length;i++)along(p[i-1],p[i],1,(x,z)=>{if(inStationIsland(x,z)||inMarket(x,z,1)||blocked(x,z))return;seen.path++;if(townSolid(x,z,.35))bad.path.push([x,z])})
   if(k==='r')for(let i=1;i<p.length;i++)along(p[i-1],p[i],1,(x,z,u,v)=>{for(let o of [-w/2+.3,0,w/2-.3]){seen.road++;if(townSolid(x-v*o,z+u*o,.2))bad.road.push([x-v*o,z+u*o])}})
  }
  for(let r of trackRoutes)for(let s=0;s<r.L;s+=3){let p=placeOn(r,s);seen.rail++;if(townSolid(p.x,p.z,1.5))bad.rail.push([p.x,p.z])}

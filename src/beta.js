@@ -127,7 +127,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.6</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.8</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }

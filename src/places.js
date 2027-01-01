@@ -38,6 +38,7 @@ function refreshStreet(x,z){
  markers.push({tag,i,ring})
  })
  let sorted=footpaths.sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))
+ sorted=sorted.filter(([a,b,c,d])=>![0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1].some(t=>inMarket(a+(c-a)*t,b+(d-b)*t,.5)))
  for(let j=0;j<Math.min(9,sorted.length);j++){
  let [a,b,c,d,L]=sorted[j],n=j*7+Math.abs(Math.floor(a)),id=profile==='story'&&SCENES[state.chapter+1]?8+n%7:1+n%14,g=character(id,id==2?12:25)
  street.add(g);let blob=shadow(street,0,0),across=false;for(let t=0;t<=1;t+=.02)across=across||inCourt(a+(c-a)*t,b+(d-b)*t);walkers.push({g,blob,a,b,c,d,L,id,across})

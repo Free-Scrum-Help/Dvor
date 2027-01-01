@@ -11,7 +11,7 @@ const QUESTS=[
 ]
 const questing=()=>state.quest>=0&&state.quest<QUESTS.length&&profile==='story'&&state.active<0&&!delivery
 // There to be asked: the right time in the story, not done yet, and nobody already using that person
-function openQuests(){if(profile!=='story'||state.chapter<1||state.chapter>20)return [];let used=new Set();return QUESTS.map((q,i)=>i).filter(i=>{let q=QUESTS[i];if(state.chapter<q.from||state.done.includes(q.was)||used.has(q.who[0]))return false;used.add(q.who[0]);return true})}
+function openQuests(){if(profile!=='story'||state.chapter<1)return [];let used=new Set();return QUESTS.map((q,i)=>i).filter(i=>{let q=QUESTS[i];if(state.chapter<q.from||state.chapter>(q.to??20)||state.done.includes(q.was)||used.has(q.who[0]))return false;used.add(q.who[0]);return true})}
 const placeOf=q=>q.at||[PITCH[0]-5.6,PITCH[1]+6.5,2.1]
 const waiting=[]
 function askersLeave(){for(let w of waiting.splice(0)){w.p.blob.parent.remove(w.p.blob);dismiss(w.p);w.gem.parent.remove(w.gem)}}
@@ -19,20 +19,20 @@ function askers(dt){ // once a frame while you're wandering about
  let on=state.roam&&!questing()&&indoors<0&&!stageRoom&&!film&&!driving&&!practice&&!delivery&&window.started;if(!on){if(waiting.length)askersLeave();return}
  if(!askers.next||clock>askers.next){askers.next=clock+.7;let want=openQuests().filter(i=>{let [x,z]=placeOf(QUESTS[i]);return dist(px-archX-x,pz-archZ-z)<85})
   for(let w of waiting.filter(w=>!want.includes(w.i))){waiting.splice(waiting.indexOf(w),1);w.p.blob.parent.remove(w.p.blob);dismiss(w.p);w.gem.parent.remove(w.gem)}
-  for(let i of want)if(!waiting.some(w=>w.i===i)){let q=QUESTS[i],[x,z,a]=placeOf(q),[key,id,age]=q.who,p=character(id,age+(state.chapter>9?1:0));Object.assign(p,{open:0,tread:0,key,easy:true,stare:'me'});p.blob=shadow(city,0,0);city.add(p);place(p,x,z,a);let gem=sightMark('!','#f4c873');gem.visible=true;gem.scale.setScalar(.42);city.add(gem);waiting.push({i,p,gem,a})}}
+  for(let i of want)if(!waiting.some(w=>w.i===i)){let q=QUESTS[i],[x,z,a]=placeOf(q),[key,id,age]=q.who,p=character(id,age+(state.chapter>9&&!q.to?1:0));Object.assign(p,{open:0,tread:0,key,easy:true,stare:'me'});p.blob=shadow(city,0,0);city.add(p);place(p,x,z,a);let gem=sightMark('!','#f4c873');gem.visible=true;gem.scale.setScalar(.42);city.add(gem);waiting.push({i,p,gem,a})}}
  for(let w of waiting){let d=dist(px-w.p.position.x,pz-w.p.position.z);w.p.stare=d<7?'me':w.a;movePerson(w.p,dt);w.gem.position.copy(w.p.position);w.gem.position.y+=w.p.scale.y*1.72+.38+.05*Math.sin(clock*2.6)}
 }
 function askerPrompt(){let w=waiting.find(w=>dist(px-w.p.position.x,pz-w.p.position.z)<2.5);return w?['E · Talk to '+(LINES['q_'+QUESTS[w.i].key+'_1']?.[0]||w.p.name),()=>startQuest(w.i)]:null}
 function startQuest(i){let w=waiting.find(w=>w.i===i),a=w?.p.rotation.y;askersLeave();endPractice();state.quest=i;stage.from=a;stage.n=null}
 function questDone(said,money=0){
  let i=state.quest,q=QUESTS[i];lens();filmEnd();stage.goals=[];document.body.classList.remove('dark');if(!state.done.includes(q.was))state.done.push(q.was);state.trust+=2;state.money+=money;signal(680)
- modal('<small>Somebody you helped</small><h1>'+q.title+'</h1><div class=paper><p class=note>'+said+'</p></div>'+(money?'<p>+'+money+' rubles</p>':''));let left=openQuests().length
+ modal('<small>Somebody you helped</small><h1>'+q.title+'</h1><div class=paper><p class=note>'+said+'</p></div>'+(money?'<p>+'+money+(money===1?' ruble':' rubles')+'</p>':''));panel.classList.add('ending');let left=openQuests().length
  btn('Carry on',()=>{leaveQuest();closePanel()},'hot');if(SCENES[state.chapter+1])btn('Chapter '+(state.chapter+1)+': '+current().title,()=>{leaveQuest();state.roam=false;closePanel()});if(left)panel.insertAdjacentHTML('beforeend','<small>'+(left===1?'One more person could':left+' more people could')+' do with a hand</small>')
  save();return new Promise(()=>{})
 }
 function leaveQuest(){state.quest=-1;stageStop();recast();actor.rotation.y=PI-yaw}
 // Whoever asked is already standing there, and so are you
-function asker(o={}){let q=QUESTS[state.quest],[key,id,age]=q.who,[x,z,a]=placeOf(q);let p=bring(key,id,age+(state.chapter>9?1:0),x,z,stage.from??a,o);return p}
+function asker(o={}){let q=QUESTS[state.quest],[key,id,age]=q.who,[x,z,a]=placeOf(q);let p=bring(key,id,age+(state.chapter>9&&!q.to?1:0),x,z,stage.from??a,o);return p}
 async function chat(p,lines){if(!film)filmStart();squareUp(p,1.5);p.stare='me';film.shot=bothOf(p);await pause(.3);let s=1;for(let [who,id] of lines){await say(who,id,{shot:shotOn(who,(who===actor?-.38:.38)*s,who===actor?1.3:1.25)});s=-s*.9}}
 const carried=(c,h=.10)=>{let g=group(actor.palms[0],0,.01,.06);box(g,cloth(c,.6),0,0,0,.05,h,.10);return g}
 const beside=p=>{let [a,b]=local(p),y=p.rotation.y;return [a+.95*Math.sin(y),b+.95*Math.cos(y)]}
