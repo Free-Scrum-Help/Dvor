@@ -37,6 +37,7 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 
 - `src/people.js`: everybody has a scanned face and real clothes, and walks, runs, stands about and talks with recorded movement. Sasha is a boy, then a teenager, a young man, and from 28 the man in the suit. Eyes blink, mouths open, and feet land on kerbs and slopes. See [who made them](people/CREDITS.md).
 - `src/walls.js` and `src/landmarks.js`: Mira Street's grey brick, the cream houses on Tekstilshchikov Avenue, Lenin Street's coloured render, wooden houses in between, and the college, churches, Real School, mill, arena and Lenin Square on their own plots. See [what each one is based on](docs/orsha-buildings.md).
+- `src/streets.js` and `src/grass.js`: the ground has a shape. Kerbs stand 15 cm out of the road and round every corner, come down where a path crosses, and grass banks up behind them. Paths are slabs between edging stones, main streets have paving blocks, lanes between the wooden houses crumble into earth, the railway has sleepers and rails, and grass and fallen leaves grow round you as you walk. Which corner goes where is worked out from the map; where the map shows no pavement along a main street in town, one is added.
 
 ## Chapter 1 is a scene (0.4)
 
@@ -99,7 +100,10 @@ Run `python3 build.py` after editing the source. Commit both generated HTML file
 - `src/game.js`, `src/beta.js`, `src/motion.js` and `src/ui.js` handle jobs, decisions, routes, saves, controls and menus.
 - `src/story.py`, `assets/clues.txt` and `assets/side-clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.
 - `src/people.js` stands people up. `tools/people/bake.py` makes what's in `people/` from Microsoft Rocketbox avatars, and `tools/facades.py` paints the walls in `assets/orsha/`.
-- For a fresh geographical import, run `python src/extract.py belarus-261228.osm.pbf` from the project root with osmium, Shapely 2 and pyproj installed. This extracts Orsha (relation 178128). Run `python src/world.py`, `python src/features.py` and then `python src/routes.py` with NumPy, Pillow, SciPy and scikit-image. Recheck the hand-picked hubs when changing the snapshot.
+- `src/autos.js` is every car, bus and lorry, parked or moving; `src/rails.js` is the railway and its trains.
+- `tools/rails.py` lays the railway out from the map and writes `assets/rails.z`. Then `tools/streets.py` works out every kerb, pavement, path, crossing, lamp post and drain (five minutes, needs NumPy and Shapely) and writes `assets/streets.z`; it keeps them off the tracks, so run it second. Run both again after any change to `assets/world.json.gz` or to the doors in `assets/places.json`. `tools/ground.py` makes what's in `assets/ground/`.
+- `tools/rolling.py` makes the carriages, engine and wagons in `rail/`. `tools/cars.py <folder with Krysha in it>` makes what's in `cars/` from Krysha's vehicles. Those cars are other people's work under CC BY 4.0: [their makers](cars/CREDITS.md) have to stay credited.
+- For a fresh geographical import, run `python src/extract.py belarus-261228.osm.pbf` from the project root with osmium, Shapely 2 and pyproj installed. This extracts Orsha (relation 178128). Run `python src/world.py`, `python src/features.py` and then `python src/routes.py` with NumPy, Pillow, SciPy and scikit-image. Recheck the hand-picked hubs when changing the snapshot. Then run `python tools/rails.py` and `python tools/streets.py`.
 - `src/detail.js` adds materials, trees, street details and ambient traffic. See [material credits](assets/materials/CREDITS.md).
 - `src/activities.js`, `src/drive.js`, `src/navigation.js`, `src/sport.js` and `src/sfx.js` implement physical tasks, enterprise progression, vehicles, city routing, football, and original sound effects.
 - See [test instructions](tests/README.md) for the browser checks.

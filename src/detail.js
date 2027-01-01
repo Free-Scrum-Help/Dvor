@@ -1,6 +1,6 @@
 // All world-space texture scales are in metres.
 const photos={},surfaces={},streetDetail=group(city),fleet=group(city)
-let skyDome,traffic=[],rain,elapsed=0
+let skyDome,rain,elapsed=0
 function tiled(name,u,v,col='#ffffff'){
  let key=[name,u,v,col].join()
  if(!surfaces[key]){
@@ -15,11 +15,8 @@ async function loadSurfaces(){
  let a=await loader.loadAsync(url);a.encoding=T.sRGBEncoding;a.anisotropy=4;a.wrapS=a.wrapT=T.RepeatWrapping;photos[name]=a
  }))
  ground.material=tiled('grass_ground',1,1,'#c7ccae');ground.material.vertexColors=true;ground.material.needsUpdate=true
- box(yard,tiled('concrete_pavement',11,1),-3,.013,0,39,.04,3.25).receiveShadow=true
- for(let side of [-1,1])box(yard,'#928778',-3,.026,side*1.69,39,.06,.13)
  mats[foundationMat]=tiled('concrete_wall_004',1,1,'#e1ded4')
  mats[blankWallMat]=tiled('plastered_wall_02',1,1,'#d7cdb5')
- mats[curbMat]=tiled('concrete_pavement',1,1,'#a8a6a0')
  function roofTexture(tile){
   return texture(512,512,c=>{
    let R=seeded(tile?487:610),base=tile?'#795949':'#626c71'
@@ -104,9 +101,9 @@ function batch(parent,geo,material,rows,cast=true){
 function release(g){g.children.forEach(o=>{if(o.isInstancedMesh)o.dispose()});g.clear()}
 function landscape(wanted,x,z,trees){
  release(grove);release(streetDetail)
- let wood=[],leaves=[],facades=[],poles=[],cars=[]
+ let wood=[],leaves=[],facades=[],poles=[],cars=[],courts=[]
  function grow(a,b,h,seed){
- if(inCourt(a,b)||inStationIsland(a,b)||dist(a-x,b-z)>330)return
+ if(inCourt(a,b)||inStationIsland(a,b)||dist(a-x,b-z)>330||onPaving(a,b,.45))return
  let R=seeded(seed),tone=['#f1e4c3','#b7c8a9','#e9d8b8','#d8b089','#c6bd92','#e9e0ca'][Math.floor(R()*6)]
  let base=terrainY(a,b);instance(wood,a,base+h*.39,b,.029*h,h*.78,.031*h,0,.024,.025,'#e7ded2')
  let near=dist(a-x,b-z)<75
@@ -129,12 +126,13 @@ function landscape(wanted,x,z,trees){
  for(let row of wanted){
  let [kind,h,p,id,l,t,r,d]=row
  if(kind==='r'&&h>=7&&id===0){
- for(let i=1;i<p.length&&cars.length<60;i++){
+ for(let i=1;i<p.length&&cars.length<110;i++){
  let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b)
- if(L<18||dist((a+u)/2-x,(b+v)/2-z)>160)continue
- cars.push([a,b,u,v,L])
+ if(L<9||dist((a+u)/2-x,(b+v)/2-z)>200)continue
+ cars.push([a,b,u,v,L,h])
  }
  }
+ if(kind==='r'&&h===4&&id===0&&row.roadType==='service'&&courts.length<90)for(let i=1;i<p.length;i++){let [a,b]=p[i-1],[u,v]=p[i],L=dist(u-a,v-b);if(L>13&&dist((a+u)/2-x,(b+v)/2-z)<130)courts.push([a,b,u,v,L,h])}
  if(kind!='b'||row.style==='station'||stationKiosk(id)||r<x-120||l>x+120||d<z-120||t>z+120)continue
  let base=foundation(row),plinth=plinthHeight(row),levels=buildingLevels(row),dy=(h-plinth)/levels
  for(let i=1;i<p.length;i++){
@@ -171,51 +169,12 @@ function landscape(wanted,x,z,trees){
  let A=p[e],B=p[e+1],L=dist(A[0]-B[0],A[1]-B[1]),dx=(B[0]-A[0])/L,dz=(B[1]-A[1])/L,s=inside((A[0]+B[0])/2-dz*3,(A[1]+B[1])/2+dx*3,p)?1:-1;for(let m=12;m<L-4;m+=25)instance(facades,A[0]+dx*m-dz*6*s,base+h+1.25,A[1]+dz*m+dx*6*s,5.4,2.5,3.6,-Math.atan2(dz,dx),0,0,'#b5b2aa')}
  }
  batch(grove,branches,barkMat,wood);batch(grove,twig,leafMat,leaves);batch(streetDetail,cube,solidMat,facades)
- streetCars(cars);renderer.shadowMap.needsUpdate=true
-}
-let lanes=[]
-function streetCars(segments){
- fleet.clear();traffic=[];lanes=segments
- let R=seeded(837)
- for(let i=0;i<Math.min(segments.length,21);i++){
- let [a,b,u,v,L]=segments[i],dx=(u-a)/L,dz=(v-b)/L,g=group(fleet),col=['#526173','#424246','#983d30','#aea999','#e2dfd4','#29383c','#37544e'][i%7]
- let moving=i%3===0&&L>35,offset=moving?1.54:3.02
- g.rotation.y=Math.atan2(dx,dz)
- box(g,col,0,.56,0,1.78,.5,4.23)
- box(g,col,0,.82,0,1.75,.18,4.08)
- box(g,'#202d35',0,1.145,-.24,1.57,.53,2.44)
- box(g,col,0,1.423,-.24,1.55,.087,2.39)
- for(let s of [-1,1]){
- box(g,col,s*.79,1.13,-.24,.051,.52,.09)
- box(g,'#202329',0,.4,s*2.098,1.76,.155,.105)
- for(let k of [-1,1]){
- shape(g,new T.CylinderGeometry(.32,.32,.21,12),'#212126',s*.838,.36,k*1.35,1,1,1).rotation.z=PI/2
- shape(g,new T.CylinderGeometry(.188,.188,.224,12),'#898e90',s*.844,.36,k*1.35,1,1,1).rotation.z=PI/2
- box(g,k>0?'#fff3d2':'#b81c10',s*.613,.707,k*2.12,.42,.17,.05)
- }
- }
- box(g,'#ccccbc',0,.625,2.119,.51,.116,.036)
- shadow(g,0,0,1.38).scale.set(1.35,2.56,1)
- let distance=3+R()*(L-6)
- let X=a+dx*distance-dz*offset,Z=b+dz*distance+dx*offset;g.position.set(X,terrainY(X,Z)+.048,Z)
- if(moving)traffic.push({g,a,b,dx,dz,L,distance})
- }
+ streetCars(cars,courts,x,z);renderer.shadowMap.needsUpdate=true
 }
 function outsideLife(t,dt){
  if(indoors>=0)return
  skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
- for(let q of traffic){
- let ahead=(x,z)=>{let u=x-q.g.position.x,v=z-q.g.position.z,f=u*q.dx+v*q.dz;return f>0&&f<9&&Math.abs(u*q.dz-v*q.dx)<2.2}
- let stop=ahead(px,pz)||fleet.children.some(g=>g!==q.g&&ahead(g.position.x,g.position.z));q.pace=(q.pace??7.5)+((stop?0:7.5)-(q.pace??7.5))*(1-Math.exp(-(stop?5:1.4)*dt));q.distance+=dt*q.pace
- if(q.distance>q.L){
- let ex=q.a+q.dx*q.L,ez=q.b+q.dz*q.L,next=[]
- for(let [a,b,u,v,L] of lanes){if(L<4)continue;for(let [x,z,X,Z] of [[a,b,u,v],[u,v,a,b]])if((x-ex)**2+(z-ez)**2<1){let dx=(X-x)/L,dz=(Z-z)/L,c=dx*q.dx+dz*q.dz;if(c>-.5)next.push([c,x,z,dx,dz,L])}}
- next.sort((a,b)=>b[0]-a[0]);let n=next[Math.floor(Math.random()*Math.min(2,next.length))]
- if(n)[,q.a,q.b,q.dx,q.dz,q.L]=n;else{q.a=ex;q.b=ez;q.dx=-q.dx;q.dz=-q.dz}
- q.distance=0
- }
- let X=q.a+q.dx*q.distance-q.dz*1.54,Z=q.b+q.dz*q.distance+q.dx*1.54,k=1-Math.exp(-5*dt),p=q.g.position,d=Math.atan2(q.dx,q.dz)-q.g.rotation.y;p.set(p.x+(X-p.x)*Math.min(1,k*2),0,p.z+(Z-p.z)*Math.min(1,k*2));p.y=terrainY(p.x,p.z)+.048;q.g.rotation.y+=Math.atan2(Math.sin(d),Math.cos(d))*k
- }
+ driveTraffic(dt)
 }
 function furnishRoom(v){
  const k=v%6,n=Math.floor(v/6),m=colors[k],plank=tiled('wood_floor',3,4),wall=tiled('plastered_wall_02',3,1.2),metal='#43505a'

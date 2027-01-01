@@ -62,7 +62,7 @@ function interact(){if(film)return filmKey('e');if(bell||!shade.hidden)return;pr
 function yardSolid(x,z){return indoors<0&&(Math.abs(x-archX)<1.47&&Math.abs(z-archZ)>1.71&&Math.abs(z-archZ)<5.32||fenceSolid(x,z))}
 function free(x,z){
  if(indoors>=0)return Math.abs(x)<5.05&&Math.abs(z)<5.48&&!roomObstacles.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)&&dist(x,z+3.27)>.6
- return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)
+ return Math.abs(x)<36000&&Math.abs(z)<13500&&!blocked(x,z)&&!blocked(x+.21,z)&&!blocked(x-.21,z)&&!blocked(x,z+.21)&&!blocked(x,z-.21)&&!postNear(x,z,.32)&&(!carAt(x,z)||carAt(px,pz))
 }
 const stick={x:0,y:0,on:false}
 let lastFrame=performance.now(),hudTime=0,storeTime=0,mobileRun=false,buddyStride=0,runBlend=0,moveBlend=0,velocityX=0,velocityZ=0,lastMotionActor=null
@@ -74,27 +74,31 @@ function playerSpeed(running){
 function surfaceHeight(x,z){
  if(indoors>=0)return Math.abs(x)<=1.88&&z>=.46&&z<=3.9?.0445:0
  let y=stationPlatformY(x,z)
- if(Math.abs(x-(archX-3))<=19.5&&Math.abs(z-archZ)<=1.625)y=.033
+ if(Math.abs(x-(archX-3))<=19.5&&Math.abs(z-archZ)<=1.74)y=Math.abs(z-archZ)<=1.65?YARD:YARD+EDGE
  for(let [a,b] of P.courts||[]){
  if(Math.abs(x-a)<=8.5&&Math.abs(z-b)<=13)y=Math.max(y,.035)
  if(Math.abs(x-a)<=7.8&&Math.abs(z-b)<=12)y=Math.max(y,.048)
  }
+ let on=underfoot(x,z);if(y<0&&(!on.k||on.k==='bank'||on.k==='verge'))return Math.max(renderedTerrainY(x,z),on.k?on.y+terrainY(x,z):-1e9)
+ if(on.y>y)y=on.y;if(on.k&&on.k!=='bank'&&on.k!=='verge'&&y<=on.y)return y+terrainY(x,z)
  let cx=x-Math.floor(x/cell)*cell,cz=z-Math.floor(z/cell)*cell,ax0=cx<6?-1:0,ax1=cx>cell-6?1:0,az0=cz<6?-1:0,az1=cz>cell-6?1:0
  for(let ax=ax0;ax<=ax1;ax++)for(let az=az0;az<=az1;az++)for(let [k,w,p,b,l,t,r,d] of grid.get(cellId(x,z)+ax*10000+az)||[]){
- if(k==='r'||k==='p'||k==='t'){
+ if(k==='r'){
  if(x<l-w/2||x>r+w/2||z<t-w/2||z>d+w/2)continue
- if(nearLine(x,z,p,w/2))y=Math.max(y,k==='r'?.048:k==='p'?.029:.053)
+ if(nearLine(x,z,p,w/2))y=Math.max(y,.048)
  }else if(k==='g'&&y<.004&&x>=l&&x<=r&&z>=t&&z<=d&&inside(x,z,p)&&!b.some(o=>inside(x,z,o)))y=.004
  }
  return y+terrainY(x,z)
 }
 function groundPerson(person,x,z,blob){
- let y=surfaceHeight(x,z)
- person.position.set(x,y-.012*person.scale.y,z)
+ let y=surfaceHeight(x,z),was=person.rise,base=indoors<0?terrainY(x,z):0,lift=y-base
+ // Up a kerb over a step, not in one go
+ if(was&&Math.abs(was.x-x)+Math.abs(was.z-z)<1.2&&clock>=was.t)lift=was.y+(lift-was.y)*(1-Math.exp(-15*Math.min(.1,clock-was.t)))
+ person.rise={x,z,y:lift,t:clock};person.position.set(x,base+lift-.012*person.scale.y,z)
  if(blob)blob.position.set(x,y+.004,z)
 }
 function footGround(person){
- let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=surfaceHeight(x,z)
+ let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=person.position.y+.012*person.scale.y
  return (i,d,lateral=(i*2-1)*.103)=>{let a=lateral*sc,b=d*sc;return (surfaceHeight(x+c*a+s*b,z-s*a+c*b)-h)/sc}
 }
 function frame(now){
@@ -130,7 +134,7 @@ function frame(now){
   }
  }
  updateSound(dist(px-prevX,pz-prevZ));if(indoors<0){
- if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}
+ if(dist(px-last[0],pz-last[1])>83){stream(px,pz);last=[px,pz]}grassNear(px,pz);if(indoors<0)layAhead(px,pz)
  state.pos=[px,pz,yaw]
  updateCityShadow(px,pz);animateStreet(clock);outsideLife(clock,dt);showCar();updatePractice(dt)
  }else shopkeeper.pose(clock,0)
@@ -151,7 +155,7 @@ function frame(now){
  if(film&&film.shot){film.shot(dt);actor.visible=true}
  if(clock>hudTime){prompt();if(driving)hud();radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
- renderer.render(scene,camera);requestAnimationFrame(frame)
+ runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();renderer.render(scene,camera);requestAnimationFrame(frame)
 }
 $('#life').onclick=roamPanel;$('#mapBtn').onclick=mapMenu;$('#radar').onclick=mapMenu;$('#journalBtn').onclick=()=>journal();$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=help;$('#use').onclick=interact
 addEventListener('keydown',e=>{
@@ -193,9 +197,9 @@ async function boot(){
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
- await Promise.all([loadSurfaces(),loadWalls()]);await people;setupCourts();buildRopeYard();buildRopeCast()
+ await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await people;setupCourts();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;loadAutos().then(loadRolling)
 }
 boot().catch(e=>{$('#load').textContent=e.message;console.error(e)})
