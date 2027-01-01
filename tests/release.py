@@ -15,18 +15,22 @@ with sync_playwright() as w:
   try:wait(condition)
   finally:p.keyboard.up(key)
  press('Play story')
- # Seed the beginning of chapter 12, past the scenes of act 1, to exercise a new mission from door to bench.
- p.evaluate("()=>{state=initial();state.chapter=11;state.decisions=Array(11).fill(0);state.intro=4;go(current().v)}")
+ # Seed the beginning of chapter 22, past the acts that are scenes, to exercise a new mission from door to bench.
+ p.evaluate("()=>{state=initial();state.chapter=21;state.decisions=Array(21).fill(0);state.intro=4;go(current().v)}")
  p.keyboard.press('e');wait('indoors===current().v')
  walk('w','pz<1.03');p.keyboard.press('e');press('Start task')
  wait('workStations.length===3')
- walk('s','pz>2.05');walk('a','px<-0.58')
+ # Over to whichever's the right one, going round the desk
+ tx,tz=p.evaluate("(s=>[s.x,s.z])(workStations.find(s=>s.name===correctWork(current())))")
+ walk('s',f'pz>{max(2.05,tz)-.1}')
+ if abs(tx)>.3:walk('a' if tx<0 else 'd',f'px<{tx+.5}' if tx<0 else f'px>{tx-.5}')
+ if tz<1.6:walk('w',f'pz<{tz+.9}')
  p.keyboard.press('e');wait('activeWork().phase===1')
  p.screenshot(path='tests/carry.jpg')
  p.reload();wait('window.started');press('Continue')
  wait('indoors===current().v&&activeWork().phase===1')
- walk('d','px>-.12');walk('w','pz<.95')
- p.keyboard.press('e');press('Make one badge each');wait('state.chapter===12')
+ walk('s','pz>1.9') if p.evaluate('pz<1.9') else None;walk('d','px>-.12') if p.evaluate('px<-.12') else walk('a','px<.12');walk('w','pz<.95')
+ p.keyboard.press('e');press('Introduce numbered tickets');wait('state.chapter===22')
  print('Keyboard mission completed; collected item and room restored after reload',flush=True)
  # Check cross-city routing using the actual map.
  p.evaluate("()=>{state.roam=true;go(0)}")

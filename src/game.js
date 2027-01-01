@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),panel=$('#panel'),shade=$('#shade'),key='dvor.orsha.beta1',dist=Math.hypot
-const initial=()=>({chapter:0,intro:0,evening:false,step:0,beat:0,kept:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],items:[],met:[],visited:[],buddy:-1,pos:null,works:{},staff:0,upgrade:0,turnover:0,profit:0,orders:0,arch:'',ways:[],seen:false,ownsCar:false,car:null,roomSave:null})
+const initial=()=>({chapter:0,intro:0,evening:false,step:0,beat:0,kept:0,accepted:[],done:[],active:-1,stage:0,roam:false,money:5,trust:0,power:0,team:[],decisions:[],won:0,quest:-1,items:[],met:[],visited:[],buddy:-1,pos:null,works:{},staff:0,upgrade:0,turnover:0,profit:0,orders:0,arch:'',ways:[],seen:false,ownsCar:false,car:null,roomSave:null})
 let profile='story';const saveKey=()=>key+(profile==='sandbox'?'.sandbox':'')
 let state=initial(),px=0,pz=0,yaw=0,pitch=.31,indoors=-1,last=[0,0],actor,buddy,shadowA=shadow(actors,0,0),shadowB=shadow(actors,0,0),clock=0,stride=0,keys={},action=null,mini=null,toastId,saveOK=true
 const touchy=matchMedia('(pointer:coarse)').matches
@@ -14,14 +14,14 @@ function btn(label,fn,cls='',parent=panel){let b=document.createElement('button'
 function header(title,sub='ДВОР  /  ORSHA'){return '<small>'+sub+'</small><h1>'+title+'</h1>'}
 function hud(){
  document.body.classList.toggle('rope',opening());document.body.classList.toggle('story',acting())
- let v=destination(),q=state.active>=0?extra[state.active]:current(),d=state.active>=0?'Side quest '+q.id:state.roam||state.chapter>=100?'Free roam':'Chapter '+(state.chapter+1)+' / 100 · Age '+q.age
- $('#card').innerHTML='<small>'+d+'</small><h2>'+(delivery?'Timed delivery':v>=0||acting()?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?'Get home before Mum leaves':acting()?stage.goals[0]?.text||'':finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
+ let v=destination(),q=state.active>=0?extra[state.active]:current(),d=questing()?'Somebody who needs a hand':state.active>=0?'Side quest '+q.id:state.roam||state.chapter>=100?'Free roam':'Chapter '+(state.chapter+1)+' / 100 · Age '+q.age
+ $('#card').innerHTML='<small>'+d+'</small><h2>'+(questing()?QUESTS[state.quest].title:delivery?'Timed delivery':v>=0||acting()?q.title:indoors>=0?venueNames[indoors]:closestArea())+'</h2>'+(opening()?'Get home before Mum leaves':acting()?stage.goals[0]?.text||'':finale()?field().title+' · '+(state.step+1)+'/3':v>=0?venue(v):'Explore Orsha · '+state.visited.length+' / 66 places')+'<small>'+state.money.toLocaleString('en-GB')+' BYN · '+state.team.length+' friends · '+state.done.length+' / 100 side</small>'
  $('#modeBtn').textContent=profile==='sandbox'?'Campaign R':state.roam?'Story R':'Roam R';if(driving)$('#card').insertAdjacentHTML('beforeend','<small>'+Math.round(Math.abs(carSpeed)*3.6)+' km/h</small>')
 }
 function closestArea(){return P.areas.reduce((a,b)=>dist(px-a[2],pz-a[3])<dist(px-b[2],pz-b[3])?a:b)[0]}
 function recast(){
  dismiss(actor);dismiss(buddy)
- actor=character(current().age<19?0:15,current().age);actor.easy=true;actors.add(actor)
+ actor=character(current().age<19?0:15,current().age,acting()?wearing:'');actor.easy=true;actors.add(actor)
  buddy=null
  if(state.buddy>0&&!acting()){buddy=character(state.buddy,state.buddy===3?53:current().age);buddy.easy=true;actors.add(buddy)}
  shadowB.visible=!!buddy
@@ -46,7 +46,7 @@ function enter(v){
  closePanel();toast(venue(v))
 }
 function leave(){outside(...state.pos)}
-function toggle(){if(profile==='sandbox')return switchProfile('story');if(delivery)return toast('Cancel the run in City life first');endPractice();state.roam=!state.roam;parkJob();closePanel();toast(state.roam?'Free roam · Chapter saved':'Story resumed')}
+function toggle(){if(questing()){leaveQuest();closePanel();return toast('You can come back to that')}if(profile==='sandbox')return switchProfile('story');if(delivery)return toast('Cancel the run in City life first');endPractice();state.roam=!state.roam;parkJob();closePanel();toast(state.roam?'Free roam · Chapter saved':'Story resumed')}
 function finishChoice(j){
  let n=state.chapter,q=current(),a=Math.floor(n/10);stage.n=-1
  state.trust+=j?-1:2;state.power+=j?2:1
@@ -57,7 +57,7 @@ function finishChoice(j){
  if(recruit&&(!j||n===1)&&!state.team.includes(recruit)){state.team.push(recruit);state.buddy=recruit;msg+=cast[recruit]+' joined your circle. '}
  if(n===50&&state.team.includes(4)){state.money+=100;msg+='Lera’s ledger secures a 100 BYN advance. '}
  if(n===68&&state.team.includes(5)){state.power+=5;msg+='Kirill supplies replacement hinges. +5 influence. '}
- delete state.works[q.id];state.chapter++;state.step=state.beat=state.kept=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();if(n<10){if(n===9)actOver();return}
+ delete state.works[q.id];state.chapter++;state.step=state.beat=state.kept=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();if(SCENES[n+1]){if(n%10===9)actOver((n+1)/10);return}
  toast(msg)
  if(state.chapter==100){state.roam=true;save();ending()}
  else if(state.chapter%10===0){modal(header(actNames[a+1],'Act '+(a+2)+' · Age '+current().age)+'<p>'+current().brief+'</p>');btn('Continue on foot',closePanel);btn('Travel to next chapter',travel,'hot')}

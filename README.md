@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.5** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**Playable beta 0.6** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -31,6 +31,18 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## Act 2, and people to help (0.6)
+
+![Act 2](docs/act-2.jpg)
+
+Chapters 11 to 20 are played, filmed and voiced like act 1. It's 2001, the yard has a football team, and somebody you don't know is paying for the bus. What you answered in act 1 comes back, and so does what you wear.
+
+- `src/match.js` is football you can play: four a side and a keeper each, on the real pitches. Run into the ball to take it, and E shoots, passes, tackles or shouts for it.
+- `src/sets.js` is rooms: Mum's kitchen, Grandma's, and the sports hall. Walls only show from the inside, so the camera can stand behind them.
+- `src/acttwo.js` is the chapters: the matches, creeping past a man with a torch, clues round a cut net, and working out who's lying.
+- `src/quests.js` is seven people in the yard who could do with a hand. They wait with a mark over their heads while you're in free roam, and after each chapter you can look round the yard first. They take the place of seven of the old desk jobs.
+- Act 3 isn't made yet. After chapter 20 the chapters are the old ones, and they don't know about any of this.
+
 ## Act 1 is a story (0.5)
 
 ![Act 1](docs/act-1.jpg)
@@ -41,7 +53,6 @@ The opening in 2026 and the first ten chapters are played and filmed out in the 
 - `src/lines.js` is everything anybody says. The subtitles come from it, and so do the voices.
 - The dots on the ground find their own way round hedges, walls and parked cars.
 - The notebook in the journal has names and promises in it, and no numbers.
-- Act 2 isn't written yet. After chapter 10 the chapters are the old ones, and they don't know about any of this.
 
 ## Real people and Orsha's own buildings (0.4)
 

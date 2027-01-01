@@ -72,7 +72,7 @@ function updatePractice(dt){
  let p=practice,c=courtViews[p.i]
  if(clock>p.end||dist(px-c.x,pz-c.z)>55){let q=p.story;endPractice();if(q)q.lose();else toast('Training finished');return}
  let k=Math.sin(clock*1.65)*2.4
- if(p.story){let s=p.story,to=p.vz<-2?p.x+p.vx*Math.min(1.4,(p.z+10.5)/-p.vz):Math.sin(clock*1.3)*1.35,far=to-s.at;s.at=Math.max(-2.3,Math.min(2.3,s.at+Math.sign(far)*Math.min(Math.abs(far),dt*(p.vz<-2?1.75:1.9))));k=s.at}
+ if(p.story){let s=p.story,to=p.vz<-2?p.x+p.vx*Math.min(1.4,(p.z+10.5)/-p.vz):Math.sin(clock*1.3)*1.35,far=to-s.at;s.at=Math.max(-2.3,Math.min(2.3,s.at+Math.sign(far)*Math.min(Math.abs(far),dt*(p.vz<-2?s.fast||1.75:1.9))));k=s.at}
  if(!p.story){c.keeper.position.set(k,.05,-10.5);c.keeper.pose(clock*7,.35,false,null,0,clock);c.keeper.rotation.y=0}
  let n= Math.max(1,Math.ceil(dt/.024))
  for(let j=0;j<n;j++){
@@ -94,7 +94,7 @@ function updatePractice(dt){
 function practicePrompt(){
  if(indoors>=0||delivery||driving||opening()||!state.roam&&!practice?.story)return null
  if(practice){let p=practice,c=courtViews[p.i],near=dist(px-c.x-p.x,pz-c.z-p.z)<1.7
- return [(p.story?'Past Pasha · ':'Training · ')+p.score+'/3 · '+Math.ceil(p.end-clock)+'s'+(near?' · E kick':' · Approach the ball'),near?kickBall:null]}
+ return [(p.story?'Past '+(p.story.label||'Pasha')+' · ':'Training · ')+p.score+'/3 · '+Math.ceil(p.end-clock)+'s'+(near?' · E kick':' · Approach the ball'),near?kickBall:null]}
  let index=courtViews.findIndex(c=>dist(px-c.x+5.7,pz-c.z-10.4)<2.6)
  return index>=0?['E · Start training',()=>startPractice(index)]:null
 }

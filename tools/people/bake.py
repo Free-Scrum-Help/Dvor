@@ -98,6 +98,8 @@ def tracksuit(col, stripe='#E9E8E2'):
     def f(t):
         red = (t.q[..., 1] > .42) & ((t.q[..., 0] < 18) | (t.q[..., 0] > 342)) & (t.y > .8) & t.hit & ~t.hand; low = t.hit & (t.y < .93) & ~t.shoe & (t.ax < .33) & ~red; return dye(dye(t.c, red, col), low, col, .8)
     return f
+def unbadged(c, x0, y0, x1, y1):   # somebody's little pale logo on something dark, by where it is in the picture
+    c = c.copy(); h, w = c.shape[:2]; p = c[int(y0*h):int(y1*h), int(x0*w):int(x1*w)]; s = p.astype(float) / (255 if c.max() > 2 else 1); grey = s.max(-1) - s.min(-1) < .14; pale = cv2.dilate((grey & (s.max(-1) > .22)).astype(np.uint8), np.ones((5, 5))) > 0; p[pale & (s.max(-1) - s.min(-1) < .3)] = np.median(p[grey & (s.max(-1) < .2)], 0); return c
 blue = lambda t: (t.q[..., 0] > 185) & (t.q[..., 0] < 235) & (t.q[..., 1] > .55)
 def inside(m, k=81):   # what's printed on it: whatever that colour goes all the way round
     s = cv2.resize(m.astype(np.uint8), (1024, 1024), interpolation=0); f = cv2.morphologyEx(s, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))); return cv2.resize(cv2.dilate(((f > 0) & (s == 0)).astype(np.uint8), np.ones((5, 5))), m.shape[::-1], interpolation=0) > 0
@@ -124,7 +126,7 @@ WHO = dict(
     dasha=dict(body='F13', head='F13', wear=None),
     pasha=dict(body='M20', head='M16', wear=plain('#36503F', '#39404E'), big=1),
     nina=dict(body='F07', head='F07', wear=None),
-    ilya=dict(body='M17', head='M20', wear=None),
+    ilya=dict(body='M17', head='M20', wear=lambda t: unbadged(t.c, .516, .492, .564, .522)),
     yana=dict(body='F14', head='F14', wear=None),
     andrei=dict(body='BM06', head='BM06', wear=None),
     zoya=dict(body='F15', head='F15', wear=None),
@@ -133,8 +135,17 @@ WHO = dict(
     mum=dict(body='F09', head='F09', wear=plain('#4A5268', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), big=1),
     mytnik=dict(body='M03', head='M08', wear=plain('#1B1B1E', '#202124', '#141414', y=.62, keep=.45, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 335))) & ~((t.ax > t.at['L Hand'][0] - .07) & (t.q[..., 0] < 45) & (t.q[..., 1] > .18) & (t.L > .3))), big=1),
     linegirl=dict(body='FC01', head='FC01', wear=girl('#B58A2C', '#D8D2C2'), hair='#8C6A40', face=dict(wide=.99, jaw=.96, nose=.75, chin=.004), big=1),
+    rival=dict(body='MC01', head='MC01', wear=plain('#E4E1D6', '#1F2226', '#C9C5BC', logo=boyprint, y=.52, only=blue), hair='#2A211C', face=dict(wide=1.07, jaw=1.12, nose=1.15, chin=.008, brow=.003)),
+    rival2=dict(body='MC01', head='MC01', wear=plain('#E4E1D6', '#1F2226', '#C9C5BC', logo=boyprint, y=.52, only=blue), hair='#B7935A', face=dict(wide=.95, jaw=.92, nose=1.25, chin=.010)),
+    grandma=dict(body='F09', head='BF03', wear=plain('#5A6B4E', '#33302E', y=.83), hair='#9A9692', old=1.1, wide=2.6, big=1),
     gran=dict(body='F14', head='BF02', wear=plain('#6E3440', '#2E2A2C', y=.83), hair='#A9A6A2', fair=2, old=1.15, wide=3.2, big=1),
 )
+# The team's shirts. They go on over whoever's wearing them, so there's one for each sort of body
+def crest(t, c, col='#F1EEE4'):
+    """An arch on the chest, the way Misha draws it: two posts and a top"""
+    x = t.x - .062; y = t.y - 1.075; f = (t.z > 0) & t.hit & (t.ax < .2); m = f & ((np.abs(np.abs(x) - .021) < .0065) & (y > -.030) & (y < .012) | (np.abs(np.hypot(x, y - .010) - .021) < .0065) & (y > .008) | (np.abs(y - .038) < .004) & (np.abs(x) < .036)); return blend(c, np.ones_like(c) * C(col), soft(m, 1.5))
+KITS = dict(yard_MC01=lambda t: crest(t, plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t)), yard_FC01=lambda t: crest(t, girl('#2C6DB4', '#2C6DB4')(t)),
+    plain_MC01=lambda t: plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t), plain_FC01=lambda t: girl('#2C6DB4', '#2C6DB4')(t), yard_M10=lambda t: tracksuit('#2C6DB4')(t))
 def movements():
     """Only the ones Dvor uses, out of Krysha's, which are Rocketbox's own recordings"""
     import struct; b = open(f'{KRYSHA}/models/moves.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4+n]); D = dict(int16=np.int16, float32=np.float32); keep = 'idle idle2 look shift wait cool hurry walk slow jog run fidle fidle2 fwait fslow fstroll fwalk frun talk talk2 relaxed ftalk ftalk2 shrug'.split(); arr = {}
@@ -174,4 +185,7 @@ if __name__ == '__main__':
     for who, d in WHO.items():
         if want and who not in want: continue
         print(who, flush=True); J[who] = make(who, d, shapes)
+    for k, wear in KITS.items():
+        if want and k not in want: continue
+        t = Avatar(k.split('_')[1]).cloth(); save(wear(t), k + '-b', 512, 84); print(k, flush=True)
     json.dump(J, open(f, 'w'), separators=(',', ':')); print(sum(os.path.getsize(x) for x in glob.glob(OUT + '/*')) // 1024, 'KB', len(os.listdir(OUT)), 'files')

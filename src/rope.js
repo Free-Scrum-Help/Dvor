@@ -3,7 +3,7 @@
 const MINUTE=7 // seconds of play to a minute on Mum's clock
 const WAYS={paid:'Paid the toll',gran:'Rang flat 32 for the washing line',ball:'Gave Pasha a ball to save',hole:'Through the hole in the fence',long:'The long way round',dash:'Ran straight through'}
 const rope={on:false,run:false,left:0,mode:'guard',toll:1,way:'',down:0,notice:0,chase:0,since:0,cast:null,ball:null,sweep:0}
-const spot=(x,z)=>[archX+x,archZ+z],high=(x,h,z)=>new T.Vector3(archX+x,terrainY(archX+x,archZ+z)+h,archZ+z)
+const spot=(x,z)=>[archX+x,archZ+z],high=(x,h,z)=>new T.Vector3(archX+x,baseAt(archX+x,archZ+z)+h,archZ+z)
 const HOME=[27.1,-12.6],DOOR=[-14,-24.3],BALCONY=[-7.4,-23.13],WALL=-.175,HOLE=17.8
 function fenceSolid(x,z){
  let u=x-archX,v=z-archZ

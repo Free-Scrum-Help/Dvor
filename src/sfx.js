@@ -24,6 +24,11 @@ function sound(kind,volume=1){
  if(kind==='coin'){ping(3180,0,.35,.05);ping(4720,.005,.28,.035);ping(3180,.09,.4,.035)}
  if(kind==='car'){hiss(0,.12,.8,240);ping(72,0,.16,.5);hiss(.02,.05,.25,2400)}
  if(kind==='smash'){hiss(0,.28,.7,3600,'highpass');for(let [f,t] of [[2650,0],[3900,.02],[5200,.05],[3300,.11],[4400,.17],[2900,.26]])ping(f,t,.16,.05)}
+ if(kind==='whistle'){for(let t of volume>.55?[0,.28,.56]:[0]){let o=a.createOscillator(),l=a.createOscillator(),m=a.createGain(),g=a.createGain(),len=volume>.55&&t>.5?.6:.2;o.type='square';o.frequency.value=2350;l.frequency.value=34;m.gain.value=130;l.connect(m);m.connect(o.frequency);g.gain.setValueAtTime(.0001,now+t);g.gain.linearRampToValueAtTime(.022,now+t+.02);g.gain.setValueAtTime(.022,now+t+len);g.gain.linearRampToValueAtTime(.0001,now+t+len+.04);o.connect(g);g.connect(a.destination);for(let q of [o,l]){q.start(now+t);q.stop(now+t+len+.06)}}}
+ if(kind==='cheer')for(let i=0;i<9;i++)hiss(i*.07,.9,.10,700+i*130,'bandpass',1.2)
+ if(kind==='cloth'){hiss(0,.16,.22,2600,'bandpass',.6)}
+ if(kind==='paper')hiss(0,.12,.18,3800,'highpass')
+ if(kind==='switch'){hiss(0,.03,.5,2500);ping(900,0,.03,.1)}
  if(kind==='drop')hiss(0,.10,.3,420)
 }
 function updateSound(distanceMoved){

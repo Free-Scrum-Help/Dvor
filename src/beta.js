@@ -19,7 +19,7 @@ function field(){
  let e=events[Math.floor(state.chapter/10)],p=route(e[0],current().v),i=state.step||0
  return {e,p,i,pt:p[Math.floor((p.length-1)*[0,.37,.7][i])],title:i?e[i+3]:'Meet '+e[2]}
 }
-const trail=group(city),beads=[],guide=group(city)
+const trail=group(scene),beads=[],guide=group(city)
 for(let i=0;i<40;i++){let o=oval(trail,'#ffbd32',0,.115,0,.165,.069,.165);beads.push(o)}
 let navigationRetry=0,travelPath=null,contact=null,contactId=-1,guideText=null,navIndex=0,navKey='',aim=null
 function routeLength(p){let len=0;for(let i=1;i<p.length;i++)len+=dist(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return len}
@@ -89,7 +89,7 @@ function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
 function validate(s){
  if(!s||typeof s!='object'||!Array.isArray(s.pos)||s.pos.length!==3||!s.pos.every(Number.isFinite)||Math.abs(s.pos[0])>36000||Math.abs(s.pos[1])>13500)throw Error('position')
- let ints={intro:[0,4],beat:[0,9],kept:[0,1],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
+ let ints={intro:[0,4],beat:[0,9],kept:[0,1],won:[0,1],quest:[-1,20],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
  let out=initial()
  for(let [k,[lo,hi]] of Object.entries(ints)){let n=s[k]??0;if(!Number.isInteger(n)||n<lo||n>hi)throw Error(k);out[k]=n}
  for(let [k,max] of Object.entries({done:99,team:14,met:14,items:5,visited:65,decisions:1,cards:10,sites:10,accepted:99,scores:6})){
@@ -109,7 +109,7 @@ function validate(s){
  out.ownsCar=!!s.ownsCar
  if(out.ownsCar&&Array.isArray(s.car)&&s.car.length===3&&s.car.every(Number.isFinite)&&Math.abs(s.car[0])<36000&&Math.abs(s.car[1])<13500)out.car=s.car.slice()
  if(Array.isArray(s.roomSave)&&s.roomSave.length===4&&s.roomSave.every(Number.isFinite)&&Number.isInteger(s.roomSave[0])&&s.roomSave[0]>=0&&s.roomSave[0]<66)out.roomSave=s.roomSave.slice()
- out.evening=s.evening!==false;out.roam=!!s.roam;out.pos=s.pos;return out
+ out.quest=-1;out.evening=s.evening!==false;out.roam=!!s.roam;out.pos=s.pos;return out
 }
 function snapshot(){
  if(!state.pos)return
@@ -127,7 +127,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.5</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.6</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
