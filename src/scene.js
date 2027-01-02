@@ -2,24 +2,32 @@
 // The chapters themselves are in actone.js. A beat is an async function, and everything it waits for is dropped if you wander off into
 // free roam, so coming back starts that beat again. Places are measured from the arch, like in rope.js.
 const SCENES={} // chapter number, counting from 1: [beat, beat, …]
-const stage={on:false,n:-1,inn:null,say:'',board:null,beat:0,fresh:false,who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,line:null,clock:null,g:null,props:null}
+const stage={on:false,n:-1,run:0,inn:null,say:'',board:null,beat:0,fresh:false,who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,line:null,clock:null,g:null,props:null}
 function acting(){return questing()||profile==='story'&&state.chapter>0&&!!SCENES[state.chapter+1]&&!state.roam&&state.active<0&&!delivery}
 const sceneKey=()=>questing()?'q'+state.quest:state.chapter
+// Every scene that starts or stops is a new run. Anything that was being waited for in an old one never turns up
+const inScene=run=>{let at=stage.run;return new Promise(done=>run(v=>{if(stage.run===at)done(v)}))},soon=(f,ms)=>{let at=stage.run;return setTimeout(()=>{if(stage.run===at)f()},ms)}
+// The same goes for the keys a puzzle was listening for
+let ears=[]
+const listening=(...a)=>{addEventListener(...a);ears.push(a)}
+function newRun(){for(let a of ears)removeEventListener(...a);ears=[];return ++stage.run}
 const until=test=>new Promise(done=>stage.later.push({test,done})),after=s=>{let t=clock+s;return until(()=>clock>=t||film?.skip)}
 function stageClear(){
  if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';sweeping_=queue_=null;$('#eleven')?.remove();$('#butin')?.remove();$('#skim')?.remove();biting=skimming=pressing=null;if(stage.train){stage.train=null;movers.length=0;rollAt=null}if(actor)actor.arms=actor.squat=actor.look=null;if(shoes)inShoes(null)
- for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g)g.parent.remove(g)
+ for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g){letGoOf(g);g.parent.remove(g)}
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.ball.visible=state.chapter<11;rope.balcony.userData.cup=null
  rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then','torch');stage.night=stage.wet=false;raining(false);$('#serve')?.replaceChildren();marketMood();sayChapter()
 }
 function stageStart(){
- if(film)filmCancel();stageClear();stage.on=true;stage.n=sceneKey();let quest=questing(),beats=quest?QUESTS[state.quest].beats:SCENES[state.chapter+1],first=quest?0:Math.min(state.beat||0,beats.length-1);ready(quest?'q_'+QUESTS[state.quest].key+'_':'c'+(state.chapter+1)+'_')
- ;(async()=>{for(let i=first;i<beats.length;i++){stage.fresh=!quest&&i===first;stage.beat=i;if(!quest)state.beat=i;stage.goals=[];stage.tick=null;save();hud();if(!i)dressAhead();if(stage.fresh&&!i)sayChapter(state.chapter+1);await beats[i]()}})()
+ let run=newRun();if(film)filmCancel();stageClear();stage.on=true;stage.n=sceneKey();let quest=questing(),beats=quest?QUESTS[state.quest].beats:SCENES[state.chapter+1],first=quest?0:Math.min(state.beat||0,beats.length-1);ready(quest?'q_'+QUESTS[state.quest].key+'_':'c'+(state.chapter+1)+'_')
+ ;(async()=>{for(let i=first;i<beats.length;i++){stage.fresh=!quest&&i===first;stage.beat=i;if(!quest)state.beat=i;stage.goals=[];stage.tick=null;save();hud();if(!i){dressAhead();tidyPictures();tidyRooms()}if(stage.fresh&&!i)sayChapter(state.chapter+1);await beats[i]()}})().catch(e=>{ // start the part again, once
+  report(e);if(stage.run!==run)return;let part=stage.n+'/'+stage.beat;if(stage.fell===part)sorry();else{stage.fell=part;stageStart()}
+ })
 }
 // Fetch the voices and the clothes before they're wanted
-function ready(line){for(let k in LINES)if(k.startsWith(line))voice(k)}
+function ready(line){for(let k in voiceClips)if(!k.startsWith(line))delete voiceClips[k];for(let k in LINES)if(k.startsWith(line))voice(k)} // a whole story's worth of voices is more than a phone can hold
 async function dressAhead(){let n=state.chapter;for(let who of n<10?['sasha_boss','linegirl','misha_kid','boy','girl2','mytnik','nina','zoya','ilya','oleg']:n<20?['misha_kid','boy','girl2','rival','rival2','grandma','mytnik','nina','zoya','ilya','oleg','rita','sasha_kid+yard','misha_kid+yard','anya_kid+yard']:n<30?['sasha_kid+older','anya_kid+older','misha_kid+olderb','lera_kid','grandma','mytnik','zoya','oleg','nina','yana','rita']:n<40?['sasha_teen+work','kirill_work','kirill_burnt','foreman','welder','welder2','welder3','nightshift','anya','misha','lera','mytnik','grandma','sasha_kid+older','heavy','heavy2','viktor','mum']:n<50?['sasha_teen+late','sasha_teen+ice','misha+ice','misha+late','anya+late','lera','kirill_burnt','coach','dasha_teen','boy','mytnik_suit','photographer','viktor','mum','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','newboy+ice','scout','nightshift']:n<60?['sasha','anya','misha_grown','lera_grown','kirill_burnt','mum','dad_coat','welder','busker','lady','gent','klava','heavy2','heavy','nightshift','zoya','ilya','mytnik_suit','banker']:n<70?['sasha_office','anya','misha_grown','lera_grown','kirill_burnt','mum','banker','mytnik_suit','klava','zoya','oleg','nina','yana','andrei','ilya','gent','lady','nightshift','heavy','rival2','accountant','boy','anya_grown']:n<80?['sasha_suit','anya_grown','misha_suit','lera_suit','kirill_grown','accountant','official','mytnik_suit','boy','lady','gent','heavy','heavy2','nightshift','zoya','oleg','rival2','lawyer']:n<90?['sasha_boss','anya_grown','misha_suit','lera_suit','kirill_grown','lawyer','accountant','gran','nina','viktor_old','pasha_shop','dad_rich','official','lady','gent','heavy','heavy2','nightshift','oleg','scout','foto','banker']:['sasha_boss','dad_rich','mum_old','gleb_care','anya_grown','misha_suit','lera_suit','kirill_grown','pasha_shop','lawyer','accountant','official','linegirl','gran','heavy2','lady','scout','banker','nina','zoya'])await outfitOf(who).catch(()=>{})}
-function stageStop(){stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();if(actor)dress();setGate();hud()}
+function stageStop(){newRun();stage.on=false;stage.n=-1;if(film)filmCancel();stageClear();if(actor)dress();setGate();hud()}
 // ---- Putting people and things in the yard
 function bring(key,id,age,x,z,a=0,o={}){
  let p=stage.who[key],there=!!p
@@ -58,7 +66,7 @@ const wave=()=>[null,[.35,.7,.3,.2*Math.sin(clock*9),.98,.1]]
 // ---- What you have to do: somewhere to walk to, and perhaps something to press when you're there
 const pointer=group(scene);{let r=new T.Mesh(new T.RingGeometry(.50,.62,40),new T.MeshBasicMaterial({color:0xffb53a,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-PI/2;pointer.add(r);pointer.ring=r;let c=new T.Mesh(new T.OctahedronGeometry(.15),new T.MeshBasicMaterial({color:0xffb53a}));c.scale.y=1.5;pointer.add(c);pointer.gem=c;pointer.visible=false}
 function errand(x,z,text,{use,r=use?2.3:2.6,on,mark=true,hide}={}){
- return new Promise(done=>{stage.goals.push({x,z,text,use,r,on,mark,hide,done});stage.way=null;hud()})
+ return inScene(done=>{stage.goals.push({x,z,text,use,r,on,mark,hide,done});stage.way=null;hud()})
 }
 function goalDone(g){stage.goals=stage.goals.filter(q=>q!==g);stage.way=null;hud();g.done()}
 function nearGoal(){let x=px-archX,z=pz-archZ;return stage.goals.filter(g=>!g.hide).sort((a,b)=>dist(a.x-x,a.z-z)-dist(b.x-x,b.z-z))[0]}
@@ -144,7 +152,7 @@ function lens(f=59){camera.fov=f;camera.updateProjectionMatrix()}
 // ---- Black, with words on it or not
 const blackBox=$('#black')
 function dark(on=true,big='',small=''){document.body.classList.toggle('dark',on);if(on)blackBox.innerHTML=(small?'<small>'+small+'</small>':'')+(big?'<h1>'+big+'</h1>':'')}
-async function caption(big,small='',secs=2.6){dark(true,big,small);if(!film?.skip)await new Promise(done=>waits.push({at:clock+secs,done,tap:true}));blackBox.innerHTML=''}
+async function caption(big,small='',secs=2.6){dark(true,big,small);if(!film?.skip)await inScene(done=>waits.push({at:clock+secs,done,tap:true}));blackBox.innerHTML=''}
 function sayChapter(n){let t=$('#chapter');t.className='';t.innerHTML=n?'<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1>':'';if(n){void t.offsetWidth;t.className='on';t.onanimationend=()=>t.className=''}}
 // Somebody speaking while you're still walking about. It doesn't hold anything up.
 function shout(p,id,far=0){if(!film)say(p,id,{far:far||(p?.position?dist(px-p.position.x,pz-p.position.z)*.6:0)})}
@@ -261,6 +269,6 @@ const pageOf=([,who,text])=>'<p class=note><b>'+who+'</b> '+text+'</p>'
 function chapterOver(j=0){
  let n=state.chapter+1;lens();filmEnd();stage.goals=[];document.body.classList.remove('dark')
  modal('<small>Chapter '+n+'</small><h1>'+chap[n-1].title+'</h1><div class=paper>'+pages([...state.decisions,j],n).filter(q=>q[0]===n).map(pageOf).join('')+'</div>');panel.classList.add('ending')
- btn(n%10===0&&SCENES[n]?'The end of act '+n/10:'Next: '+chap[n].title,()=>finishChoice(j),'hot');if(openQuests().length)btn(openQuests().some(i=>dist(...placeOf(QUESTS[i]))>90)?'Look round the market first':'Look round the yard first',()=>{finishChoice(j);closePanel();state.roam=true;stageStop();hud();save();toast('Anybody with a mark over their head could do with a hand')});btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
+ btn(n%10===0&&SCENES[n]?'The end of act '+n/10:'Next: '+chap[n].title,()=>{if(state.chapter===n-1)finishChoice(j)},'hot');if(openQuests().length)btn(openQuests().some(i=>dist(...placeOf(QUESTS[i]))>90)?'Look round the market first':'Look round the yard first',()=>{if(state.chapter!==n-1)return;finishChoice(j);closePanel();state.roam=true;stageStop();hud();save();toast('Anybody with a mark over their head could do with a hand')});btn('Play it again',()=>{state.beat=0;closePanel();stageStart()})
  return new Promise(()=>{})
 }

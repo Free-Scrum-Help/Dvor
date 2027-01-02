@@ -16,7 +16,7 @@ const notesOf=(g,n=9,seed=3)=>{let r=seeded(seed);for(let i=0;i<n;i++){let b=box
 // ================================================================ 21. Three stops for dill
 const LISTS=[['Zina, flat nine','Potatoes, dill and garlic. No tomatoes. They give me spots.',2],['Viktor','Tomatoes and a cucumber. It’s only a salad. Don’t tell everyone I’m cooking.',1],['Anya’s gran','Everything for pickling, please. You know what goes in.',3],['Ilya','A loaf and some honey. The doctor says no honey, so this list doesn’t exist.',4],['Misha’s mum','Tomatoes and dill. No garlic. We’ve got visitors.',0]]
 const SACKS=[['tomatoes','dill'],['tomatoes','cucumber'],['potatoes','dill','garlic'],['cucumber','dill','garlic'],['bread','honey']],VEG={tomatoes:'#c8402c',dill:'#4e7d3a',cucumber:'#6f9a4c',potatoes:'#b3915e',garlic:'#ece6da',bread:'#b97a3c',honey:'#d99a22'}
-const whoseBag=()=>new Promise(done=>{
+const whoseBag=()=>inScene(done=>{
  let n=0,used=new Set(),draw=()=>{let [who,text,right]=LISTS[n];modal('<small>Three stops for dill</small><div class=paper><b>'+who+'</b><br>'+text+'</div><p>Which bag’s theirs?</p><div class=sacks></div>');panel.classList.add('speech');let B=panel.querySelector('.sacks')
   SACKS.forEach((list,i)=>{let b=btn('',()=>{if(i!==right){b.classList.add('no');sound('drop',.6);return toast('Read it again. That isn’t what it says')}used.add(i);sound('cloth');if(++n<LISTS.length)draw();else{closePanel();done()}},'sack',B);b.dataset.ok=+(i===right);b.disabled=used.has(i);b.innerHTML=list.map(v=>'<span><i style="--c:'+VEG[v]+'"></i>'+v+'</span>').join('')})};draw()
 })
@@ -88,9 +88,9 @@ function ticketHalf(i,left,w=190,h=104){
  let c=document.createElement('canvas');c.width=w*2;c.height=h*2;let g=c.getContext('2d');g.scale(2,2);let e=TEARS[i].map((k,n)=>[(left?w-30:4)+k*24,n/(TEARS[i].length-1)*h]),col=['#e7d9b0','#d9e0c2','#e5cfc0','#d3dbe0','#e6dcc9'][(i*2)%5]
  g.beginPath();if(left){g.moveTo(3,0);for(let q of e)g.lineTo(...q);g.lineTo(3,h)}else{g.moveTo(w-3,0);for(let q of e)g.lineTo(...q);g.lineTo(w-3,h)}g.closePath();g.fillStyle='#e7dcbd';g.fill();g.clip();g.strokeStyle='#a98f5d';g.lineWidth=2;g.strokeRect(left?10:-20,8,w+10,h-16);g.fillStyle='#5b2f22';g.font='bold 13px Georgia,serif';g.fillText(left?'GRANDMA’S':'KEEP THIS',left?20:58,30);g.font='bold 40px Georgia,serif';if(left)g.fillText('№',20,76);g.fillStyle='#22366a';g.font='italic bold 30px "Segoe Print","Bradley Hand","Comic Sans MS",cursive';if(left)g.fillText([14,9,17,21,12][i],72,74);else{g.font='italic 21px "Segoe Print","Bradley Hand","Comic Sans MS",cursive';g.fillText(['2 dill','3 garlic','tomatoes','1 cucumber','dill, garlic'][i],58,70)};g.strokeStyle='#8a5b3b33';for(let k=0;k<12;k++){g.beginPath();g.moveTo(0,k*10);g.lineTo(w,k*10-12);g.stroke()}return c
 }
-const tornTickets=()=>new Promise(done=>{ // find the piece that fits
+const tornTickets=()=>inScene(done=>{ // find the piece that fits
  let n=0,order=[2,0,4,1],show=[4,1,3,0,2],gone=new Set(),draw=()=>{let me=order[n];modal('<small>Missing half</small><h2>Which bag’s hers? Find the half that fits</h2><div class=torn></div><div class=halves></div><p id=sum>'+n+' of 4</p>');panel.classList.add('speech');panel.querySelector('.torn').append(ticketHalf(me,false));let H=panel.querySelector('.halves')
-  for(let i of show){let b=btn('',()=>{if(i!==me){b.classList.add('no');sound('drop',.5);return toast('The edges don’t meet')}sound('paper');gone.add(i);b.style.visibility='hidden';let t=panel.querySelector('.torn');t.prepend(ticketHalf(i,true));t.classList.add('whole');panel.querySelectorAll('.halves button').forEach(q=>q.disabled=true);setTimeout(()=>{if(++n<4)draw();else{closePanel();done()}},650)},'half',H);b.dataset.ok=+(i===me);b.setAttribute('aria-label','Half of a ticket');b.append(ticketHalf(i,true));if(gone.has(i))b.style.visibility='hidden'}};draw()
+  for(let i of show){let b=btn('',()=>{if(i!==me){b.classList.add('no');sound('drop',.5);return toast('The edges don’t meet')}sound('paper');gone.add(i);b.style.visibility='hidden';let t=panel.querySelector('.torn');t.prepend(ticketHalf(i,true));t.classList.add('whole');panel.querySelectorAll('.halves button').forEach(q=>q.disabled=true);soon(()=>{if(++n<4)draw();else{closePanel();done()}},650)},'half',H);b.dataset.ok=+(i===me);b.setAttribute('aria-label','Half of a ticket');b.append(ticketHalf(i,true));if(gone.has(i))b.style.visibility='hidden'}};draw()
 })
 SCENES[24]=[async()=>{
  dusk(false);mstart(-1.7,-1.6,2.4);suit();sellers('zoya','oleg','nina','rita','andrei','yana');granny();let L=bring('lera',4,13,...mk(3.1,-2.0),mka(-1.7),{move:true,arms:FOLDED}),C=bring('lady',24,38,...mk(1.15,-2.7),mka(-PI+.4),{move:true});C.stare=[...mk(.1,-4.6)]
@@ -102,7 +102,7 @@ SCENES[24]=[async()=>{
 }]
 // ================================================================ 25. Upstairs
 const HISDOOR=[6,-31]
-const setClock=()=>new Promise(done=>{ // wind it, then put it right
+const setClock=()=>inScene(done=>{ // wind it, then put it right
  let turns=0,min=185,GOAL=280,say_=()=>turns<6?'Turn the key until it’s tight.':'The wireless says it’s twenty to five.';modal('<small>Upstairs</small><h2 id=ck></h2><canvas id=dial width=300 height=300></canvas><div class=row></div>');panel.classList.add('speech');let c=$('#dial'),g=c.getContext('2d'),R=panel.querySelector('.row')
  let draw=()=>{$('#ck').textContent=say_();g.clearRect(0,0,300,300);g.fillStyle='#4a2c1a';g.beginPath();g.arc(150,150,146,0,TAU);g.fill();g.fillStyle='#b08a3e';g.beginPath();g.arc(150,150,134,0,TAU);g.fill();g.fillStyle='#efe7d0';g.beginPath();g.arc(150,150,126,0,TAU);g.fill();g.fillStyle='#2a2119';g.textAlign='center';g.textBaseline='middle';g.font='bold 24px Georgia,serif';for(let i=1;i<13;i++)g.fillText(i,150+102*Math.sin(i*PI/6),151-102*Math.cos(i*PI/6));for(let i=0;i<60;i++){let a=i*PI/30;g.fillRect(150+119*Math.sin(a)-1,150-119*Math.cos(a)-1,2,i%5?2:5)}
   let hand=(a,l,w)=>{g.strokeStyle='#1d1712';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(150-14*Math.sin(a),150+14*Math.cos(a));g.lineTo(150+l*Math.sin(a),150-l*Math.cos(a));g.stroke()};hand(min*PI/360,62,8);hand(min*PI/30,96,5);if(turns<6){g.save();g.translate(150,196);g.rotate(turns*PI/2);g.fillStyle='#8d6a24';g.beginPath();g.ellipse(-13,0,13,9,0,0,TAU);g.ellipse(13,0,13,9,0,0,TAU);g.fill();g.fillStyle='#efe7d0';g.beginPath();g.arc(-15,0,4,0,TAU);g.arc(15,0,4,0,TAU);g.fill();g.restore()}}
@@ -130,7 +130,7 @@ async function see2(O,Q){
 const WARES=['dill','garlic','cucumber','tomatoes'],ORDERS=[[24,38,'c26_2',{dill:2,garlic:1}],[25,52,'c26_3',{cucumber:3,dill:1}],[26,61,'c26_4',{garlic:3}],[25,47,'c26_15',{cucumber:4}],[24,33,'c26_16',{cucumber:4}],[26,58,'c26_17',{dill:1,garlic:1,cucumber:1,tomatoes:1}]]
 function serveBar(){let b=$('#serve');if(!b){b=document.createElement('div');b.id='serve';document.body.append(b)}return b}
 let serveWant=null
-const serveOne=(p,id,want,secs)=>new Promise(done=>{
+const serveOne=(p,id,want,secs)=>inScene(done=>{
  serveWant={...want};Object.defineProperty(serveWant,'id',{value:id});let B=serveBar(),has={},left=secs,end=ok=>{film.keys=null;stage.tick=null;B.innerHTML='';document.body.classList.remove('serving');done(ok)},draw=()=>{for(let b of B.querySelectorAll('[data-k]'))b.querySelector('b').textContent=has[b.dataset.k]||''}
  B.innerHTML='<i class=bar><u></u></i>';document.body.classList.add('serving');WARES.forEach((k,i)=>{let b=btn('',()=>{has[k]=(has[k]||0)+1;sound('cloth',.6);draw()},'ware',B);b.dataset.k=k;b.innerHTML='<i style="--c:'+VEG[k]+'"></i>'+k+'<b></b>'})
  btn('Empty it',()=>{has={};sound('drop',.4);draw()},'',B);let pardon=btn('Say that again?',()=>{left-=2.5;say(p,id)},'',B),give=btn('Hand it over',()=>{let right=WARES.every(k=>(has[k]||0)===(want[k]||0));if(right){sound('coin');end(true)}else{sound('drop');toast('“That isn’t what I asked for.”');has={};left-=3;draw()}},'hot',B)
@@ -172,7 +172,7 @@ SCENES[27]=[async()=>{
 }]
 // ================================================================ 28. Tea money
 const APRON=[5,2,1,.5,2,1,.5,1,.5]
-const countOut=()=>new Promise(done=>{
+const countOut=()=>inScene(done=>{
  modal('<small>Tea money</small><h2>Count out twelve rubles</h2><div class=purse></div>');panel.classList.add('speech');let P_=panel.querySelector('.purse'),on=new Set();APRON.forEach((v,i)=>{let b=btn(v<1?'50':String(v),()=>{on.has(i)?on.delete(i):on.add(i);b.classList.toggle('got');sound('coin',.5)},'rub '+(v<1?'small':v>4?'big':''),P_);b.dataset.v=v;b.setAttribute('aria-label',v<1?'Fifty kopecks':v+(v>1?' rubles':' ruble'))})
  btn('That’s twelve',()=>{let n=[...on].reduce((a,i)=>a+APRON[i],0);if(n===12){closePanel();done()}else{sound('drop');toast(n>12?'That’s too much. Count it again':'That isn’t enough. Count it again')}},'hot')
 })

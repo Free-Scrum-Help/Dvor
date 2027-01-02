@@ -13,7 +13,7 @@ const events=[
  [3,1,'Anya','One last walk. Do you remember where we had to stop?','Stand where the rope hung','Look back at the pitch','Now it’s your signature on the drawing. Who gets through?']
 ]
 function route(a,b){let p=routes[Math.min(a,b)+'-'+Math.max(a,b)];return p?(a>b?p.slice().reverse():p):null}
-function finale(){return !delivery&&state.active<0&&!state.roam&&!acting()&&state.chapter<100&&state.chapter%10===9&&(state.step||0)<3}
+function finale(){return !SCENES[state.chapter+1]&&!delivery&&state.active<0&&!state.roam&&!acting()&&state.chapter<100&&state.chapter%10===9&&(state.step||0)<3}
 function field(){
  if(!finale())return null
  let e=events[Math.floor(state.chapter/10)],p=route(e[0],current().v),i=state.step||0
@@ -88,17 +88,19 @@ function signal(hz,ms=.11,volume=.05){
 function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='suspended')audioContext.resume()}catch{}}
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
 const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','bid','honest','came','lastly','same','last','final','sign','end']
+// What's in a save, put straight. A number that's out of range is brought back in: nobody should lose a hundred chapters over one of them.
+// It only refuses what isn't a save at all
 function validate(s){
  if(!s||typeof s!='object'||!Array.isArray(s.pos)||s.pos.length!==3||!s.pos.every(Number.isFinite)||Math.abs(s.pos[0])>36000||Math.abs(s.pos[1])>13500)throw Error('position')
- let ints={intro:[0,4],beat:[0,9],kept:[0,1],won:[0,1],quest:[-1,20],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
+ let ints={intro:[0,4],beat:[0,9],kept:[0,9],quest:[-1,20],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
  let out=initial()
- for(let [k,[lo,hi]] of Object.entries(ints)){let n=s[k]??0;if(!Number.isInteger(n)||n<lo||n>hi)throw Error(k);out[k]=n}
+ for(let [k,[lo,hi]] of Object.entries(ints)){let n=s[k]??0;if(typeof n==='boolean')n=Number(n);if(typeof n!=='number'||!Number.isFinite(n))throw Error(k);out[k]=Math.max(lo,Math.min(hi,Math.round(n)))}
  for(let [k,max] of Object.entries({done:99,team:14,met:14,items:5,visited:65,decisions:1,cards:10,sites:10,accepted:99,scores:6})){
- let a=s[k]??[];if(!Array.isArray(a)||a.length>101||a.some(v=>!Number.isInteger(v)||v<0||v>max))throw Error(k)
- out[k]=k=='decisions'?a:[...new Set(a)]
+ let a=s[k]??[];if(!Array.isArray(a))throw Error(k)
+ out[k]=k=='decisions'?Array.from({length:out.chapter},(_,i)=>a[i]?1:0):[...new Set(a)].filter(v=>Number.isInteger(v)&&v>=0&&v<=max)
  }
  out.arch=typeof s.arch==='string'&&(s.arch in WAYS||s.arch==='late')?s.arch:'';out.ways=Array.isArray(s.ways)?s.ways.filter(w=>w in WAYS).slice(0,9):[];out.seen=!!s.seen
- if(out.decisions.length!==out.chapter||out.done.includes(out.active))throw Error('progress')
+ if(out.done.includes(out.active))out.active=-1
  if(out.stage&&out.active>=0&&!out.accepted.includes(out.active))out.accepted.push(out.active)
  out.works={}
  if(s.works&&typeof s.works==='object')for(let [id,w] of Object.entries(s.works)){
@@ -130,7 +132,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 1.0</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 1.0.1</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }
