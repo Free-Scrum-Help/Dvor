@@ -31,7 +31,7 @@ def play(E,p,j,pic=None,wrong=False):
    c=E('cardNow()')
    if pic:pic('card'+str(turn))
    if not c:
-    assert E("panel.querySelector('canvas')===null"),E('panel.innerText');return E('panel.innerText').replace('\n',' / ')
+    assert E("panel.querySelector('canvas')===null||!!panel.querySelector('.pairs')"),E('panel.innerText');return E('panel.innerText').replace('\n',' / ')
    E(f'solveIt({js})');assert E('shade.hidden')
    E('tick(.1)')
   elif E("state.quest>=0&&!!film&&document.body.classList.contains('dark')") and waits<20:waits+=1;p.wait_for_timeout(500)

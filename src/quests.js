@@ -11,7 +11,7 @@ const QUESTS=[
 ]
 const questing=()=>state.quest>=0&&state.quest<QUESTS.length&&profile==='story'&&state.active<0&&!delivery
 // There to be asked: the right time in the story, not done yet, and nobody already using that person
-function openQuests(){if(profile!=='story'||state.chapter<1)return [];let used=new Set();return QUESTS.map((q,i)=>i).filter(i=>{let q=QUESTS[i];if(state.chapter<q.from||state.chapter>(q.to??20)||state.done.includes(q.was)||used.has(q.who[0]))return false;used.add(q.who[0]);return true})}
+function openQuests(){if(profile!=='story'||state.chapter<1)return [];let used=new Set();return QUESTS.map((q,i)=>i).filter(i=>{let q=QUESTS[i];if(state.chapter<q.from||state.chapter>(q.to??20)||state.done.includes(q.was)||used.has(q.who[0])||q.if&&!q.if())return false;used.add(q.who[0]);return true})}
 const placeOf=q=>q.at||[PITCH[0]-5.6,PITCH[1]+6.5,2.1]
 const waiting=[]
 function askersLeave(){for(let w of waiting.splice(0)){w.p.blob.parent.remove(w.p.blob);dismiss(w.p);w.gem.parent.remove(w.gem)}}
@@ -22,7 +22,8 @@ function askers(dt){ // once a frame while you're wandering about
   for(let i of want)if(!waiting.some(w=>w.i===i)){let q=QUESTS[i],[x,z,a]=placeOf(q),[key,id,age]=q.who,p=character(id,age+(state.chapter>9&&!q.to?1:0));Object.assign(p,{open:0,tread:0,key,easy:true,stare:'me'});p.blob=shadow(city,0,0);city.add(p);place(p,x,z,a);let gem=sightMark('!','#f4c873');gem.visible=true;gem.scale.setScalar(.42);city.add(gem);waiting.push({i,p,gem,a})}}
  for(let w of waiting){let d=dist(px-w.p.position.x,pz-w.p.position.z);w.p.stare=d<7?'me':w.a;movePerson(w.p,dt);w.gem.position.copy(w.p.position);w.gem.position.y+=w.p.scale.y*1.72+.38+.05*Math.sin(clock*2.6)}
 }
-function askerPrompt(){let w=waiting.find(w=>dist(px-w.p.position.x,pz-w.p.position.z)<2.5);return w?['E · Talk to '+(LINES['q_'+QUESTS[w.i].key+'_1']?.[0]||w.p.name),()=>startQuest(w.i)]:null}
+const lowly=n=>n.replace(/^(A|An|The|Another)(?= )/,m=>m.toLowerCase())
+function askerPrompt(){let w=waiting.find(w=>dist(px-w.p.position.x,pz-w.p.position.z)<2.5);return w?['E · Talk to '+lowly(LINES['q_'+QUESTS[w.i].key+'_1']?.[0]||w.p.name),()=>startQuest(w.i)]:null}
 function startQuest(i){let w=waiting.find(w=>w.i===i),a=w?.p.rotation.y;askersLeave();endPractice();state.quest=i;stage.from=a;stage.n=null}
 function questDone(said,money=0){
  let i=state.quest,q=QUESTS[i];lens();filmEnd();stage.goals=[];document.body.classList.remove('dark');if(!state.done.includes(q.was))state.done.push(q.was);state.trust+=2;state.money+=money;signal(680)

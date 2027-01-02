@@ -75,6 +75,8 @@ def hair_of(a, c, P, hit, fair):
     """Which dots of the head are hair. On a dark head it's the dark ones; on a fair one it's the yellower ones"""
     q = hsv(cv2.GaussianBlur(c, (0, 0), 1.5)); L = lum(cv2.GaussianBlur(c, (0, 0), 1.2)); e = a.eye; dy = P[..., 1] - e[1]; x = np.abs(P[..., 0]); front = P[..., 2] > e[2] - .055
     ears = (x > .058) & (np.abs(dy + .012) < .042) & (np.abs(P[..., 2] - e[2] + .082) < .030); behind = P[..., 2] < e[2] - .062
+    if fair == 3:   # brown, and pinned up: anything dark enough or brown enough that isn't her face, her ears or her neck
+        g = np.clip((np.interp(dy, [-.085, -.04], [.31, .46]) - L) / .10, 0, 1); d = np.clip((.60 - L) / .08, 0, 1) * np.clip((x - .054) / .006, 0, 1) * np.clip((dy - .046) / .008, 0, 1); face = front & (x < .057) & (dy < .045); w = np.maximum(g, d) * (dy > -.12) * ~face * ~(ears & (L > .34)); return cv2.GaussianBlur((w * hit).astype(np.float32), (0, 0), 1.4)
     if fair == 2: return cv2.GaussianBlur((np.clip((q[..., 0] - 24) / 5, 0, 1) * (dy > -.14) * ~(front & (x < .055) & (dy < .005)) * hit).astype(np.float32), (0, 0), 4)
     if fair:   # above the line her hair starts at, and where there are strands to see
         line = np.interp(x, [0, .03, .05, .065, .075], [.055, .044, .024, -.006, -.03]); g = lum(c); hf = cv2.GaussianBlur(np.abs(g - cv2.GaussianBlur(g, (0, 0), 4)), (0, 0), 6); w = np.clip((dy - line + .004) / .010, 0, 1); w = np.where(dy - line < .014, w * np.clip((hf - .006) / .008, 0, 1), w); w = np.where(behind, (dy > -.105) * 1., w) * ~ears * (dy > -.12); return cv2.GaussianBlur((w * hit).astype(np.float32), (0, 0), 5)
@@ -186,7 +188,7 @@ WHO = dict(
     sasha_suit=dict(body='BM05', head='M01', wear=plain('#D8D5CB', keep=.6, only=lambda t: (t.q[..., 0] > 250) & (t.q[..., 0] < 320) & (t.q[..., 1] > .3)), big=1),
     dad_coat=dict(own=1, body='M03', head='M02', wear=plain('#232730', '#202227', '#141414', y=.62, keep=.6, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 330)))), hair='#4A433D', old=.28, big=1),
     dad_rich=dict(own=1, body='BM02', head='M02', wear=None, hair='#AAA59E', old=.95, big=1),
-    mum_old=dict(own=1, body='F09', head='F09', wear=plain('#6E5063', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), hair='#857C73', old=.5, big=1),
+    mum_old=dict(own=1, body='F09', head='F09', wear=plain('#6E5063', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), hair='#857C73', fair=3, old=.5, big=1),
     gleb_care=dict(own=1, body='M05', head='M08', wear=None, hair='#9C968E', old=.95, big=1),
     banker=dict(body='BM07', head='BM07', wear=None, big=1),
     lawyer=dict(body='BF04', head='BF04', wear=None, big=1),
@@ -226,6 +228,38 @@ KITS = dict(yard_MC01=lambda t: crest(t, plain('#2C6DB4', '#22303F', '#E6E2D8', 
     work_M06=lambda t: plain('#35506B', '#2B4056', '#1E1C1A', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340)))(t),
     late_M06=lambda t: plain('#4A5560', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340)))(t), late_F01=lambda t: plain('#7E3B4C', only=lambda t: pinks(t))(t), late_M16=lambda t: plain('#3D6A60', logo=lambda t: (t.y > 1.05) & (t.y < 1.42) & (t.ax < .14) & (t.z > 0) & (t.q[..., 1] > .55))(t),
     older_MC01=lambda t: plain('#3E5A4C', '#3A3F47', '#3B3632', logo=boyprint, y=.52, only=blue)(t), olderb_MC01=lambda t: plain('#7A4A34', '#33415A', '#8A867C', logo=boyprint, y=.52, only=blue)(t), older_FC01=lambda t: girl('#3F5E86', '#3F5E86')(t))
+# More of Rocketbox's recordings, straight from the library: what it's called there, then whether it goes round and round, and which seconds of it to keep.
+# For one that goes round, those are where to look for the best place to join the end to the beginning.
+MORE = dict(
+    listen=('m_gestic_listen_neutral_01', 'loop', 0, 20, 11), easy=('m_gestic_listen_relaxed_01', 'loop', 4, 30, 11), cross=('m_gestic_listen_angry_01', 'loop', 5, 21, 8), sit=('m_sit_chair_idle_neutral_01', 'loop', 0, 16, 11), sit2=('m_sit_chair_idle_neutral_01', 'loop', 18, 29, 7),
+    work=('m_work_mid', 'loop', 1.5, 11, 7), crouch=('m_crouch_idle', 'loop', 0, 6.8, 4), dance=('m_dancing_neutral', 'loop', 3, 21, 9), dance2=('m_dancing_silly', 'loop', 2, 25, 9), angry=('m_gestic_talk_angry_01', 'loop', 2, 36, 9), cool2=('m_gestic_talk_cool', 'loop', 3, 40, 10), fangry=('f_gestic_talk_angry_01', 'loop', 3, 30, 10), cheer=('m_cheer_01', 'loop', 1, 23, 7), clap=('m_claphands_01', 'loop', .9, 5, 2.4),
+    nod=('m_gestic_listen_accept_01', 'once', .2, 3.3), nod2=('m_gestic_listen_accept_03', 'once', .1, 3.1), no=('m_gestic_listen_deny_01', 'once', .2, 2.7), no2=('m_gestic_listen_deny_03', 'once', .1, 3.3), laugh=('m_gestic_laugh_loud', 'once', .6, 6.2), think=('m_gestic_thoughtful_01', 'once', .6, 4.6, 10.4, 13.2), wave=('m_wave_01', 'once', .1, 2.6), knock=('m_knock_door', 'once', 2.1, 6.3), take=('m_documents_take', 'once', .4, 4.5),
+    drink=('m_drink_drinking', 'once', 2.0, 12.5), cough=('m_idle_cough_01', 'once', .2, 3.1), leg=('m_idle_shake_leg_01', 'once', .6, 4.2), farms=('f_idle_shake_arms_01', 'once', .5, 4.3))
+def lineage(h):
+    """For each bone that's recorded, which of the others it hangs off"""
+    B = h['bones']; up = {b['n']: b['p'] for b in h['all']}; out = []
+    for b in B:
+        p = up[b]
+        while p >= 0 and h['all'][p]['n'] not in B: p = h['all'][p]['p']
+        out.append(B.index(h['all'][p]['n']) if p >= 0 else -1)
+    return out
+def same_way(q):
+    """A turn can be written two ways. Keep to the one nearest the frame before, or a leg goes round the long way"""
+    q = q.copy()
+    for k in range(1, len(q)): q[k][(q[k] * q[k-1]).sum(-1) < 0] *= -1
+    return q
+def trimmed(c, how, a, b, *more, fps=15):
+    q, p = same_way(c['q']), c['p']; cut = lambda s, e: slice(int(round(s * fps)), min(len(q), int(round(e * fps)) + 1)); far = lambda i, j: (1 - np.abs((q[i] * q[j]).sum(-1))).sum() + 4 * np.abs(p[i] - p[j]).sum() + .35 * ((1 - np.abs((q[i+1] * q[j+1]).sum(-1))).sum())
+    mix = lambda A, B, t: (lambda m: m / np.linalg.norm(m, axis=-1, keepdims=True))(A * (1 - t) + np.where((A * B).sum(-1, keepdims=True) < 0, -B, B) * t)
+    if how == 'loop':
+        L = int(more[0] * fps); lo, hi = int(a * fps), min(len(q) - 2, int(b * fps)); i, j = min(((i, j) for i in range(lo + 8, hi - L) for j in range(i + L, min(hi, i + int(L * 1.5)))), key=lambda t: far(*t)); q2, p2 = q[i:j+1].copy(), p[i:j+1].copy(); n = 8
+        for k in range(n): t = (k + 1) / n; t = t * t * (3 - 2 * t); q2[-n+k] = mix(q2[-n+k], q[i-n+1+k], t); p2[-n+k] = p2[-n+k] * (1 - t) + p[i-n+1+k] * t
+        print('  goes round', round(i / fps, 1), 'to', round(j / fps, 1), 'out by', round(float(far(i, j)), 3))
+    else:
+        q2, p2 = q[cut(a, b)], p[cut(a, b)]
+        if more: # skip the middle of it
+            r, s = q[cut(*more)], p[cut(*more)]; n = 6; J = [mix(q2[-n+k], r[k], (k + 1) / (n + 1)) for k in range(n)]; K = [p2[-n+k] * (1 - (k + 1) / (n + 1)) + s[k] * (k + 1) / (n + 1) for k in range(n)]; q2, p2 = np.concatenate([q2[:-n], J, r[n:]]), np.concatenate([p2[:-n], K, s[n:]])
+    p2 = p2.copy(); p2[:, 0] -= p2[:, 0].mean(); p2[:, 2] -= p2[:, 2].mean(); return dict(q=same_way(q2), p=p2, dur=(len(q2) - 1) / fps, loop=how == 'loop')
 def movements():
     """Only the ones Dvor uses, out of Krysha's, which are Rocketbox's own recordings"""
     import struct; b = open(f'{KRYSHA}/models/moves.bin', 'rb').read(); n = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4+n]); D = dict(int16=np.int16, float32=np.float32); keep = 'idle idle2 look shift wait cool hurry walk slow jog run fidle fidle2 fwait fslow fstroll fwalk frun talk talk2 relaxed ftalk ftalk2 shrug'.split(); arr = {}
@@ -234,6 +268,10 @@ def movements():
     rigs = {}
     for r, k in dict(M='M01', F='F01', MC='MC01', FC='FC01').items():   # everybody's skeleton comes along, so a person can stand there before their clothes arrive
         a = Avatar(k); W = [q['world'] for q in a.bones]; rigs[r] = [dict(n=q['name'][6:], p=q['parent']) for q in a.bones]; arr['rig.' + r] = np.array([(np.linalg.inv(W[q['parent']]) @ q['world'] if q['parent'] >= 0 else q['world']).T.ravel() for q in a.bones], np.float32)
+    h['all'] = rigs['M']
+    extra = {k: trimmed(clip(v, ['Bip01 ' + b for b in h['bones']], lineage(h), 15), *how) for k, (v, *how) in MORE.items()}; A2 = {}
+    for k, c in extra.items(): A2[k+'.q'] = np.round(np.clip(c['q'], -1, 1) * 32767).astype(np.int16).reshape(len(c['q']), -1); A2[k+'.p'] = c['p'].astype(np.float32)
+    pack(f'{OUT}/moves2.bin', dict(clips={k: dict(n=len(c['q']), dur=round(c['dur'], 4), speed=0, loop=int(c['loop'])) for k, c in extra.items()}), A2); squeeze(f'{OUT}/moves2.bin')
     assert all(rigs[r] == rigs['M'] for r in rigs), 'skeletons differ'
     pack(f'{OUT}/moves.bin', dict(bones=h['bones'], all=rigs['M'], clips={k: h['clips'][k] for k in keep}), arr); squeeze(f'{OUT}/moves.bin')
 def make(who, d, shapes):

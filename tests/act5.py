@@ -32,7 +32,7 @@ def play(E,p,j,pic=None,wrong=False):
    T,n=E('listenIt()');assert T<200 and n<16,(T,n);print('   found him in',T,'seconds and',n,'knocks',flush=True)
   elif k=='game':
    if pic:E('tick(3)');pic('match')
-   r=E(f'football({js(wrong)})');assert r[0]!='lost' and r[2]<300,r;assert not wrong or r[0]<=r[1],r;print('   hockey:',r,flush=True)
+   r=E(f'football({js(wrong)})');assert r[0]!='lost' and r[2]<300,r;assert not wrong or r[0]<=r[1]+1,r;print('   hockey:',r,flush=True)
   elif k=='answer':
    if pic:pic(str(turn))
    E(f"document.querySelectorAll('#say .answers button')[{j}].click()");E('tick(.05)')

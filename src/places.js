@@ -46,11 +46,17 @@ function refreshStreet(x,z){
 }
 function animateStreet(t){
  for(let {tag,i,ring} of markers){let active=i==destination();tag.visible=!opening()&&!acting()&&(active||Math.hypot(px-P.venues[i][0],pz-P.venues[i][1])<27);ring.visible=!opening()&&!acting();ring.material.color.setHex(active?0xffb129:0x9eece1)}
- for(let {g,blob,a,b,c,d,L,id,across} of walkers){
- let f=(t*1.15/L+id*.31)%2,q=f>1?2-f:f
- g.position.set(a+(c-a)*q,.054,b+(d-b)*q);g.rotation.y=Math.atan2(c-a,d-b)+(f>1?PI:0)
- g.visible=blob.visible=!(across&&acting())&&(!film||dist(g.position.x-px,g.position.z-pz)>8&&dist(g.position.x-camera.position.x,g.position.z-camera.position.z)>7);if(!g.visible)continue
- groundPerson(g,g.position.x,g.position.z,blob);g.pose(t*1.15/(g.scale.x*g.gaitLength(false))*TAU+id,1,false,footGround(g),0,t)
+ let dt=Math.min(.1,Math.max(0,t-(animateStreet.was??t)));animateStreet.was=t
+ for(let w of walkers){
+ let {g,blob,a,b,c,d,L,id,across}=w;w.f??=(id*.31+(Math.abs(a)%1))%1;w.way??=id%2?1:-1;w.v??=1;w.aside??=0
+ let ux=(c-a)/L*w.way,uz=(d-b)/L*w.way,dx=px-g.position.x,dz=pz-g.position.z,far=dist(dx,dz),ahead=dx*ux+dz*uz,side=Math.abs(dx*uz-dz*ux),block=far<1.7&&ahead>-.2&&side<.75,talk=spoken?.who===g||w.stop>t
+ // They stop if you're in the way, and then go round
+ w.held=block&&!talk?(w.held||0)+dt:0;w.aside+=((w.held>1.1||w.aside>.02&&far<2.2?.95:0)-w.aside)*(1-Math.exp(-dt*2.2));let go=talk||block&&w.aside<.6?0:1;w.v+=(go-w.v)*(1-Math.exp(-dt*6));if(w.v<.02)w.v=0
+ let turn=w.turn||0;if(!turn)w.f+=w.way*w.v*1.15*dt/L;if(w.f>1||w.f<0){w.f=Math.max(0,Math.min(1,w.f));w.way*=-1}
+ let x=a+(c-a)*w.f+uz*w.aside,z=b+(d-b)*w.f-ux*w.aside,want=talk?Math.atan2(dx,dz):Math.atan2((c-a)*w.way,(d-b)*w.way),off=turnOf(want-g.rotation.y);g.rotation.y+=off*(1-Math.exp(-dt*(Math.abs(off)>1?3.2:7)));if(Math.abs(off)>1.1)w.v*=.9
+ g.visible=blob.visible=!(across&&acting())&&(!film||dist(x-px,z-pz)>8&&dist(x-camera.position.x,z-camera.position.z)>7);if(!g.visible){g.position.set(x,.054,z);continue}
+ let [step,shuf]=shuffle(g,dt);g.gaze=far<5.5&&!film?actor:null;if(far<3.4&&!w.met&&!film){w.met=1;if(ahead>0)g.play(id%3?'nod':'wave',{upper:true})}else if(far>14)w.met=0
+ w.tread=(w.tread??id)+w.v*1.15*dt/(g.scale.x*g.gaitLength(false))*TAU+(w.v<.1?step:0);groundPerson(g,x,z,blob);g.pose(w.tread,Math.max(w.v,w.v<.1?shuf:0),false,footGround(g),0,t)
  }
 }
 function buildRoom(v){

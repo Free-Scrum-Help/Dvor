@@ -168,7 +168,7 @@ function sweeping(V){
 // Knock with E, three times, as evenly as you can
 function knockAt(x,z,text,who,right,wrong){
  return inScene(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length&&clock-hits.at(-1)<1.4?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
-  if(spoken)return;if(hits.length&&clock-hits.at(-1)>1.4)hits=[];sound('knock');hits.push(clock);if(hits.length<3)return prompt()
+  if(spoken)return;if(hits.length&&clock-hits.at(-1)>1.4)hits=[];rap();hits.push(clock);if(hits.length<3)return prompt()
   let a=hits[1]-hits[0],b=hits[2]-hits[1];hits=[];if(Math.abs(a-b)<.3){goalDone(g);after(.55).then(()=>{shout(who,right,3);until(()=>!spoken).then(done)})}else after(.4).then(()=>{if(wrong)shout(who,wrong,3);else toast('Try to keep them even: knock, knock, knock')})
  }})})
 }
@@ -258,7 +258,7 @@ SCENES[9]=[async()=>{
 }]
 function knockFor(x,z,text,keys,line,who){
  return inScene(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
-  if(spoken&&hits.length>2)return;if(hits.length&&clock-hits.at(-1)>1.6)hits=[];sound('knock');hits.push(clock);if(hits.length<3)return prompt()
+  if(spoken&&hits.length>2)return;if(hits.length&&clock-hits.at(-1)>1.6)hits=[];rap();hits.push(clock);if(hits.length<3)return prompt()
   goalDone(g);after(.7).then(()=>{keys.forEach((k,i)=>joinIn(k,x+.3+i*.5,z+.25*i));shout(stage.who[who],line);until(()=>!spoken).then(done)})
  }})})
 }

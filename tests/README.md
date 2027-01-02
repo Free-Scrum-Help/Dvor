@@ -47,7 +47,7 @@ The web check probes walking segments, entrances, central room aisles, exit prom
 python tests/release.py
 ```
 
-The standalone release check uses keyboard movement for a physical chapter task, reloads mid-task, verifies a walkable cross-city route, exercises football physics, buys and drives a hatchback, exits safely, purchases business upgrades and confirms both adult sandbox and campaign saves. For the full campaign coverage, `tests/check.py` exercises each of the 100 story chapters and 100 side requests including wrong-item rejection, correct-item collection and applicable repair steps. It uses test positioning and known solutions to cover all transitions without manually playing every route or every possible choice combination.
+The standalone release check does a whole favour with the keyboard, reloads, verifies a walkable cross-city route, exercises football physics, buys and drives a hatchback, exits safely, purchases business upgrades and confirms both adult sandbox and campaign saves. For the full campaign coverage, `tests/check.py` exercises any chapter that isn't a scene yet, and that every favour has somebody to ask, somewhere to stand and words to say. It uses test positioning and known solutions to cover all transitions without manually playing every route or every possible choice combination.
 
 ## Beta 0.3.1 movement regression checks
 
@@ -68,5 +68,7 @@ Run `python tests/town.py` after changing anything about what stands in the stre
 ## When things go wrong
 
 Run `python tests/trouble.py` to check what's said when there's no 3D graphics, the browser's old or the connection's gone, that a bad frame or a mistake in a scene doesn't stop the game, that the keys work with a Russian keyboard, and that a save with something odd in it still loads.
+
+Run `python tests/favours.py` to do every favour from act 4 onwards twice, once getting it wrong first, and to walk off in the middle of each. Name some to do just those: `python tests/favours.py race,sofa`. `tests/favours.js` knows how.
 
 Run `python tests/rough.py` to mess about in every chapter and every side quest: skipping, double-clicking, wandering off, opening the map in the middle of things and loading the game again. It checks that everything put into a save comes out of it. Give it a number for different dice, then the first and last chapter, and `phone` for a phone's screen: `python tests/rough.py 7 20 30 phone`. Chapter 0 is the side quests. About five minutes for the lot.
