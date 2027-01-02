@@ -56,7 +56,7 @@ function gameFrame(dt){
  else if(G.state==='end'){for(let m of G.men)if(m.p)idleAt(m,dt);ballMoves(dt);if(clock>G.until)return fullTime()}
  if(G.ice)stageRoom?.g.tell?.(G.us,G.them,G.golden?'0:00':leftOf(G))
  if(game!==G)return
- let o=B.owner;if(o){let a=o.me?actor.rotation.y:o.p.rotation.y,far=G.ice?.84:.46,off=G.ice?.50:0,x=o.u+Math.sin(a)*far-Math.cos(a)*off,z=o.v+Math.cos(a)*far+Math.sin(a)*off,k=1-Math.exp(-16*dt),pu=B.u,pv_=B.v;B.u+=(x-B.u)*k;B.v+=(z-B.v)*k;B.y=.13;rollBall(B.u-pu,B.v-pv_)}
+ let o=B.owner;if(o){let a=o.me?actor.rotation.y:o.p.rotation.y,far=G.ice?.84:.46,off=G.ice?.50:0,x=o.u+Math.sin(a)*far-Math.cos(a)*off,z=o.v+Math.cos(a)*far+Math.sin(a)*off,k=1-Math.exp(-16*dt),pu=B.u,pv_=B.v;B.u+=(x-B.u)*k;B.v+=(z-B.v)*k;if(G.ice){B.u=Math.max(-SIDEU-.3,Math.min(SIDEU+.3,B.u));B.v=Math.max(-12.4,Math.min(12.4,B.v))}B.y=.13;rollBall(B.u-pu,B.v-pv_)}
  let y=floorAt(G.c.x+B.u,G.c.z+B.v);G.view.position.set(G.c.x+B.u,y+Math.max(.125,B.y),G.c.z+B.v);G.view.blob.position.set(G.c.x+B.u,y+.012,G.c.z+B.v);for(let m of G.men)if(m.ring){let x=G.c.x+m.u,z=G.c.z+m.v;m.ring.position.set(x,floorAt(x,z)+.025,z)}
 }
 function rollBall(du,dv){let V=game.view;if(game.ice)return;let l=dist(du,dv);if(l>1e-5)V.rotateOnWorldAxis(new T.Vector3(dv/l,0,-du/l),l/.125)}

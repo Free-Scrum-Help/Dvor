@@ -121,7 +121,7 @@ function frame_(now){
  }
  clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();attend(dt);if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt);rainFrame(dt)}else if(stage.on)stageStop()
- askers(dt);tradersFrame(dt);neighbours(dt)
+ askers(dt);tradersFrame(dt);neighbours(dt);picturesNow()
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -220,6 +220,6 @@ async function boot(){
  await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildMarket();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();moreMoves();loadAutos().then(loadRolling).then(dressAhead)
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();moreMoves();paintYard();fetchPictures();loadAutos().then(loadRolling).then(dressAhead)
 }
 boot().catch(e=>{console.error(e);if(location.protocol==='file:'&&!rawData)cannot('This one needs a web server','To play without one, open Dvor.html instead. It’s in the same folder.');else cannot('Some of Orsha didn’t arrive','Check your connection and try again.',e.message)})
