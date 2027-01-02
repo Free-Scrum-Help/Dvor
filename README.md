@@ -36,11 +36,15 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 - **They look at you.** Eyes, heads, eyebrows and hands go with what's being said: they nod, shrug, count on their fingers, laugh, and look away when they'd rather not answer. They listen to each other as well. It's all from Microsoft Rocketbox's own motion capture.
 - **There's somebody in the yard.** Two on the bench, a game of dominoes that's been going since 1971, washing, sweeping, children and pigeons. They've got something to say about what you've done, and it changes as the story does. You can sit down.
 - **Fifteen new favours**, from act 4 to the end: race a bus, get a sofa round a corner, teach Viktor to waltz, go fishing with Kirill, scrape twenty years of notices off a board, stand in goal, photograph three real buildings in Orsha from where somebody else stood, find a phone by ear, tell your neighbours apart by their feet, drive Mum round by shops that aren't there any more, change a light bulb, season somebody's soup, find your own height on a door. And once it's all over, supper.
+- **Rooms you could live in.** Wallpaper, lace, oilcloth, carpets, the yard out of the kitchen window, a river on the calendar, labels on everything in the shop, and a wall the children painted after they won the cup.
+- The puck stays inside the boards when you skate along them with it.
 - **The hundred old errands are gone.** They were from before there was a story. Nothing you've done is lost.
 
 ![Who's in the yard, and how they move](docs/people.jpg)
 
 ![The fifteen new favours](docs/favours.jpg)
+
+![The new pictures, in their rooms](docs/rooms.jpg)
 
 ## Mended (1.0.1)
 
@@ -132,6 +136,7 @@ Chapters 11 to 20 are played, filmed and voiced like act 1. It's 2001, the yard 
 - `src/acttwo.js` is the chapters: the matches, creeping past a man with a torch, clues round a cut net, and working out who's lying.
 - `src/acting.js` is what people do with their hands and faces while they talk, and `src/yardlife.js` is who's in the yard when nobody needs it for a scene.
 - `src/favours.js` and `src/lastfavours.js` are the favours from act 4 onwards, and the stairs they happen on.
+- `src/pictures.js` hangs what's in `assets/pictures/` in the rooms and the yard. Where they came from is in `assets/pictures/CREDITS.md`.
 - `src/quests.js` is seven people in the yard who could do with a hand. They wait with a mark over their heads while you're in free roam, and after each chapter you can look round the yard first. They take the place of seven of the old desk jobs.
 
 ## Act 1 is a story (0.5)
