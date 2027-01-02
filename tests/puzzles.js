@@ -33,7 +33,7 @@ window.solveMore=async(k,wrong,nap,$$,slow)=>{const tap=(M,i)=>{let c=panel.quer
  if(k==='offer'){if(paying)paying.v=wrong?3e6:24e6;await nap(.1+slow);panel.querySelector('.hot').click()}
  if(k==='pages'){let R=panel.querySelector('.who4'),B=[...R.children];if(wrong)B.find(b=>b.textContent==='Dasha').click();await nap(.1+slow);B.find(b=>b.textContent===R.dataset.right).click()}
  // Act 9
- if(k==='struck'){let W=$$('.term_');for(let i of wrong?[1,3,5]:[0,2,4]){W[i].click();await nap(.05+slow)}if(wrong){W[0].click();if(W[0].classList.contains('on'))throw Error('crossed out four')}panel.querySelector('.hot').click()}
+ if(k==='struck'){let W=$$('.term_');for(let i of window.strikeOut||(wrong?[1,3,5]:[0,2,4])){W[i].click();await nap(.05+slow)}if(wrong){let n=(window.strikeOut||[1,3,5]).includes(0)?6:0;W[n].click();if(W[n].classList.contains('on'))throw Error('crossed out four')}panel.querySelector('.hot').click()}
  if(k==='thaw'){let B=[...thawing.best];if(wrong){for(let i of [6,9,4,0,10,7,2])tap(thawing,i);if(!thawing||thawing.n)throw Error('let him be late');tap(thawing,B[0]);$$('.row button')[0].click();if(thawing.n)throw Error('would not go back one')}for(let i of B){tap(thawing,i);await nap(.05+slow)}}
  if(k==='glass'){if(wrong){reading.put(2);reading.go();if(reading.stop)throw Error('took the wrong line')}reading.put(reading.right);await nap(.1+slow);reading.go()}
  if(k==='taped'){if(wrong){taping.tiles[0].click();taping.tiles[0].click();if(taping.stop)throw Error('that was not mended')}for(let i=0;i<8;i++){let j=taping.order.indexOf(i);if(i!==j){taping.tiles[i].click();taping.tiles[j].click();await nap(.05+slow)}}}
