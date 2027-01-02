@@ -13,7 +13,7 @@ function gateShut(x,z){let v=z-archZ;return Math.abs(x-archX)<.35&&v>-18.1&&v<-1
 // What only stops you during this chapter: the gate, and the rope while both ends are held.
 function ropeSolid(x,z){return opening()&&(gateShut(x,z)||rope.down<.5&&x-archX>-2.35&&x-archX<-1.1&&Math.abs(z-archZ)<1.75)}
 
-let yardSet,gate,ropeBits=[],marks={}
+let yardSet,gate,ropeBits=[],marks={},yardCap=null,yardWear=-1
 // ---- The yard. Concrete panels with the diamonds on, a gate over the lane, a carpet frame, a sandpit.
 function panel2(parent,z0,z1){
  let L=z1-z0,H=2.25,nx=Math.max(1,Math.round(L/.44)),ny=5,p=[],uv=[],mid=(z0+z1)/2,y0=terrainY(archX,archZ+mid)-yard.position.y+.06
@@ -54,7 +54,7 @@ function buildRopeYard(){
  // The sandpit with the mushroom every yard had
  let m=group(yardSet,-27,terrainY(archX-27,archZ-1)-yard.position.y,-1)
  for(let s of [-1,1]){box(m,'#a5673c',s*1.5,.13,0,.14,.26,3.1);box(m,'#a5673c',0,.13,s*1.5,3.1,.26,.14)}box(m,'#c9b181',0,.07,0,2.9,.12,2.9);shape(m,new T.CylinderGeometry(.09,.13,2.1,10),'#e8e2d0',0,1.1,0,1,1,1)
- let cap=shape(m,new T.SphereGeometry(1.15,20,8,0,TAU,0,PI/2),new T.MeshStandardMaterial({color:new T.Color('#b63a2e').convertSRGBToLinear(),roughness:.7,side:T.DoubleSide}),0,1.95,0,1,.55,1)
+ let cap=yardCap=shape(m,new T.SphereGeometry(1.15,20,8,0,TAU,0,PI/2),new T.MeshStandardMaterial({color:new T.Color('#b63a2e').convertSRGBToLinear(),roughness:.7,side:T.DoubleSide}),0,1.95,0,1,.55,1)
  for(let i=0;i<9;i++){let a=i*2.4,r=i<3?.45:.88,y=Math.sqrt(1-(r/1.15)**2)*1.15*.55;shape(m,ball,'#f1ead9',r*Math.cos(a),1.955+y,r*Math.sin(a),.12,.05,.12)}
  // Entrance 2, with the buttons, and Anya's balcony three floors up
  let [dx,dz]=DOOR,e=group(yardSet,dx,terrainY(archX+dx,archZ+dz+1)-yard.position.y,dz);e.rotation.y=WALL
@@ -71,6 +71,12 @@ function buildRopeYard(){
  rope.gear=group(yardSet);for(let i=0;i<16;i++)ropeBits.push(box(rope.gear,'#a8402a',0,0,0,.026,.026,1))
  rope.ball=makeBall(yardSet);rope.ball.scale.setScalar(.62)
  yardSet.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}})
+}
+// Faded paint on the same concrete panels and playground canopy, without changing the paths.
+function yardMood(){
+ if(!yardCap||!panel2.mat)return;let era=state.chapter>=80?2:state.chapter>=40?1:0;if(era===yardWear)return;yardWear=era
+ panel2.mat.color.set(['#d2cfc2','#bdb8a9','#aaa899'][era]).convertSRGBToLinear()
+ yardCap.material.color.set(['#b63a2e','#ae5848','#a67262'][era]).convertSRGBToLinear()
 }
 // ---- The people
 function buildRopeCast(){
@@ -102,7 +108,7 @@ function lineOfRope(a,b,sag){
 }
 // ---- Starting, and starting again
 function ropeReset(){
- let C=rope.cast;Object.assign(rope,{on:true,run:false,left:11*MINUTE,both:true,kicked:false,safe:false,granOut:false,mode:'guard',toll:rope.keep?.toll||1,way:'',down:0,notice:0,since:0,called:false,warned:false,told:false,asked:false,side:-1,crossed:'',bark:0,late:false})
+ let C=rope.cast;Object.assign(rope,{on:true,run:false,left:11*MINUTE,both:true,kicked:false,safe:false,granOut:false,mode:'guard',toll:rope.keep?.toll||1,way:'',down:0,notice:0,since:0,helpAt:null,called:false,warned:false,told:false,asked:false,side:-1,crossed:'',bark:0,late:false})
  place(C.kirill,-1.75,-1.36,-PI/2);place(C.pasha,-1.75,1.36,-PI/2);place(C.viktor,16.5,8.5,-2.2);place(C.mum,HOME[0]-.1,HOME[1]+.1,-PI/2)
  Object.assign(rope.ball,{X:-17.5,Z:3.4,u:0,v:0});C.pasha.has=0
 }
@@ -111,7 +117,7 @@ function ropeStart(again){
  outside(...spot(-34,-11),1.35);pitch=.17;ropeFrame(0);
  (async()=>{
  if(!again&&!state.seen){await openingFilm();await ropeFilm()}
- state.seen=true;filmEnd();rope.run=true;yaw=1.35;pitch=.17;hud()
+ state.seen=true;filmEnd();rope.run=true;rope.helpAt=clock;yaw=1.35;pitch=.17;hud()
  toast(touchy?'Left thumb walks. Push it all the way to run.':'W walks, Shift runs, drag to look round')
  })()
 }
@@ -294,5 +300,6 @@ function ropePrompt(){
  else if(!rope.cast.pasha.has&&dist(x-B.X,z-B.Z)<1.5)msg='E · Kick the ball',action=kickIt
  }
  showHint(msg)
- $('#keys').textContent=rope.since<14?'WASD walk · Shift run · Drag to look · E talk or use':'';$('#keys').hidden=rope.since>=14
+ let teach=rope.run&&!film&&!bell&&rope.helpAt!==null&&clock-rope.helpAt<14
+ $('#keys').textContent=teach?(touchy?'Left thumb: move · Push further: run · Right thumb: look · Tap the action button when it appears':'WASD move · Shift run · Drag to look · E talk or use'):'';$('#keys').hidden=!teach
 }

@@ -18,7 +18,9 @@ function framed(q,name,w,h,x,y,z,a,{wood='#5b3c24',pins}={}){
 const alsoIn=(room,f)=>{let make=ROOMS[room];ROOMS[room]=name=>{let R=make(name);f(R.g,R,name);return R}}
 const layRug=g=>{let [x,z,w,d]=g.rug;let p=new T.Mesh(new T.PlaneGeometry(w,d),hang(matt(.97),'floor-rug'));p.rotation.x=-PI/2;p.position.set(x,.0185,z);p.receiveShadow=true;g.add(p)}
 alsoIn('kitchen',(g,R,name)=>{
- let gran=name.includes('gran');hang(g.paper,gran?'wallpaper-gran':'wallpaper-mum',{u:4.4,v:2.45});hang(g.lino,'lino',{u:3.7,v:4.2,col:'#d6ccc0'});hang(g.splash.material,'kitchen-tiles',{u:5.2,v:1.2});hang(g.net,'lace',{u:3.4,v:1.55});hang(g.oil,gran?'oilcloth-red':'oilcloth-blue',{u:1.5,v:1});hang(R.panes[0],'view-yard');layRug(g)
+ let gran=name.includes('gran'),worn=name.endsWith('worn'),older=name.endsWith('older');
+ // The same wallpaper, oilcloth and floor: fading rather than a new kitchen. The cache is keyed by era.
+ hang(g.paper,gran?'wallpaper-gran':'wallpaper-mum',{u:4.4,v:2.45,col:worn?'#d9cbb8':older?'#ede6d8':'#ffffff'});hang(g.lino,'lino',{u:3.7,v:4.2,col:worn?'#bdb2a2':older?'#cfc3b3':'#d6ccc0'});hang(g.splash.material,'kitchen-tiles',{u:5.2,v:1.2,col:worn?'#e1d6c1':'#ffffff'});hang(g.net,'lace',{u:3.4,v:1.55,col:worn?'#ece2d4':'#ffffff'});hang(g.oil,gran?'oilcloth-red':'oilcloth-blue',{u:1.5,v:1,col:worn?'#d4d2c5':older?'#e7e5de':'#ffffff'});hang(R.panes[0],'view-yard');layRug(g)
  // The river, over May. There's always a river
  artOf('calendar-river').then(t=>{if(!t)return;let c=g.calendar.map.image.getContext('2d');c.drawImage(t.image,10,10,236,160);g.calendar.map.needsUpdate=true})
  framed(g,gran?'painting-winter':'painting-flowers',gran?.84:.48,gran?.54:.64,.72,1.62,R.d/2-.012,PI,{wood:gran?'#6b4426':'#b9a27a'})

@@ -8,7 +8,7 @@ function current(){return chap[profile==='sandbox'?99:Math.min(state.chapter,99)
 function destination(){if(delivery)return delivery.v;if(acting())return -1;if(finale())return events[Math.floor(state.chapter/10)][0];return state.active>=0?(state.stage?extra[state.active].v:extra[state.active].start):!state.roam&&state.chapter<100?current().v:-1}
 function save(){state.roomSave=indoors>=0?[indoors,px,pz,yaw]:null;try{localStorage.setItem(saveKey(),JSON.stringify(state))}catch{saveOK=false}}
 function toast(msg){clearTimeout(toastId);$('#flash').textContent=msg;$('#flash').hidden=false;toastId=setTimeout(()=>$('#flash').hidden=true,3000)}
-function modal(html,wide=false){keys={};panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
+function modal(html,wide=false){keys={};letGo();panel.className='glass'+(wide?' wide':'');panel.innerHTML=html;shade.hidden=false;panel.scrollTop=0;mini=null}
 let browsing=false // looking at the map or the journal, rather than at something in the story
 function closePanel(){shade.hidden=true;browsing=false;panel.classList.remove("cover","speech","live");mini=null;keys={};hud();save()}
 function btn(label,fn,cls='',parent=panel){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.appendChild(b);return b}
@@ -145,6 +145,7 @@ function roamPanel(){
  if(delivery)btn('Cancel delivery',()=>{delivery=null;closePanel()})
  else btn('Start a timed delivery',()=>{parkJob();startDelivery()},'hot')
  if(!delivery)btn('Visit next postcard',()=>{let j=P.areas.findIndex((_,i)=>!(state.cards||[]).includes(i));if(j>=0)go(j*6+3);else toast('Collection complete')})
+ if(!delivery&&profile==='story'&&state.chapter>0){let n=openQuests().length;btn(n?'Available favours ('+n+')':'Favours',()=>journal(true));if(state.roam&&state.chapter<100&&!questing())btn('Resume chapter '+(state.chapter+1),()=>{state.roam=false;parkJob();closePanel()})}
  btn('Courtyard football',practiceMenu);btn('Company accounts',companyMenu);btn('Garage',garageMenu);btn('Close',closePanel)
  panel.insertAdjacentHTML('beforeend','<hr><small>Collection points / '+(state.sites||[]).length+' owned · '+(state.runs||0)+' deliveries</small>')
  for(let j=0;j<11;j++){

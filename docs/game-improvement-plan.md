@@ -2,7 +2,7 @@
 
 **Recommendation:** turn the existing story into a more convincing, tactile narrative game before expanding the city or writing another chapter.
 
-Review date: 2 January 2027. Baseline: `dev` at `3620b4e93dfc7c02d36acabf39e6365e00e60527` (1.1.1, after #24). This is a proposal for developer review, not implementation.
+Review date: 2 January 2027. Baseline: `dev` at `3620b4e93dfc7c02d36acabf39e6365e00e60527` (1.1.1, after #24). The original proposal follows; see the final implementation section for code now included for developer review.
 
 ## What already works
 
@@ -105,3 +105,20 @@ Each implementation should be its own PR into dev, with named affected chapters/
 **Don't do now:** more chapters, a new crime/combat layer, every building remodelled, wholesale re-recording, new currency/progression system or a second story rewrite. Dvor should remain a game about people, time, and choices. No additions for their own sake.
 
 **Decision requested from developers:** approve/reject the pilot sequence and flag feasibility, target devices, already planned work or better alternatives. The first priorities should be measured player comfort and three recurring scenes looking and feeling better, not an unbounded "make the graphics realistic" ticket.
+
+## Implementation for review — included in this PR
+
+The proposal above remains the milestone plan; this branch now also contains working, deliberately limited pilots. Do not treat these as a completed milestone or production-ready release. No spoken lines, recordings, answer keys, chapter routes or saved-data schema are changed.
+
+| Item | Code in this branch | Still to validate or implement |
+| --- | --- | --- |
+| DV-P0 | Focused offline regression suite (`tests/polish.cjs`) | Real before/after player captures, device performance and first-time discovery study |
+| DV-P1 | Input-specific opening prompts timed from player handover, touch ownership and stuck-input reset on pause/visibility changes | Physical phone HUD placement, camera/locomotion feel and tuning against baseline |
+| DV-P2 | Chapter-conditioned courtyard surface wear, kitchen picture/material variants and market awning colour; reused geometry | Matched captures, check rewind and old saves, assess whether these subtle changes are sufficient |
+| DV-P3 | Explicit restrained gesture cues for 46, 82 and 98 override automatic word-triggered gestures | Watch every affected route; camera, performance timing and audio mix remain proposals |
+| DV-P4 | Chapter 72 twelve physical carton labels, shelf close-up, original grid or enlarged single-label inspection with shared five-find progress and feedback | Live keyboard/touch trial and chapter consequences; no changes to other evidence puzzles |
+| DV-P5 | Available nearby favours in City life (distance sorted outdoors), explicit resume-chapter and objective labels | Real optional session and visible adult equipment/progression pilot |
+
+`index.html` and `Dvor.html` regenerated locally via `python3 build.py`. The updated web entry point (`index.html`) is included in this PR. The 84 MiB standalone `Dvor.html` is not included because the Git push was not authenticated and uploading that large file via the connected service is impractical. **Before merging, run `python3 build.py` on the PR branch, commit the regenerated standalone, and verify both builds.** Use `index.html` for this pilot review. Offline checks: `node tests/polish.cjs` (twelve labels, wrong/correct marking, shared inspection state, touch ownership/release and existence of explicit acting cue IDs/recordings); `node tests/gait.cjs`. Both passed. Browser tests were attempted but Chromium's launcher points to a missing executable in this environment. No claim of visual, FPS, audio, full chapter or device sign-off.
+
+**Reviewer walkthrough:** open fresh chapter 1 on a real touch phone and desktop; test holding movement/look while a menu opens, a third touch, app-switch and return. Check that controls remain legible and the original attempts at the toll still work. Use the chapter 72 checkpoint: look at the shelf, mark a valid label, try a wrong label, switch between grid and enlarged inspection and finish exactly five valid labels; check both onward choices, reload and rewind. Compare elapsed time to the former grid. Watch 46, all negotiation routes in 82 and the supper in 98 with original voices; check curious or solemn cues in context. Compare matched early/middle/late courtyard, kitchen and market shots, including returning to an early save. Open City life outside and resume the same objective. Run `tests/chapter1.py`, `tests/touch.py`, `tests/later.py` (72, 82, 98), `tests/act5.py` (46), `tests/story.py` and the relevant location/favour suites before acceptance. Revert individual pilots if players find them worse; keep the remaining roadmap independently reviewable.

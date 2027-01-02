@@ -121,7 +121,7 @@ function frame_(now){
  }
  clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();attend(dt);if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt);rainFrame(dt)}else if(stage.on)stageStop()
- askers(dt);tradersFrame(dt);neighbours(dt);picturesNow()
+ askers(dt);tradersFrame(dt);neighbours(dt);picturesNow();yardMood()
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
@@ -194,8 +194,11 @@ let looking=null,walking=null
 const pad=$('#pad'),nub=pad.firstElementChild
 canvas.onpointerdown=e=>{
  if(film)return filmKey('tap')
+ // A third finger must not steal the active look or move pointer.
+ const move=e.pointerType==='touch'&&e.clientX<innerWidth*.45&&!walking;
+ if((!move&&looking)||(e.pointerType==='mouse'&&e.button!==0))return
  canvas.setPointerCapture(e.pointerId)
- if(e.pointerType==='touch'&&e.clientX<innerWidth*.45&&!walking){walking={id:e.pointerId,x:e.clientX,y:e.clientY};stick.on=true;stick.x=stick.y=0;pad.style.left=e.clientX+'px';pad.style.top=e.clientY+'px';pad.classList.add('held')}
+ if(move){walking={id:e.pointerId,x:e.clientX,y:e.clientY};stick.on=true;stick.x=stick.y=0;pad.style.left=e.clientX+'px';pad.style.top=e.clientY+'px';pad.classList.add('held')}
  else looking={id:e.pointerId,x:e.clientX,y:e.clientY}
 }
 canvas.onpointermove=e=>{
@@ -209,7 +212,7 @@ function letGo(e){
  if(walking&&(!e||e.pointerId===walking.id)){walking=null;stick.on=false;stick.x=stick.y=0;pad.classList.remove('held');pad.style.left=pad.style.top=nub.style.transform=''}
  if(looking&&(!e||e.pointerId===looking.id))looking=null
 }
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=letGo;addEventListener('blur',()=>letGo())
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=letGo;addEventListener('blur',()=>letGo());document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};letGo()}})
 sayBox.onclick=e=>{if(e.target===sayBox||!e.target.closest('button'))filmKey('tap')}
 window.addEventListener('pagehide',()=>{if(window.started)save()})
 async function boot(){

@@ -20,6 +20,8 @@ function letGoOf(root){
 let visits=0
 function tidyRooms(keep=mobileGraphics?2:4){for(let [n,R] of Object.entries(built).filter(q=>q[1]!==stageRoom).sort((a,b)=>b[1].used-a[1].used).slice(keep)){letGoOf(R.g);R.g.parent?.remove(R.g);delete built[n]}}
 function enterRoom(name,o={}){
+ // Keep the same layout and objects, but don't reuse the early room's materials on a later visit.
+ if(name==='kitchen'&&state.chapter>=40)name+=state.chapter>=80?' worn':' older'
  let R=built[name]??=ROOMS[name.split(' ')[0]](name);leaveRoom();stageRoom=R;R.used=++visits;innards.visible=R.g.visible=true;city.visible=false;innards.add(stage.g);stage.inn=group(innards,archX+INN[0],0,archZ+INN[1])
  let n=o.night??R.night;roomLights.visible=true;roomLights.children.forEach((l,i)=>{let [x,y,z,c,k,far]=R.lamps[i];l.position.set(archX+INN[0]+x,y,archZ+INN[1]+z);l.color.setHex(c);l.intensity=k*(n?1.25:.8);l.distance=far})
  sun.color.setHex(n?0x8fa6d8:0xfff0d8);sun.intensity=n?.10:.46;sky.color.setHex(n?0x9fb0d0:0xfffaf0);sky.groundColor.setHex(n?0x5a5048:0xb9a78c);sky.intensity=n?R.glow||.34:.66;scene.fog.density=0;scene.background.setHex(n?0x10141c:0x2a2723)
