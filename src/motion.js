@@ -109,8 +109,8 @@ function frame(now){
  updateSound(0);if(mini){mini.t=.5+.48*Math.sin(now*.003+mini.offset);$('#needle').style.left=(mini.t*100)+'%'}
  requestAnimationFrame(frame);return
  }
- clock+=dt;if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
- if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt)}else if(stage.on)stageStop()
+ clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
+ if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt);rainFrame(dt)}else if(stage.on)stageStop()
  askers(dt);tradersFrame(dt)
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))

@@ -17,13 +17,6 @@ function suit(playing=false){dress(ourKit()||(playing?'own':''));pinOn(actor)}
 // Into a room, whether you've just walked in or the game's just been opened
 function inRoom(name,x,z,a,o={}){startAt(MUMDOOR[0]-1.8,MUMDOOR[1]+.4,PI/2,!!o.night);enterRoom(name,o);stand(...inn(x,z),a);suit(true)}
 const item=(x,y,z)=>group(stage.inn,x,y,z)
-// ---- Rain, in lines round the camera
-let wet=null
-function raining(on){
- if(wet){wet.parent?.remove(wet);wet=null}if(!on)return;let n=mobileGraphics?420:900,a=new Float32Array(n*6),r=seeded(8);for(let i=0;i<n;i++){let x=r()*22-11,y=r()*11,z=r()*22-11;a.set([x,y,z,x+.03,y-.42,z+.02],i*6)}
- let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));wet=new T.LineSegments(g,new T.LineBasicMaterial({color:0xb9c6d8,transparent:true,opacity:.34,depthWrite:false}));wet.frustumCulled=false;stage.g.add(wet)
- let b=wet;b.onBeforeRender=()=>{};b.fall=dt=>{let y=b.fell=((b.fell||0)+dt*9.5)%11,p=g.attributes.position;b.position.set(Math.round(camera.position.x),camera.position.y-5.5,Math.round(camera.position.z));for(let i=0;i<n;i++){let Y=((a[i*6+1]-y)%11+11)%11;p.array[i*6+1]=Y;p.array[i*6+4]=Y-.42}p.needsUpdate=true};b.base=a.slice();a=b.base
-}
 // ---- Somebody with a torch, going round. Don't let him see you
 function endSneak(){if(!sneaking)return;sneaking=null;eyes(0);stage.say=''}
 let sneaking=null
@@ -153,7 +146,7 @@ function schoolDoor(){
 function inTheRain(){dusk(true);raining(true);let [x,z]=schoolDoor(),A=mate('anya',1,11,x-3.2,z-5.0,.3),M=mate('misha',2,11,x-4.3,z-4.2,.6);for(let i=0;i<3;i++)bringCar(['shestisoty','omega','golf'][i],null,x+9+i*3.4,z-7.5,.12+PI*(i%2));return [x,z,A,M]}
 const MEN=()=>{let S=stageRoom.g.seats,sit={down:.47,back:.03,lean:.14,knees:.26,feet:.26};return [['one',13,46],['two',9,41]].map(([k,id,age],i)=>bring(k,id,age,...inn(S[i][0],S[i][1]),S[i][2],{move:true,stare:S[i][2],squat:sit,arms:KNEES}))}
 SCENES[16]=[async()=>{
- dusk(true);startAt(SCHOOLDOOR-9,98,.5,true);suit();let [x,z,A,M]=inTheRain();stage.tick=dt=>wet?.fall(dt);await errand(x-3.0,z-6.5,'Meet Anya and Misha by the school',{r:2.6});filmStart();stand(x-3.3,z-6.9,towards(x-3.3,z-6.9,x-3.7,z-4.8));A.stare=M.stare=[x,z];film.shot=shotFrom(high(x-7.6,1.5,z-8.3),high(x-7.0,1.5,z-8.2),high(x-.5,1.5,z-.5),6);await pause(1.5)
+ dusk(true);startAt(SCHOOLDOOR-9,98,.5,true);suit();let [x,z,A,M]=inTheRain();await errand(x-3.0,z-6.5,'Meet Anya and Misha by the school',{r:2.6});filmStart();stand(x-3.3,z-6.9,towards(x-3.3,z-6.9,x-3.7,z-4.8));A.stare=M.stare=[x,z];film.shot=shotFrom(high(x-7.6,1.5,z-8.3),high(x-7.0,1.5,z-8.2),high(x-.5,1.5,z-.5),6);await pause(1.5)
  A.stare=M.stare='me';await say(A,'c16_1',{shot:shotOn(A,.4,1.35)});await say(M,'c16_2',{shot:shotOn(M,-.4,1.3)});A.stare=M;await say(A,'c16_3',{shot:shotOn(A,-.4,1.25)});A.stare='me';await say(actor,'c16_4',{shot:shotOn(actor,-.4,1.3)});filmEnd();await errand(x,z-1.5,'Try the side door',{use:'Slip inside',r:2});filmStart();dark(true);sound('car',.4);await pause(.7)
 },async()=>{
  dusk(true);let fresh=stage.fresh;raining(false);startAt(SCHOOLDOOR,106,0,true);suit();enterRoom('hall',{night:true});let [x0,z0]=inn(6.2,11.6);stand(x0,z0,PI);film&&filmEnd();dark(false);let [L1,L2]=MEN();bring('lookout',11,24,...inn(.5,3.3),0,{move:true,stare:null});stage.far=5.4;pitch=.36
@@ -163,7 +156,7 @@ SCENES[16]=[async()=>{
  await say(L1,'c16_7',{shot:shotFrom(up(tx+.1,1.25,tz+1.9),up(tx-.1,1.2,tz+1.8),up(tx-1.3,.95,tz),5)});await say(L2,'c16_8',{shot:shotFrom(up(tx-.3,1.25,tz+1.9),up(tx-.1,1.2,tz+1.8),up(tx+1.3,.95,tz+.1),5)});await say(L1,'c16_9',{shot:shotOn(L1,.35,1.05)});film.shot=shotFrom(up(tx+.35,1.5,tz+.55),up(tx+.2,1.35,tz+.45),up(tx-.1,.77,tz+.1),4);sound('paper');await pause(1.6);await say(L2,'c16_10',{shot:shotOn(L2,-.35,1.1)})
  G.visible=true;G.stare=null;let dimly=shotFrom(up(tx+1.9,1.45,tz+1.3),up(tx+1.7,1.42,tz+1.1),up(tx-.9,1.35,tz-1.3),6);film.shot=dimly;L1.stare=L2.stare=null;let in_=walk(G,[[...inn(tx-.75,tz-1.15)]],.9);await pause(1.2);await say(G,'c16_11');await in_;G.stare=.35;film.shot=shotOn(G,.3,1.25);await pause(.9);await say(L2,'c16_12',{shot:shotOn(L2,.35,1.15)});await say(G,'c16_13',{shot:shotOn(G,-.22,.98)});film.shot=shotFrom(up(-1.75,1.30,-2.75),up(-1.85,1.27,-2.60),up(-2.2,.92,-1.45),4);await pause(1.9);actor.squat=actor.arms=null;dark(true);await pause(.9);stage.far=0
 },async()=>{
- if(stageRoom)leaveRoom();dusk(true);for(let k of Object.keys(stage.who))sendOff(k);startAt(SCHOOLDOOR-3,104,2,true);if(!stage.fresh)outside(...spot(SCHOOLDOOR-3,104),0);suit();let [x,z,A,M]=inTheRain();stage.tick=dt=>wet?.fall(dt);filmStart();stand(x-3.3,z-6.9,towards(x-3.3,z-6.9,x-3.7,z-4.8));A.stare=M.stare='me';film.shot=shotFrom(high(x-7.2,1.5,z-6.6),high(x-6.9,1.45,z-6.5),high(x-3.6,1.1,z-5.3),7);dark(false);await pause(.5)
+ if(stageRoom)leaveRoom();dusk(true);for(let k of Object.keys(stage.who))sendOff(k);startAt(SCHOOLDOOR-3,104,2,true);if(!stage.fresh)outside(...spot(SCHOOLDOOR-3,104),0);suit();let [x,z,A,M]=inTheRain();filmStart();stand(x-3.3,z-6.9,towards(x-3.3,z-6.9,x-3.7,z-4.8));A.stare=M.stare='me';film.shot=shotFrom(high(x-7.2,1.5,z-6.6),high(x-6.9,1.45,z-6.5),high(x-3.6,1.1,z-5.3),7);dark(false);await pause(.5)
  await say(A,'c16_14',{shot:shotOn(A,.4,1.25)});let j=await reply(['Tell them what you heard','Say it was nothing']);if(!j){await say(actor,'c16_15',{shot:shotOn(actor,-.35,1.2)});film.shot=shotOn(A,-.3,1.1);await pause(1.1);await say(M,'c16_16',{shot:shotOn(M,.35,1.15)})}else{await say(actor,'c16_17',{shot:shotOn(actor,-.35,1.2)});film.shot=shotOn(M,.35,1.2);await pause(.8);await say(A,'c16_18',{shot:shotOn(A,-.3,1.1)})}
  film.shot=shotFrom(high(x-6,1.6,z-8.8),high(x-6.6,1.8,z-9.9),high(x-.8,1.3,z-.6),6);await pause(2.2);raining(false);chapterOver(j)
 }]

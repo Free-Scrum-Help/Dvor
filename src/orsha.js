@@ -69,6 +69,8 @@ function season(){
  scene.background.setHex(night?0x596b90:0xc2d8e5);scene.fog.color.copy(scene.background);scene.fog.density=night?.0041:.0036
  for(let i=0;i<6;i++)mats[i].emissiveIntensity=night?1:.03;for(let i of Object.values(wallMat)){mats[i].emissiveIntensity=night?.9:0;mats[i].emissive.set(0xff9d45)}
  // The middle of the night: no sun to speak of, and the lamps and windows are all there is
- if(deep){sun.color.setHex(0x8ea4d6);sun.intensity=.20;sky.color.setHex(0x7f92c0);sky.groundColor.setHex(0x3a3a4a);sky.intensity=.42;scene.background.setHex(0x0d1424);scene.fog.color.copy(scene.background);scene.fog.density=.010}
+ if(deep){let k=stage.night===true?1:1.9;sun.color.setHex(0x8ea4d6);sun.intensity=.20*k;sky.color.setHex(k>1?0xa6b0d0:0x7f92c0);sky.groundColor.setHex(k>1?0x6a6258:0x3a3a4a);sky.intensity=.42*k;scene.background.setHex(0x0d1424);scene.fog.color.copy(scene.background);scene.fog.density=.010}
+ // Raining: no sun, and everything the same grey
+ if(stage.wet){sun.intensity*=.42;sun.color.setHex(0xd6dde4);sky.color.setHex(0xc9d2da);sky.groundColor.setHex(0x8b8d8c);sky.intensity*=.98;scene.background.setHex(night?0x4a5668:0x9aa6b0);scene.fog.color.copy(scene.background);scene.fog.density=.0085}
  renderer.shadowMap.needsUpdate=true
 }

@@ -51,56 +51,56 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 17 05 Shift supper|Seventy-three suppers, and one of them’s for an office on Lenin Street.|Lay two places|Turn the napkin over|Leave it where it is
 17 01 In writing|Lera wants it in writing, before anybody goes anywhere.|Read it, and sign it|Your name goes first|Alphabetical order
 17 01 The last schoolbag|The exams are over, the train’s at six, and Mum’s got a key in her hand.|Open the tin|Ask where he is|Ask who knew
-19 55 Left luggage|A counter at Orsha Central is vacant. An overnight courier wants it all.|Measure the counter|Reserve a local shelf|Lease every shelf
-19 54 Brown paper|A parcel tears in the queue. Its owner needs a replacement today.|Wrap the parcel|Cover the loss|Offer store credit
-19 51 The queue|Commuters have seven minutes between connections.|Time the collection line|Open a help desk|Install an express lane
-19 52 A second bell|The counter bell is inaudible from the stockroom.|Repair the relay|Add a visual alert|Move staff to the front
-19 50 No fixed address|A travelling musician cannot receive mail at home.|Check the spare pigeonholes|Create a hold service|Require a subscription
-19 53 Founders’ night|Nobody agrees who owns the original ticket design.|Find the first carbon copy|Credit Lera|Register the company mark
-19 55 Last train|A delayed arrival means another hour of wages.|Check the departure board|Pay the extra hour|Redirect to morning pickup
-19 24 Supplier terms|Your first supplier wants money before the weekend rush.|Reconcile the invoice|Agree staged payments|Demand a bulk discount
-19 21 A name over the door|The first permanent sign has room for only two words.|Approve the lettering|Use the courtyard name|Use your surname
-19 55 Closing balance|The first profitable month leaves a difficult choice.|Close the cash drawer|Issue staff bonuses|Fund a new branch
-22 65 Twelve keys|A landlord wants one key for every collection point.|Label the key rack|Give leads their own keys|Centralise access
-22 64 Wrong floor|Packages keep returning from identical tower entrances.|Match the block numbers|Add photo-free route notes|Restrict delivery zones
-22 61 Lunch rush|The new counter fills with pastry orders at noon.|Arrange a pickup shelf|Share space with the baker|Charge a listing fee
-22 62 Cold chain|A refrigerated box loses its seal on the first trial.|Test the replacement seal|Publish the test results|Rerun the trial privately
-22 63 Day release|Dasha requests paid training for new supervisors.|Prepare the course list|Fund every place|Select the top three
-22 60 The spare room|Mum is still storing old paperwork in her flat.|Sort the archive|Rent proper storage|Digitise it yourself
-22 75 Across town|A rival offers overflow capacity during a renovation.|Read the draft agreement|Exchange capacity|Buy a priority slot
-22 74 Rain check|Water gets into a collection locker during a storm.|Inspect the damaged stock|Replace every order|Ask suppliers to share costs
-22 72 Spare parts|Kirill can repair the old lockers locally.|Check the prototype hinge|Back his workshop|Order standard units
-22 65 The twelfth door|All twelve branches open. One has no step-free entrance.|Review the access plan|Delay the ceremony|Move opening day elsewhere
-25 75 Pink slips|A rival chain is closing. Its workers know every customer.|Read the handover notes|Buy the chain with staff|Buy the equipment
-25 74 Shelf life|A former competitor has three weeks of unusable packaging.|Inspect the old labels|Pay for relabelling|Recycle the lot
-25 73 Ten interviews|Two shops now share one manager’s position.|Compare the shift rosters|Create a job share|Choose one manager
-25 71 The quiet table|A supplier offers private terms over lunch.|Review the price list|Invite both teams|Negotiate alone
-25 72 Out of service|A row of lockers fails on payday.|Trace the faulty board|Open a staffed desk|Offer next-day refunds
-25 70 The old address|Anya receives a rent increase near the new depot.|Check the lease map|Offer relocation support|Renegotiate the depot
-25 85 South bank|A small warehouse by the park becomes available.|Review the site plan|Keep the public path|Maximise storage
-25 84 Bottleneck|The new warehouse cannot take two arrivals at once.|Arrange the unloading slots|Reserve time for small shops|Sell priority windows
-25 81 Early breakfast|Night workers have no place to eat after closing.|Test a breakfast shift|Subsidise meals|Lease to a franchise
-25 75 One company|The original brand is about to disappear in the merger.|Check the new stationery|Keep both names|Launch one identity
-29 83 Phones off|The founders meet by the Dnieper to discuss outside money.|Collect the voting cards|Give founders a veto|Keep the casting vote
-29 85 A seat at the table|A fund will pay for refrigeration across Orsha.|Evaluate the term sheet|Choose patient capital|Take the largest cheque
-29 82 The first thaw|A sensor fails during the first warm weekend.|Review the temperature log|Recall the affected batch|Hold orders for inspection
-29 84 Independent stock|Small vendors want access to the new cold stores.|Calculate free capacity|Offer shared storage|Set a minimum volume
-29 81 The witness|Lera still has the founding pledge from school.|Read the kitchen copy|Honour its spirit|Follow the signed terms
-29 80 A familiar key|Viktor retires. The old recreation room may close.|Check the repair estimate|Fund a community lease|Move the club indoors elsewhere
-31 95 Distribution rights|Three suppliers want a single citywide agreement.|Compare their coverage|Keep a second supplier|Sign the sole contract
-31 94 The last independent|One family shop refuses the new ordering system.|Test a paper order|Maintain a manual desk|Offer a transition grant
-31 92 A machine that lasts|Kirill presents a repairable locker with a ten-year plan.|Inspect the service hatch|Open the parts catalogue|License repairs
-31 93 New money|A business club invites you to speak about the first trolley.|Prepare the exhibit|Bring the founders|Make it a solo speech
-33 95 The empty seat|An independent retailer arrives without an invitation.|Set out board papers|Pull up your chair|Sign before the vote
-33 91 A private view|A developer wants to combine your warehouses with its land bank.|Compare the valuations|Commission an independent review|Agree a fast deal
-33 90 Above the city|Your new apartment looks down on a former collection point.|Unpack the old ticket jar|Invite the old team|Host the new investors
-34 105 The holding company|Your new group now controls land, storage and retail distribution.|Examine the ownership chart|Separate the divisions|Consolidate control
-34 104 The closed shutters|Three local counters are absent from the redevelopment plan.|Count the remaining stalls|Offer protected leases|Build a flagship store
-35 101 Old friends|Anya brings a petition signed by people from your first block.|Read the signatures|Hear the residents|Meet the architect first
-35 102 A scale model|A red line crosses the Cheryomushki courtyard where you grew up.|Align the model buildings|Keep pedestrian access|Approve a gate
-36 05 Right of way|The final land purchase includes your childhood shortcut.|Inspect the boundary drawing|Guarantee public passage|Retain private control
-36 03 One last game|Misha has painted two goals on the old wall. The builders arrive tomorrow.|Find the original football|Keep the pitch|Offer a replacement pitch
-36 00 Eleven minutes again|A child waits at the arch. “Are you the one who decides who gets through?”|Take out your first ticket|Give residents the vote|Keep the final say"""
+19 55 Left luggage|You didn’t catch the train. There’s an empty counter on platform one.|Match up the tickets|Ask to open it|Leave it where it is
+19 55 Brown paper|Eleven parcels from the same man, and every label says books.|Weigh them|Wrap it up, and send it|Keep it on the shelf
+19 55 The queue|There are seven minutes between trains, and they all want their bags now.|Find the right bag for everybody|Ask his name|Next, please
+19 55 A second bell|The suitcase from 1996 has got two locks, and you’ve got a key that never fitted anything.|Open it|Show Mum|Don’t tell her
+19 55 No fixed address|Somebody who lives on the trains knows who you’re looking for.|Play along with him|Ask his name|Say who you think he is
+19 01 Founders’ night|The railway wants to know who owns the idea, and there’s only room for one name.|Cut the cake|It’s yours|It’s everybody’s
+19 55 Last train|It’s Thursday, and the Moscow train’s late.|Mend the board, and wait|Wait|Go home
+19 55 Thursday, eleven minutes|He’s got off. You can’t ask him everything.|Ask him what you can|Take the envelope|Give it back
+19 55 A name over the door|There’s room for one word, and somebody has to choose it.|Hang it straight|Dvor: the yard|Sasha’s
+19 01 Closing balance|He’s told you his side, and she’s going to tell you hers.|Find what won’t go together|Believe her|Believe him
+21 65 Twelve keys|You’ve got twelve branches, and a man from the bank’s coming at three.|Find out whose key’s whose|One each|I’ll keep them
+21 65 Wrong floor|Parcels are going missing, and nobody’s broken in.|Check the lock against the book|Change the locks|Put it back, and wait
+21 62 Lunch rush|The price of everything’s going up while you’re reading it.|Turn the money into something else|Our people|The bank
+21 65 Cold chain|They all want paying in dollars, and you haven’t got any.|Find out what they really need|Ask how much|Say no
+21 65 Day release|Three of them have to go by Friday.|Talk to all six|Ask her to stay|Let her go
+21 65 No broken locks|It’s four in the morning, and number four’s empty.|Get to number twelve first|Ring the police|Find out myself
+21 65 Three alibis|Three people had keys, and you’ve known them all since school.|Catch the lie|Trust them|Take their keys
+21 01 Rain check|There’s no petrol, and it’s raining, and there are parcels to take round.|Keep them dry|Be angry|Promise to get it back
+21 72 Spare parts|Kirill’s built a locker. Your father’s heard about the doors.|Set the pins|Start again with Kirill|Take Dad’s money
+21 62 The twelfth door|The whole market owes you money, and it doesn’t know it yet.|Go and collect it|Tear the page out|Hold out your hand
+25 62 Pink slips|Gleb’s got eleven shops, and there’s nobody in them.|Count the bags|Ask her to come over|Ask her to stay there
+25 74 Shelf life|There’s a cellar full of things that should have been thrown away in March.|Find the false dates|Send them to the inspectors|Put them in my safe
+25 65 Ten interviews|There are five jobs and ten people, and then there’s Kirill.|Put them where they’ll stay|Ask him again|Ask what he wants
+25 71 The quiet table|Gleb wants to have lunch. He’s ordered the soup.|Let him talk|Say you’re sorry|Ask why he’s telling you now
+25 65 Out of service|It’s payday, and every machine in the company’s stopped.|Follow the wires|Pay them by hand|Send them home till Monday
+25 01 The old address|Anya’s back, and somebody’s doubled her rent.|Find out who owns it|Take it off her rent|Take it off everybody’s
+25 85 South bank|There’s room for something big by the river. It only needs a signature.|Find the four pegs|Say you’ll bring one|Say you don’t carry those
+25 65 Bottleneck|You’ve got forty-one per cent, and he’s got forty-two.|Ring three people|Keep the ruble|Give it back
+25 71 Early breakfast|It’s his office, and his desk, and supper for one.|Name a number|Tell him who|Tell him to finish school
+25 65 One company|There’s a page in Gleb’s books about twelve doors.|Find the name on every page|Forgive them|Cut them off
+29 85 Phones off|Five of you, by the Dnieper, and there’s somebody who wants to buy a third of it.|Beat seven|Put the white one in|Put the black one in
+29 65 A seat at the table|The fund will pay for everything. They’ve sent a lawyer, and they haven’t sent a name.|Cross out three|Sign it|Ask to meet them
+29 82 The first thaw|The fridges failed, and it’s all gone out. They open at six.|Find all seven|Sign it|Write my own
+29 84 Independent stock|Nina and the others want two shelves, between the nine of them.|Read page nine|Tell her no|Tell her to come at night
+29 65 The witness|Lera’s found the other half of the promise.|Put it back together|Ask what would make her stay|Ask what she’ll do
+29 01 A familiar key|Viktor’s ill, and he won’t leave his cupboard. He wants the box from 1996.|Find 1996|Sit with him|Go and ask Mum
+31 65 Distribution rights|A hundred and eleven shops, and one piece of paper.|Check them|Go and see him|Send Misha
+31 01 The last independent|Everybody’s signed it except Pasha.|Make him an offer|Tell him to keep it|Tell him whose building it is
+31 72 A machine that lasts|The fund’s got a cheaper locker. Kirill’s has been on platform one for eight years.|Wear them out|He stays|Let him go
+31 93 New money|Two hundred people want to hear about the trolley.|Tell them|Ask how long|Go home
+33 65 The empty seat|Six people won’t sit where they’re put, and your father’s coming to his first meeting.|Put everybody somewhere|Ask her to sit down|Ask who told her
+33 91 A private view|Your father’s got something under glass. It’s Orsha.|Find what’s missing|Say there won’t be a road|Ask how wide it is
+34 90 Above the city|It’s the nineteenth floor, and there’s nothing in it yet.|Ring some people|Ask him to stay|Thank him
+34 65 The holding company|It’s only the two of you now, and you’ve got his notebook.|Look it up|Keep the notebook|Give it back to him
+35 64 Last train out|The same platform. It still stops for eleven minutes.|Say what you want to say|Goodbye, Dad|Mind the step
+35 01 Old friends|Anya wants you to read something, and she wants you to start with the front.|Turn it over|Say you’ll think about it|Say it’s too late
+36 91 A scale model|They’ve taken the glass off, and there’s one thing left in the way.|Push it|Leave it on the floor|Put it in your pocket
+36 05 Right of way|Supper’s at Mum’s. The builders are coming on Friday.|Get the knot out|Ring for the neighbours|Go the long way round
+36 03 One last game|It’s midnight, and somebody’s on the pitch already.|Bring the ball|Ask them to stay|Tell them to go home
+36 00 Eleven minutes again|There’s a little girl in the way. She’s tied a washing line across the arch.|Get out of the car|Let go of it|Hold on to it"""
 # Source and destination room types, title, request, payoff
 side="""01 Two sugars|Take Grandma’s recipe to the cook|The tea now comes with her biscuits.
 23 The silent whistle|Repair the coach’s whistle and return it|Practice starts on time again.

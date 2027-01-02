@@ -48,12 +48,12 @@ async function loadSurfaces(){
  photoPanel(houseVariants[1],'orsha_facades',2,1,'#88603c16')
  photoPanel(houseVariants[2],'orsha_facades',1,0,'#e4d7b01c')
  photoPanel(styleIds.public,'orsha_facades',1,1)
- const atmosphere=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{dusk:{value:1}},
+ const atmosphere=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{dusk:{value:1},wet:{value:0}},
  vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
- fragmentShader:`varying vec3 dir; uniform float dusk;
+ fragmentShader:`varying vec3 dir; uniform float dusk; uniform float wet;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
- void main(){vec3 d=normalize(dir);float h=max(d.y,0.);vec3 horizon=mix(vec3(.76,.80,.83),vec3(.56,.58,.64),dusk), zenith=mix(vec3(.26,.49,.70),vec3(.12,.22,.40),dusk);vec3 col=mix(horizon,zenith,pow(h,.52));float sun=pow(max(dot(d,normalize(vec3(.74,.14,-.65))),0.),11.);col=mix(col,mix(vec3(1.,.88,.67),vec3(.97,.60,.32),dusk),sun*.75);vec2 uv=d.xz/(h+.18)*2.6;float f=noise(uv)*.52+noise(uv*2.1)*.26+noise(uv*4.5)*.13+noise(uv*8.8)*.065;float cloud=smoothstep(.53,.74,f)*smoothstep(.03,.26,h)*.71;col=mix(col,mix(vec3(.88,.91,.94),vec3(.88,.72,.66),dusk),cloud);gl_FragColor=vec4(col,1.);}`})
+ void main(){vec3 d=normalize(dir);float h=max(d.y,0.);vec3 horizon=mix(vec3(.76,.80,.83),vec3(.56,.58,.64),dusk), zenith=mix(vec3(.26,.49,.70),vec3(.12,.22,.40),dusk);vec3 col=mix(horizon,zenith,pow(h,.52));float sun=pow(max(dot(d,normalize(vec3(.74,.14,-.65))),0.),11.);col=mix(col,mix(vec3(1.,.88,.67),vec3(.97,.60,.32),dusk),sun*.75);vec2 uv=d.xz/(h+.18)*2.6;float f=noise(uv)*.52+noise(uv*2.1)*.26+noise(uv*4.5)*.13+noise(uv*8.8)*.065;float cloud=smoothstep(.53,.74,f)*smoothstep(.03,.26,h)*.71;col=mix(col,mix(vec3(.88,.91,.94),vec3(.88,.72,.66),dusk),cloud);col=mix(col,mix(vec3(.60,.65,.69),vec3(.30,.35,.43),dusk)*(.93+.18*f),wet);gl_FragColor=vec4(col,1.);}`})
  skyDome=shape(city,new T.SphereGeometry(423,52,26),atmosphere,0,0,0,1,1,1)
  skyDome.renderOrder=-5;skyDome.rotation.y=-1.2
  let water=texture(256,256,c=>{let r=seeded(592);c.fillStyle='#597e91';c.fillRect(0,0,256,256)
@@ -130,7 +130,7 @@ function landscape(wanted,x,z){
 }
 function outsideLife(t,dt){
  if(indoors>=0)return
- skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0
+ skyDome.position.set(px,terrainY(px,pz)-19,pz);skyDome.material.uniforms.dusk.value=state.evening?1:0;skyDome.material.uniforms.wet.value=stage.wet?1:0
  driveTraffic(dt)
 }
 function furnishRoom(v){
