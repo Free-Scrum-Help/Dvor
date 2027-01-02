@@ -32,7 +32,9 @@ ROOMS.depot=()=>{
  // One lamp on a long wire, which moves when a door's just been shut
  let P_=g.swing=group(g,.2,h,-1.0);tube(P_,'#22282a',0,-.45,0,.007,.9);shape(P_,new T.CylinderGeometry(.05,.24,.18,24,1,true),new T.MeshStandardMaterial({color:0x2f5a48,side:T.DoubleSide,roughness:.45}),0,-.94,0,1,1,1);ovalS(P_,stuff.bulb,0,-.99,0,.045,.055,.045);g.sway=(k,t)=>{P_.rotation.z=k*Math.sin(t*2.6);P_.rotation.x=k*.3*Math.sin(t*2.6+.8)}
  for(let x of [-3.2,3.4]){let q=group(g,x,h-.06,1.6);put(q,'#e9e9e2',0,0,0,1.3,.07,.20);box(q,stuff.tubeLight??=new T.MeshBasicMaterial({color:0xfdfdf2}),0,-.05,0,1.22,.03,.05).castShadow=false}
- g.empty=(on=true)=>{g.goods.visible=!on;g.leavings.visible=on}
+ g.empty=(on=true)=>{g.goods.visible=!on;g.leavings.visible=on;for(let q of g.goods.children)q.visible=true}
+ // All but one shelf of it
+ g.shelf=()=>{g.goods.visible=true;g.goods.children.forEach((q,i)=>q.visible=i===1)}
  return {g,w,d,h,y:0,solids,panes:[pane],lamps:[[.2,2.4,-1.0,0xffe3b4,1.0,10],[2.6,2.9,2.4,0xfff3dc,.62,9],[-3.2,2.9,1.8,0xfff3dc,.60,9]],sun:[-5,4,3],night:false,glow:.54}
 }
 // ---- Rain: a lot of short lines that follow the camera about, rings where it lands, and a grey sky

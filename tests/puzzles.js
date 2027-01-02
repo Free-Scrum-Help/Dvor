@@ -30,7 +30,7 @@ window.solveMore=async(k,wrong,nap,$$,slow)=>{const tap=(M,i)=>{let c=panel.quer
  if(k==='wires')for(let n=0;n<3;n++){let B=$$('.plug_'),w=unknotting.want;if(wrong){B[(w+1)%6].click();if(unknotting.want!==w)throw Error('took the wrong plug')}B[w].click();await nap(.1+slow)}
  if(k==='chain')for(let n=0;n<4;n++){let O=panel.querySelector('.owners'),r=+O.dataset.right;if(wrong){O.children[(r+1)%O.children.length].click();if(+panel.querySelector('.chain').children.length!==n)throw Error('took less than half')}O.children[r].click();await nap(.1+slow)}
  if(k==='shares'){let S=$$('.share_'),go=panel.querySelector('.hot');if(wrong){for(let i of [0,1,2])S[i].click();go.click();await nap(.1);if($('#bn').textContent.startsWith('51'))throw Error('that was not fifty-one');S[1].click();S[4].click()}else for(let i of [0,2,4]){S[i].click();await nap(slow)}go.click()}
- if(k==='offer'){if(paying)paying.v=wrong?300:2400;await nap(.1+slow);panel.querySelector('.hot').click()}
+ if(k==='offer'){if(paying)paying.v=wrong?3e6:24e6;await nap(.1+slow);panel.querySelector('.hot').click()}
  if(k==='pages'){let R=panel.querySelector('.who4'),B=[...R.children];if(wrong)B.find(b=>b.textContent==='Dasha').click();await nap(.1+slow);B.find(b=>b.textContent===R.dataset.right).click()}
  // Act 9
  if(k==='struck'){let W=$$('.term_');for(let i of wrong?[1,3,5]:[0,2,4]){W[i].click();await nap(.05+slow)}if(wrong){W[0].click();if(W[0].classList.contains('on'))throw Error('crossed out four')}panel.querySelector('.hot').click()}
