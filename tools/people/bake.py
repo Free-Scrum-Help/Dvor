@@ -12,7 +12,7 @@ from rb import *; from pack import *
 import cv2
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../people'); KRYSHA = os.environ.get('KRYSHA', '/home/claude/krysha')
-KIND = {'M': 'Adults/Male_Adult_', 'F': 'Adults/Female_Adult_', 'BM': 'Professions/Business_Male_', 'BF': 'Professions/Business_Female_', 'MC': 'Children/Male_Child_', 'FC': 'Children/Female_Child_'}
+KIND = {'SM': 'Professions/Sports_Male_', 'M': 'Adults/Male_Adult_', 'F': 'Adults/Female_Adult_', 'BM': 'Professions/Business_Male_', 'BF': 'Professions/Business_Female_', 'MC': 'Children/Male_Child_', 'FC': 'Children/Female_Child_'}
 path = lambda k: KIND[k[:-2]] + k[-2:]
 def tex(k, what):
     f = [x for x in sorted(glob.glob(f'{R}Avatars/{path(k)}/Textures/*_{what}.tga'), key=len) if 'm156' not in x]; return np.asarray(Image.open(f[0]).convert('RGBA' if what == 'opacity_color' else 'RGB')).astype(np.float32) / 255
@@ -122,6 +122,19 @@ def scarred(wear):
         c = wear(t) if wear else t.c; r = np.random.default_rng(6); n = c.shape[0]; a = cv2.resize(r.random((44, 44)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC); b = cv2.resize(r.random((150, 150)).astype(np.float32), (n, n), interpolation=cv2.INTER_CUBIC)
         hot = t.hand & (a * .7 + b * .3 > .46); pale = t.hand & (a * .6 + b * .4 < .33); c = blend(c, np.clip(c * np.array([1.06, .60, .56], np.float32) + np.array([.10, .02, .03], np.float32), 0, 1), soft(hot, 2.5) * .85); return blend(c, np.clip(c * .55 + np.array([.46, .36, .34], np.float32), 0, 1), soft(pale, 2.5) * .7)
     return f
+def digits(t, n, x0, y0, w, h, back):
+    """A number, sewn on the back or the chest"""
+    from PIL import ImageDraw, ImageFont; im = Image.new('L', (256, 256)); d = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 210); b = d.textbbox((0, 0), n, font=f); d.text((128 - (b[0]+b[2])/2, 128 - (b[1]+b[3])/2), n, 255, font=f); a = np.asarray(im).astype(np.float32) / 255
+    s = -1 if back else 1; u = (s * (t.x - x0) / w + .5) * 255; v = ((y0 - t.y) / h + .5) * 255; m = cv2.remap(a, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderValue=0); return m * t.hit * ((t.z < 0) if back else (t.z > 0)) * (t.ax < .2)
+def jersey(col, trim, n, legs='#1B1E24'):
+    """A hockey shirt: shoulders and bands in another colour, a number on the back, and the arch or a star on the front"""
+    def f(t):
+        c = plain(col, legs, '#15161A', keep=.35)(t); hip = t.at['Pelvis'][1]; top = t.hit & (t.y > hip + .02) & ~t.hand & ~t.skin; band = top & ((t.y > hip + .07) & (t.y < hip + .115) & (t.ax < .24) | (t.ax > .50) & (t.ax < .545)); yoke = top & (t.y > t.at['L UpperArm'][1] - .035) & (t.ax < .30)
+        k = lum(t.c); k = np.clip(k / max(float(np.median(k[top])), 1e-3), .5, 1.6)[..., None] ** .35; c = blend(c, np.clip(k * C(trim), 0, 1), soft(band | yoke, 1.5)); c = blend(c, np.clip(k * C(trim), 0, 1), digits(t, n, 0, hip + .31, .30, .30, True))
+        if col == '#1F4F9A': x = t.x; y = t.y - (hip + .30); m = (t.z > 0) & t.hit & (t.ax < .2) & ((np.abs(np.abs(x) - .055) < .014) & (y > -.085) & (y < .03) | (np.abs(np.hypot(x, y - .025) - .055) < .014) & (y > .02) | (np.abs(y - .105) < .011) & (np.abs(x) < .09)); c = blend(c, np.clip(k * C(trim), 0, 1), soft(m, 2))
+        else: c = blend(c, np.clip(k * C(trim), 0, 1), digits(t, n, 0, hip + .31, .22, .22, False))
+        return c
+    return f
 # who: body, head, clothes, then: hair, the face, how sharp the pictures are
 WHO = dict(
     sasha_kid=dict(body='MC01', head='MC01', wear=plain('#8F3A26', None, '#4A4C50', logo=boyprint, y=.52, only=blue), big=1),
@@ -156,6 +169,21 @@ WHO = dict(
     police=dict(body='M08', head='M08', wear=plain('#55677A', '#2A323C', '#1B1D20', only=lambda t: ~((t.q[..., 0] < 45) & (t.q[..., 1] > .15)))),
     kirill_burnt=dict(body='M10', head='M11', wear=scarred(tracksuit('#1E283E')), big=1),
     kirill_work=dict(body='M10', head='M11', wear=scarred(workcoat('#35506B', '#2B4056', '#1E1C1A')), big=1),
+    coach=dict(own=1, body='M17', head='BM02', wear=plain('#33424E', '#23272B', '#D9D6CC', keep=.7), hair='#8A8378', old=.75, wide=1.6, big=1),
+    mytnik_suit=dict(body='BM03', head='M08', wear=plain('#2A2D35', '#2A2D35', '#121212', keep=.55, only=lambda t: (t.L < .42)), big=1),
+    scout=dict(body='M14', head='BM07', wear=plain('#4A4F47', '#2B2C2E')),
+    photographer=dict(body='M09', head='M09', wear=None),
+    dasha_teen=dict(own=1, body='F13', head='F13', wear=plain('#6B4A86', y=.80, only=lambda t: (t.q[..., 1] < .2) & (t.L < .75)), hair='#8A5630', big=1),
+    busker=dict(own=1, body='M14', head='M14', wear=plain('#4E3E2E', '#35322C'), hair='#8E8A84', old=1.1, big=1),
+    newboy=dict(body='M20', head='SM04', wear=plain('#6F2F2B', '#2A3038')),
+    ice_sasha=dict(body='M20', head='M01', wear=jersey('#1F4F9A', '#EDEAE0', '17'), wide=2.2, big=1),
+    ice_misha=dict(body='M20', head='M06', wear=jersey('#1F4F9A', '#EDEAE0', '8'), wide=2.2),
+    ice_new=dict(body='M20', head='SM04', wear=jersey('#1F4F9A', '#EDEAE0', '21'), wide=2.2),
+    ice_mate=dict(body='M20', head='M11', wear=jersey('#1F4F9A', '#EDEAE0', '4'), wide=2.2),
+    ice_tolik=dict(body='M20', head='SM02', wear=jersey('#1F4F9A', '#EDEAE0', '1'), wide=2.6),
+    ice_red=dict(body='M20', head='M20', wear=jersey('#9A2A26', '#F0E3C0', '9'), wide=2.2),
+    ice_red2=dict(body='M20', head='M03', wear=jersey('#9A2A26', '#F0E3C0', '11'), wide=2.2),
+    ice_red3=dict(body='M20', head='M16', wear=jersey('#9A2A26', '#F0E3C0', '1'), wide=2.6),
     foreman=dict(body='BM04', head='BM04', wear=None, big=1),
     welder=dict(body='M08', head='M20', wear=plain('#35506B', '#2B4056', '#1E1C1A', only=lambda t: ~((t.q[..., 0] < 45) & (t.q[..., 1] > .15)))),
     welder2=dict(body='M14', head='M16', wear=plain('#3B566F', '#2C4157', '#1E1C1A')),
@@ -178,6 +206,7 @@ def crest(t, c, col='#F1EEE4'):
 KITS = dict(yard_MC01=lambda t: crest(t, plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t)), yard_FC01=lambda t: crest(t, girl('#2C6DB4', '#2C6DB4')(t)),
     plain_MC01=lambda t: plain('#2C6DB4', '#22303F', '#E6E2D8', logo=boyprint, y=.52, only=blue)(t), plain_FC01=lambda t: girl('#2C6DB4', '#2C6DB4')(t), yard_M10=lambda t: tracksuit('#2C6DB4')(t),
     work_M06=lambda t: plain('#35506B', '#2B4056', '#1E1C1A', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340)))(t),
+    late_M06=lambda t: plain('#4A5560', y=.76, only=lambda t: (t.q[..., 1] > .55) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 340)))(t), late_F01=lambda t: plain('#7E3B4C', only=lambda t: pinks(t))(t), late_M16=lambda t: plain('#3D6A60', logo=lambda t: (t.y > 1.05) & (t.y < 1.42) & (t.ax < .14) & (t.z > 0) & (t.q[..., 1] > .55))(t),
     older_MC01=lambda t: plain('#3E5A4C', '#3A3F47', '#3B3632', logo=boyprint, y=.52, only=blue)(t), olderb_MC01=lambda t: plain('#7A4A34', '#33415A', '#8A867C', logo=boyprint, y=.52, only=blue)(t), older_FC01=lambda t: girl('#3F5E86', '#3F5E86')(t))
 def movements():
     """Only the ones Dvor uses, out of Krysha's, which are Rocketbox's own recordings"""

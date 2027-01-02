@@ -35,11 +35,13 @@ const evenly=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace
 const skinLight=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {float edge_=1.-saturate(dot(geometry.normal,geometry.viewDir));vec3 soft_=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse+=soft_*vec3(.15,.075,.05)*(.45+.55*edge_);}`)};m.customProgramCacheKey=()=>'skin';return m}
 // 'misha_kid+yard' is Misha with a yard shirt on
-const wornBy=who=>{let [face,kit]=who.split('+');RECIPES[who]??={...RECIPES[face]};return [face,kit?kit+'_'+RECIPES[who].body.slice(2):face]}
+// Skating clothes are a different shape altogether, so 'misha+ice' is somebody else with Misha's face
+const ICED={sasha_teen:'ice_sasha',misha:'ice_misha',newboy:'ice_new'}
+const wornBy=who=>{let [face,kit]=who.split('+');if(kit==='ice'&&ICED[face]){RECIPES[who]??={...RECIPES[ICED[face]]};return [ICED[face],ICED[face]]}RECIPES[who]??={...RECIPES[face]};return [face,kit?kit+'_'+RECIPES[who].body.slice(2):face]}
 const outfitOf=who=>bodyMats[who]??=(async()=>{
  let [face,cloth]=wornBy(who);if(!peopleURLs[cloth+'-b'])cloth=face;let r=RECIPES[who],[body,head,bn,hn,bc,hc,hair]=await Promise.all([getShape(r.body),getShape(r.head),getPicture(r.body+'-n'),getPicture(r.bump||r.head+'-n'),getPicture(cloth+'-b',true),getPicture(face+'-h',true),r.hair&&getPicture(r.hair,true)])
  let P=o=>new T.MeshStandardMaterial({skinning:true,metalness:0,...o}),out=[[r.wide?stouter(body.body,skeletonOf(who),r.wide):body.body,P({map:bc,normalMap:bn,roughness:.84})],[head.head,skinLight(P({map:hc,normalMap:hn,roughness:.6}))]]
- if(hair)out.push([head.hair,evenly(P({map:hair,roughness:.7,alphaTest:.38,side:T.DoubleSide}))])
+ if(hair){let m=evenly(P({map:hair,roughness:.7,alphaTest:.38,side:T.DoubleSide}));m.cards=true;out.push([head.hair,m])}
  if(head.glasses)out.push([head.glasses,P({color:'#2a2624',roughness:.25,transparent:true,opacity:.3,depthWrite:false})])
  return out
 })()
@@ -49,7 +51,8 @@ function lookOf(id,age){
  if(id===0||id===15)return id===15?(age<28?'sasha':'sasha_boss'):boy?'sasha_kid':'sasha_teen'
  if(id===1)return boy?'anya_kid':'anya'
  if(id===3)return 'viktor'
- if(id===16)return 'mytnik'
+ if(id===16)return age>29?'mytnik_suit':'mytnik'
+ if(id===6&&age>13&&age<18)return 'dasha_teen'
  if(id===17)return 'linegirl'
  if(id===18)return 'grandma'
  if(id===19)return 'rival'
@@ -58,7 +61,7 @@ function lookOf(id,age){
  if(id===21)return 'dad'
  if(id===22)return 'starik'
  if(id===23)return 'police'
- if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2'][id-24]
+ if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','busker'][id-24]
  if(id===5&&age>17)return age===18?'kirill_work':'kirill_burnt'
  if(id===8&&age>=60)return 'gran'
  if(id===14&&age>=34)return 'mum'
@@ -123,7 +126,7 @@ function character(id,age=22,kit=''){
  if(S.kid&&age>=12)B('Head').scale.setScalar(.95);else if(!S.kid&&age<16)B('Head').scale.setScalar(1.07);else if(!S.kid&&age<18)B('Head').scale.setScalar(1.03)
  const socket=(bone,m)=>{let o=new T.Object3D();o.matrixAutoUpdate=false;o.matrix.copy(m);bones[bone].add(o);return o}
  root.brow=socket(at.Head,S.brow);root.palms=['R','L'].map((s,i)=>socket(at[s+' Hand'],S.palm[i]))
- root.dressed=outfitOf(who).then(parts=>{for(let [g,m] of parts){let s=new T.SkinnedMesh(g,m);s.name='Body';s.bind(skeleton,new T.Matrix4());s.receiveShadow=true;s.castShadow=false;fig.add(s)}if(id===0&&age<19&&!kit)fig.add(satchel(S,bones,parts[0][0]));return root}).catch(e=>console.warn(who,e.message))
+ fig.visible=false;root.dressed=outfitOf(who).then(parts=>{for(let [g,m] of parts){let s=new T.SkinnedMesh(g,m);s.name='Body';s.bind(skeleton,new T.Matrix4());s.receiveShadow=true;s.castShadow=false;fig.add(s);if(m.cards)root.hair=s}fig.visible=true;if(root.hair&&root.hat)root.hair.visible=false;if(id===0&&age<19&&!kit)fig.add(satchel(S,bones,parts[0][0]));return root}).catch(e=>{fig.visible=true;console.warn(who,e.message)})
  const nb=moves.bones.length*4,buf=[0,1,2].map(()=>new Float32Array(nb)),hips=[pv(),pv(),pv()],walk=old?'fslow':her?'fwalk':'hurry',jog=her?'frun':'run',talks=her?['ftalk','ftalk2']:['talk','talk2'],stand=REST[her?'F':'M'][id%(her?3:5)]
  const lengthOf=n=>strideOf(S,n)*inner,walkLength=lengthOf(walk),jogLength=lengthOf(jog)
  root.arms=null;root.look=null;root.open=0;root.gaitLength=r=>mix(walkLength,jogLength,Number(r))
