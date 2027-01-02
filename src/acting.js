@@ -17,8 +17,14 @@ const BYWORD=[
  [/^(hello|hi|hey|oi|over here|bye|goodbye|see you|good morning)\b/i,()=>'wave'],
  [/\b(let me think|hm+|i wonder|how did|what if)\b/i,()=>'think']]
 const handsFree=p=>!p.arms&&!p.squat&&!p.base&&!p.palms.some(q=>q.children.length)
+// These lines have a particular dramatic context; literal keyword matching is misleading.
+const restrainedLines=new Set(['c46_3','c46_4','c46_6','c46_12','c82_6','c82_8','c82_9','c82_13','c82_16','c82_17','c82_20','c82_25','c82_26','c82_28','c98_3','c98_5','c98_6','c98_7','c98_9','c98_10','c98_13','c98_14','c98_15'])
 function perform(p,id,text){
  if(p.calm||!p.play)return
+ if(restrainedLines.has(id)){
+  p.face={smile:0,brow:(id==='c98_5'||id==='c98_10')?.28:.08,frown:(id==='c46_3'||id==='c46_6'||id==='c82_20')?.25:.06}
+  p.faceTill=clock+1.2+text.length*.07;p.fast=null;return
+ }
  let t=toneOf(text,id),gleb=p.who?.startsWith('mytnik')||p.who==='gleb_care',h=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)
  p.face={smile:t.sad?-.85:t.glad?.9:gleb?.42:t.cross?0:t.asks?.12:.18,brow:t.asks?.65:t.sad?.15:t.loud&&!t.cross?.45:0,frown:t.cross?.9:gleb?.18:t.sad?0:t.loud?.25:0};p.faceTill=clock+1.2+text.length*.07
  p.fast=t.cross||t.loud&&t.n>5?(isHer(p.who)?'fangry':'angry'):h%3===0&&!t.sad&&/misha|pasha|sasha_teen|sasha_kid|busker|tolik|heavy|rival|boy/.test(p.who)?'cool2':null
@@ -34,7 +40,7 @@ function attend(dt){
  let who=spoken?.who||null;if(who&&!stage.on&&!film&&!rope.on){let d=dist(who.position.x-px,who.position.z-pz);if(d<8)actor.gaze=who}let all=(stage.on||film||rope.on?[actor,...Object.values(stage.who),...(rope.on?Object.values(rope.cast):[])]:[actor]).filter(p=>p?.brow&&p.play)
  if(who&&who!==heardLast.who){heardLast.before=heardLast.who;heardLast.who=who}if(who)heardLast.at=clock
  if(heardLast.line&&heardLast.line!==spoken){ // somebody's just finished. Whoever it was for might nod
-  let s=heardLast.line,to=s.who&&spokenTo(s.who,all),h=s.id.length*7+s.text.length;if(to&&!to.calm&&!spoken&&s.text.length>34&&!s.text.endsWith('?')&&h%2===0&&handsFree(to)&&!to.playing)to.play('nod',{much:.8})}
+  let s=heardLast.line,to=s.who&&spokenTo(s.who,all),h=s.id.length*7+s.text.length;if(to&&!to.calm&&!spoken&&!restrainedLines.has(s.id)&&s.text.length>34&&!s.text.endsWith('?')&&h%2===0&&handsFree(to)&&!to.playing)to.play('nod',{much:.8})}
  heardLast.line=spoken
  for(let p of all){
   if(p.calm||!p.face)continue
