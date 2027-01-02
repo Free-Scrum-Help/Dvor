@@ -87,7 +87,7 @@ function signal(hz,ms=.11,volume=.05){
 }
 function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='suspended')audioContext.resume()}catch{}}
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
-const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','bid','honest','came','lastly','same','last','final','sign','end']
+const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','met','flat','share','bid','honest','came','lastly','same','last','final','sign','end']
 // What's in a save, put straight. A number that's out of range is brought back in: nobody should lose a hundred chapters over one of them.
 // It only refuses what isn't a save at all
 function validate(s){
