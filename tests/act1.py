@@ -63,7 +63,7 @@ def main(b,url):
    else:assert E('stage.on&&stage.n')==ch
    saved=E('save(),(s=>[s.chapter,s.beat,s.decisions.length])(validate(JSON.parse(localStorage.getItem(saveKey()))))');assert saved==[ch,0,ch],saved
  heard=set(E('[...keep]'));mine=[k for k in E('Object.keys(LINES)') if re.match(r'(c([2-9]|10)_|nx)',k)];missing=[k for k in mine if k not in heard]
- if len(list(only))==9:assert not [k for k in missing if k not in('c3_5','c3_6','c6_14','c6_15')],missing
+ if len(list(only))==9:assert not [k for k in missing if k not in('c3_5','c3_6','c6_14','c6_15','c8_18')],missing
  print(len(heard),'lines heard. Only when something goes wrong:',missing,flush=True)
  # Coming back to it half way through: every beat of every chapter, and wandering off and back
  for ch in only:

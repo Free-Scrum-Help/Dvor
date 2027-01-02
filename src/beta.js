@@ -87,7 +87,7 @@ function signal(hz,ms=.11,volume=.05){
 }
 function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='suspended')audioContext.resume()}catch{}}
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
-const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','bid','honest','came','lastly','same','last','final','sign','end']
+const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','met','flat','gave','share','bid','honest','came','lastly','same','last','final','sign','end']
 // What's in a save, put straight. A number that's out of range is brought back in: nobody should lose a hundred chapters over one of them.
 // It only refuses what isn't a save at all
 function validate(s){
@@ -134,7 +134,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 1.1</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 1.1.1</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }

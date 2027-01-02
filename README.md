@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**1.1, the whole story, and everybody in it** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**1.1.1, the whole story, and everybody in it** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -30,6 +30,20 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Read by somebody else (1.1.1)
+
+An outside reader went through all hundred chapters and wrote down everything that didn't follow ([the review](docs/story-review.md)). Most of it was right.
+
+- **What you choose holds.** Turn your father's money down and you still end up owning the market's debts, but now it's the van you paid with. Get to number twelve in time and there's a shelf left. What you cross out of the contract stays crossed out, and what you don't comes back.
+- **There's always something else.** When the fund's lawyer asks, you're the one who answers. You'll sign in the end, but you can get something for it first, and it has a price. Say no to them in the summer and they'll have bought what you owe by the autumn, the way you once did to the market.
+- **Nobody quotes you saying something you never said**, and nobody's forgotten what you did the night before.
+- **Loose ends are tied.** Who cut the net, who cut the wires, who fetched the whole yard, why it was always your arch, and how Dad came to own half.
+- **The evidence proves it.** The train ticket, the copier and the date on the apology all say what you're asked to believe.
+- The years, the wages and Oleg's scales add up.
+- The trail goes round a kiosk that wasn't there when you set off.
+
+![Six of the things that got mended](docs/review.jpg)
 
 ## People (1.1)
 
