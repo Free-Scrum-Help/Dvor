@@ -194,7 +194,7 @@ function drawRolling(){
 }
 // The one that comes through. It slows past the platforms, and stops for anybody on the line
 function runTrain(dt){
- let t=liner;if(!t||indoors>=0||!rollSet.tank)return
+ if(stage.train)return rideTrain(stage.train,dt);let t=liner;if(!t||indoors>=0||!rollSet.tank)return
  if(!t.cars.length){
   if((t.wait-=dt)>0)return;t.wait=3;let near=false;for(let i=0;i<t.route.p.length;i+=3)if(dist(t.route.p[i][0]-px,t.route.p[i][1]-pz)<900){near=true;break}if(!near)return
   let freight=Math.random()<.6,list=freight?['loco','loco',...Array(20).fill(0).map(()=>['open','van','tank'][Math.floor(Math.random()*3)])]:['loco','loco',...Array(9).fill('coach')],off=0,e=t.route.p,far=p=>dist(p[0]-px,p[1]-pz)>330;t.back=Math.random()<.5;if(!far(t.back?e[e.length-1]:e[0]))t.back=!t.back;if(!far(t.back?e[e.length-1]:e[0]))return

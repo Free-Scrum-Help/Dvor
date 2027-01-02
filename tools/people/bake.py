@@ -12,7 +12,7 @@ from rb import *; from pack import *
 import cv2
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '../../people'); KRYSHA = os.environ.get('KRYSHA', '/home/claude/krysha')
-KIND = {'SM': 'Professions/Sports_Male_', 'M': 'Adults/Male_Adult_', 'F': 'Adults/Female_Adult_', 'BM': 'Professions/Business_Male_', 'BF': 'Professions/Business_Female_', 'MC': 'Children/Male_Child_', 'FC': 'Children/Female_Child_'}
+KIND = {'CM': 'Professions/Construction_Male_', 'SM': 'Professions/Sports_Male_', 'M': 'Adults/Male_Adult_', 'F': 'Adults/Female_Adult_', 'BM': 'Professions/Business_Male_', 'BF': 'Professions/Business_Female_', 'MC': 'Children/Male_Child_', 'FC': 'Children/Female_Child_'}
 path = lambda k: KIND[k[:-2]] + k[-2:]
 def tex(k, what):
     f = [x for x in sorted(glob.glob(f'{R}Avatars/{path(k)}/Textures/*_{what}.tga'), key=len) if 'm156' not in x]; return np.asarray(Image.open(f[0]).convert('RGBA' if what == 'opacity_color' else 'RGB')).astype(np.float32) / 255
@@ -147,6 +147,7 @@ WHO = dict(
     boy=dict(body='MC01', head='MC01', wear=plain('#465741', '#3C4048', '#24272C', logo=boyprint, y=.52, only=blue), hair='#7E6844', face=dict(wide=.97, jaw=.95, nose=.85, chin=.006)),
     misha=dict(body='M16', head='M06', wear=plain('#8F6D31', logo=lambda t: (t.y > 1.05) & (t.y < 1.42) & (t.ax < .14) & (t.z > 0) & (t.q[..., 1] > .55))),
     viktor=dict(body='M05', head='M05', wear=None, big=1),
+    viktor_old=dict(own=1, body='M05', head='M05', wear=None, hair='#B9B5AC', old=1.15, big=1),
     girl=dict(body='FC01', head='FC01', wear=girl('#8A4A44', '#CFC6B4'), hair='#4A2A1C', face=dict(wide=1.03, jaw=1.06, nose=1.3)),
     girl2=dict(body='FC01', head='FC01', wear=girl('#5C4C72'), hair='#7A5230', face=dict(wide=.97, jaw=.94, nose=.8, chin=.005)),
     lera=dict(body='F12', head='F12', wear=None),
@@ -175,6 +176,23 @@ WHO = dict(
     photographer=dict(body='M09', head='M09', wear=None),
     dasha_teen=dict(own=1, body='F13', head='F13', wear=plain('#6B4A86', y=.80, only=lambda t: (t.q[..., 1] < .2) & (t.L < .75)), hair='#8A5630', big=1),
     busker=dict(own=1, body='M14', head='M14', wear=plain('#4E3E2E', '#35322C'), hair='#8E8A84', old=1.1, big=1),
+    lera_grown=dict(body='F05', head='F12', wear=plain('#34506A', y=.86, only=lambda t: ~((t.q[..., 0] > 185) & (t.q[..., 0] < 245) & (t.q[..., 1] > .12))), big=1),
+    lera_suit=dict(body='BF04', head='F12', wear=None, big=1),
+    anya_grown=dict(body='F14', head='F01', wear=plain('#5F7B78', y=.83), big=1),
+    misha_grown=dict(body='M12', head='M06', wear=None, big=1),
+    misha_suit=dict(body='BM06', head='M06', wear=None, big=1),
+    kirill_grown=dict(body='CM05', head='M11', wear=scarred(plain('#44535C', '#39454C', '#2A2724')), big=1),
+    sasha_office=dict(body='BM06', head='M01', wear=None, big=1),
+    sasha_suit=dict(body='BM05', head='M01', wear=plain('#D8D5CB', keep=.6, only=lambda t: (t.q[..., 0] > 250) & (t.q[..., 0] < 320) & (t.q[..., 1] > .3)), big=1),
+    dad_coat=dict(own=1, body='M03', head='M02', wear=plain('#232730', '#202227', '#141414', y=.62, keep=.6, only=lambda t: ~((t.q[..., 1] > .42) & ((t.q[..., 0] < 20) | (t.q[..., 0] > 330)))), hair='#4A433D', old=.28, big=1),
+    dad_rich=dict(own=1, body='BM02', head='M02', wear=None, hair='#AAA59E', old=.95, big=1),
+    mum_old=dict(own=1, body='F09', head='F09', wear=plain('#6E5063', y=.76, only=lambda t: (t.L < .82) & ~((t.q[..., 1] < .12) & (t.L > .55))), hair='#857C73', old=.5, big=1),
+    gleb_care=dict(own=1, body='M05', head='M08', wear=None, hair='#9C968E', old=.95, big=1),
+    banker=dict(body='BM07', head='BM07', wear=None, big=1),
+    lawyer=dict(body='BF04', head='BF04', wear=None, big=1),
+    accountant=dict(body='F02', head='F02', wear=None, big=1),
+    official=dict(body='BM02', head='BM02', wear=None, big=1),
+    pasha_shop=dict(own=1, body='M14', head='M16', wear=plain('#59694B', '#3A3833'), hair='#8A6A42', old=.35, big=1),
     newboy=dict(body='M20', head='SM04', wear=plain('#6F2F2B', '#2A3038')),
     ice_sasha=dict(body='M20', head='M01', wear=jersey('#1F4F9A', '#EDEAE0', '17'), wide=2.2, big=1),
     ice_misha=dict(body='M20', head='M06', wear=jersey('#1F4F9A', '#EDEAE0', '8'), wide=2.2),
@@ -223,7 +241,7 @@ def make(who, d, shapes):
     B = shapes.setdefault(b, None) or Avatar(b); shapes[b] = B; H = shapes.get(h) or Avatar(h); shapes[h] = H
     if ('b', b) not in shapes: shapes['b', b] = 1; write('b-' + b, B, dict(body=B.parts['body']), {}); fine(tex(b, 'body_normal'), f'b-{b}-n', 1024 if big else 512, 72)
     t = B.cloth(); c = d['wear'](t) if d['wear'] else t.c
-    if b != h: m = lin(np.median(t.c[t.hand], 0)); k = np.clip(H.tone() / m, .4, 2.5); c = blend(c, srgb(lin(c) * k * .96).astype(np.float32), soft(t.skin | t.hand, 2)); print('  hands', np.round(k, 2))
+    if b != h: m = lin(np.median(t.c[t.hand], 0)); k = np.clip(H.tone() / m, .4, 6 if b == 'M12' else 2.5); c = blend(c, srgb(lin(c) * k * .96).astype(np.float32), soft(t.skin | t.hand, 2)); print('  hands', np.round(k, 2))
     save(c, f'{who}-b', S if big else 512, 82)
     parts = dict(head=dict(H.parts['head'])); hc = tex(h, 'head_color'); hn = ref['head']
     if 'opacity' in H.parts: parts['hair'] = dict(H.parts['opacity'])

@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**Playable beta 0.9** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**1.0, the whole story** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -31,6 +31,42 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
 
+## The whole story (1.0)
+
+A hundred chapters, from a ruble under an arch in 2000 to the same arch in 2026. Every line's spoken, in English. What you choose comes back: who opened the twelve doors, who comes to your party, who turns up at midnight with a ball, and which of the four endings you can have.
+
+Acts 6 to 10 are new:
+
+### Act 10, Right of way
+
+![Act 10](docs/act-10.jpg)
+
+Chapters 91 to 100. Dad's on the board, Orsha's under glass, and there's an old lady who won't go. `src/actten.js` is the chapters, the four endings and what happened to everybody afterwards.
+
+### Act 9, Cold storage
+
+![Act 9](docs/act-9.jpg)
+
+Chapters 81 to 90. Somebody wants to pay for everything, and they've only sent a lawyer. `src/actnine.js` is the chapters: a stone you skim across the Dnieper, a vote in a hat, seven shops in one night, the smallest print on page nine, a promise in eight pieces, and three offers for a shop that isn't for sale.
+
+### Act 8, The takeover
+
+![Act 8](docs/act-8.jpg)
+
+Chapters 71 to 80. Gleb's shops are empty, and he wants to have lunch. `src/acteight.js` is the chapters. `src/highrooms.js` is the boardroom, the restaurant, the cold store, Pasha's shop, the ballroom, the model of the city and the flat on the nineteenth floor.
+
+### Act 7, Twelve keys
+
+![Act 7](docs/act-7.jpg)
+
+Chapters 61 to 70. Twelve branches, a loan in dollars, and one key too many. `src/actseven.js` is the chapters, and `src/depot.js` is number twelve, the rain, and the map of the town with your branches on it.
+
+### Act 6, Left luggage
+
+![Act 6](docs/act-6.jpg)
+
+Chapters 51 to 60. A counter on platform one, a suitcase nobody's collected since 1996, and a man who never gets off the train. `src/actsix.js` is the chapters, and `src/counter.js` is the counter, the carriage and the platform. `src/laterjobs.js` is three more people who could do with a hand.
+
 ## Act 5, Borrowed ice (0.9)
 
 ![Act 5](docs/act-5.jpg)
@@ -41,7 +77,6 @@ Chapters 41 to 50. It's 2007, Sasha's seventeen and captain of a hockey team wit
 - `src/actfive.js` is the chapters: skates from a box, a rivet that's come loose, a photograph that ends up in the paper, a boy who didn't come home, soup in the right order, a game against Vitebsk, supper laid for two, a contract you sign with your own hand, and the last schoolbag.
 - `src/icejobs.js` is two more people who could do with a hand: a man with half a tune, and a photographer who's been paid to lose somebody.
 - The hockey is the football from act 2 on ice (`src/match.js`), so everything slides and the puck comes back off the boards.
-- Act 6 isn't made yet. After chapter 50 the chapters are the old ones, and they don't know about any of this.
 
 ## Act 4, The workshop (0.8)
 
@@ -135,7 +170,7 @@ Rebuilt the station on its exact mapped footprint, distinguishing the short west
 
 ## Playable beta 0.3.1
 
-The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions, outdoor act finales and decisions with financial, trust and influence consequences. The ending changes with those choices. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
+The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions and decisions that come back later. There are four endings, and one of them needs at least three people who still talk to you. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 
 - Free roam around the OpenStreetMap-derived Orsha city map with 66 enterable fictional locations, seven football courts, 67 transport stops, six named real landmarks and a pedestrian route graph across the city.
 - Buy and drive a hatchback from age 19. Accelerate with W, steer with A/D, brake/reverse with S, and press E when stopped to exit. Grass is slow going, and walls and other cars stop you. Ambient traffic is independent.
@@ -144,7 +179,7 @@ The story follows Sasha from age 10 to 36. There are 100 narrative chapters acro
 - Save and restore story choices, partially completed room tasks, room position, money, assets, jobs, and company progress. The prior Orsha save schema is supported.
 - New photographic-style facade atlas, gabled roofs on suitable small footprints, better sky and lighting, water texture, detailed interior furniture and spatial game sound effects.
 
-The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. Act 1 is voiced, in English. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
+The build runs on desktop Chrome or Edge with WebGL enabled. Game interiors, recreation courts, named businesses, ownership and missions are fictional. The depiction uses real building footprints and approximate heights with procedural and AI-generated architecture materials. Visuals are stylised and the 200 tasks share several gameplay systems. The story's voiced, in English. There is no multiplayer or scheduled public transport simulation. The adult sandbox is intended for free exploration, and some transit remains fast travel.
 
 On desktop, hold Shift to run. On mobile, push the stick all the way. Walking and running use distance-matched, grounded foot placement. 
 
