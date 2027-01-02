@@ -103,11 +103,21 @@ function footGround(person){
  let angle=person.rotation.y,s=Math.sin(angle),c=Math.cos(angle),sc=person.scale.y,x=person.position.x,z=person.position.z,h=person.position.y+.012*person.scale.y
  return (i,d,lateral=(i*2-1)*.103)=>{let a=lateral*sc,b=d*sc;return (floorAt(x+c*a+s*b,z-s*a+c*b)-h)/sc}
 }
+// One bad frame shouldn't be the end of it. If they're all bad, say so, and offer the way back
+let stumbles=0;const told=new Set
+function report(e){let t=String(e?.stack||e);if(told.has(t))return;told.add(t);window.reportError?reportError(e):console.error(e)}
+function sorry(){
+ modal('<small>Sorry</small><h2>Something’s gone wrong</h2><p>Your game’s saved. Load it again, and you’ll be back at the start of this part.</p>');panel.classList.add('ending');btn('Load it again',()=>location.reload(),'hot')
+}
 function frame(now){
+ requestAnimationFrame(frame)
+ try{frame_(now);stumbles=0}catch(e){report(e);if(++stumbles===90)sorry()}
+}
+function frame_(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
  if(!shade.hidden){
  updateSound(0);if(mini){mini.t=.5+.48*Math.sin(now*.003+mini.offset);$('#needle').style.left=(mini.t*100)+'%'}
- requestAnimationFrame(frame);return
+ return
  }
  clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt);rainFrame(dt)}else if(stage.on)stageStop()
@@ -163,21 +173,21 @@ function frame(now){
  if(clock>hudTime){prompt();if(driving)hud();if(!stageRoom)radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
  if(stageRoom?.g.door){let b=camera.position.z<archZ+INN[1]+stageRoom.d/2-.12;for(let o of stageRoom.g.door)o.visible=b} // you're stood in the doorway
- if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera);requestAnimationFrame(frame)
+ if(!stageRoom){runTrain(dt);drawSleepers(px,pz);drawAutos();drawRolling();drawTown(px,pz)}renderer.render(scene,camera)
 }
 // The map, the journal and so on are yours to shut. A puzzle or a card belongs to the story, so Escape puts the whole chapter down till later
 const browse=f=>()=>{f();browsing=!shade.hidden}
 $('#life').onclick=browse(roamPanel);$('#mapBtn').onclick=$('#radar').onclick=browse(mapMenu);$('#journalBtn').onclick=browse(()=>journal());$('#modeBtn').onclick=toggle;$('#helpBtn').onclick=browse(help);$('#use').onclick=interact
 addEventListener('keydown',e=>{
- let k=e.key.toLowerCase();if(e.repeat)return
- if(film&&shade.hidden){e.preventDefault();return filmKey(k)}
+ let k=(e.key||'').toLowerCase();if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return // Ctrl and R is the browser's, not ours
+ if(film&&shade.hidden){if(!/^(f\d+|tab)$/.test(k))e.preventDefault();return filmKey(k)}
  if(bell&&(k==='escape'||/^[0-9]$/.test(k)))return bellKey(k)
  if(k=='escape'){if(!shade.hidden&&acting()&&!browsing){if(!panel.classList.contains('ending'))toggle()}else closePanel();return}
  if(!shade.hidden){if(k==' '&&mini){e.preventDefault();mini.hit()}return}
  keys[k]=true
  if(k=='e'||k===' '&&game)interact();if((opening()||acting()&&film)&&'mjrf'.includes(k))return travel();if(k=='m')browse(mapMenu)();if(k=='j')browse(()=>journal())();if(k=='r')toggle();if(k=='f')travel();if(k=='?')browse(help)()
 })
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('blur',()=>keys={})
+addEventListener('keyup',e=>keys[(e.key||'').toLowerCase()]=false);addEventListener('blur',()=>keys={})
 // Left thumb walks: the stick comes to wherever you put it, and pushed all the way it runs.
 // Everywhere else, a finger or the mouse looks round.
 let looking=null,walking=null
@@ -203,7 +213,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=letGo;addE
 sayBox.onclick=e=>{if(e.target===sayBox||!e.target.closest('button'))filmKey('tap')}
 window.addEventListener('pagehide',()=>{if(window.started)save()})
 async function boot(){
- try{state=validate(JSON.parse(localStorage.getItem(saveKey())))}catch{}
+ let kept=null;try{kept=localStorage.getItem(saveKey());state=validate(JSON.parse(kept))}catch(e){if(kept&&kept!=='null')try{localStorage.setItem(saveKey()+'-old',kept);console.warn('That save wouldn’t load:',e.message)}catch{}}
  let people=loadPeople(['sasha_kid','anya_kid','kirill','pasha','viktor','gran','mum']);people.catch(()=>{})
  let bytes=rawData?Uint8Array.from(atob(rawData),c=>c.charCodeAt(0)):new Uint8Array(await (await fetch('assets/world.json.gz?v=beta2')).arrayBuffer())
  let streamData=new Blob([bytes]).stream();indexWorld(await new Response(bytes[0]===31?streamData.pipeThrough(new DecompressionStream('gzip')):streamData).json())
@@ -212,4 +222,4 @@ async function boot(){
  $('#load').hidden=true;frame(performance.now())
  renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling).then(dressAhead)
 }
-boot().catch(e=>{$('#load').textContent=e.message;console.error(e)})
+boot().catch(e=>{console.error(e);if(location.protocol==='file:'&&!rawData)cannot('This one needs a web server','To play without one, open Dvor.html instead. It’s in the same folder.');else cannot('Some of Orsha didn’t arrive','Check your connection and try again.',e.message)})

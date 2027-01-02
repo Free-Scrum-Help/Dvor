@@ -38,7 +38,7 @@ async function passBy(key,id,age,what,speed=2.1){
 }
 const PAYERS='Zoya|Ilya|Nina|Old Fyodor|Vera|Petya’s dad|Tamara|The postman|Galina|Oleg|Sveta|Lyuba|Anton|Raya|Valya|Stepan|Zina|Katya|Sasha’s mum|Yura|Larisa|Maxim|Tonya|Pavel|Rita|Gena|Alla|Roma|Nadya|Timur|Liza|Kostik|Marina|Andrei|Klava|Denis|Inna|Vadim|Yana|Grisha|Polina'.split('|')
 function paperCard(top,html,below=''){modal('<small>'+top+'</small><div class=paper>'+html+'</div>'+below)}
-const theList=()=>new Promise(done=>{
+const theList=()=>inScene(done=>{
  paperCard('Anya’s notebook','<h2>Who paid this week</h2><div class=names></div>','<p>One of them’s been underlined. Which one?</p>')
  let box=panel.querySelector('.names');PAYERS.forEach((n,i)=>btn(n,()=>{if(n==='Sasha’s mum'){closePanel();done()}else toast('That one isn’t underlined')},n==='Sasha’s mum'?'under':'',box));let c=document.createElement('p');c.className='sum';c.textContent=PAYERS.length+' people';panel.querySelector('.paper').append(c)
 })
@@ -81,7 +81,7 @@ practice={i:0,score:0,end:clock+90,x:0,z:2,vx:0,vz:0,reset:0,story:{at:0,win:()=
 // Kirill's way to the garage. At the ones with a 1 he stops and looks back
 const ROUND=[[-20,-6],[-41.5,-14.6,1],[-45.6,-29.5],[-47.6,-37.2,1],[-69,-36.9,1],[-80,-29.5],[-85.6,-14.5,1],[-88.6,-3],[-91.9,.85]]
 function inSight(a,b,x,z){let d=dist(x-a,z-b),y=baseAt(archX+x,archZ+z)+1;for(let n=.9;n<d-.35;n+=.5){let u=archX+a+(x-a)*n/d,v=archZ+b+(z-b)*n/d;if(stageRoom){if(roomSolid(u,v,0,1))return false;continue}if(blocked(u,v)||yardSolid(u,v)||carAt(u,v,0)||townTall(u,v,y,false))return false}return true}
-function tailing(){return new Promise(done=>{
+function tailing(){return inScene(done=>{
  let K=stage.who.kirill,t={i:1,from:1,notice:0,gone:0,stop:0,caught:0,called:false},leg=()=>{K.stare=null;K.speed=1.28;K.path=routeTo(...local(K),...ROUND[t.i]).slice(1)}
  stage.tail=t;leg();stage.goals.push({hide:true,text:'Follow Kirill, and don’t let him see you'});hud()
  let again=why=>{let q=ROUND[t.from-1],back=[,[-8.2,1.8],[-24,-7],[-44.5,-20],[-45.8,-30],[-54,-37.6],[-64,-37.2],[-78,-31.5],[-80,-29]][t.from];t.i=t.from;t.notice=t.gone=t.stop=t.caught=0;place(K,...q,towards(...q,...ROUND[t.i]));stand(...back,towards(...back,...q));stage.trail=[];leg();toast(why)}
@@ -137,7 +137,7 @@ function scooter(parent,x,y,z){
  let g=group(parent,x,y,z),red='#b2382c',steel='#9aa3a6';box(g,red,0,.13,-.05,.115,.03,.52);box(g,'#22262a',0,.15,-.05,.10,.008,.46);box(g,red,0,.20,.24,.05,.05,.16).rotation.x=-.7;let f=group(g,0,.19,.31);f.rotation.x=-.2;box(f,steel,0,.33,0,.032,.7,.032);box(f,steel,0,.68,0,.36,.028,.028);for(let s of [-1,1]){box(f,'#22262a',s*.17,.68,0,.09,.04,.04);box(f,steel,s*.045,-.06,.03,.014,.2,.03)}
  let wheel=(px_,z_)=>{let w=group(g,0,.11,z_);let t=new T.Mesh(new T.TorusGeometry(.088,.02,10,26),mat('#1d2022'));t.rotation.y=PI/2;w.add(t);for(let i=0;i<6;i++){let s=box(w,steel,0,0,0,.012,.15,.008);s.rotation.x=i*PI/6}box(w,steel,0,0,0,.06,.03,.03);return w};g.front=wheel(0,.36);g.back=wheel(0,-.34);return g
 }
-const mend=(text,n,title='Bent wheel',verb='Turn the spanner')=>new Promise(done=>{ // stop the marker in the green
+const mend=(text,n,title='Bent wheel',verb='Turn the spanner')=>inScene(done=>{ // stop the marker in the green
  modal('<small>'+title+'</small><h2>'+text+'</h2><div id=progress><b></b><i id=needle></i></div>');panel.classList.add('speech');let b=btn(verb+(touchy?'':' · Space'),()=>mini&&mini.hit(),'hot')
  mini={t:0,offset:n*2.1,hit:()=>{if(Math.abs(mini.t-.5)>.14){signal(250);toast('Not quite. Wait for the green bit.');return}signal(620);mini=null;closePanel();done()}}
 })
@@ -167,7 +167,7 @@ function sweeping(V){
 // ================================================================ 6. Three knocks
 // Knock with E, three times, as evenly as you can
 function knockAt(x,z,text,who,right,wrong){
- return new Promise(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length&&clock-hits.at(-1)<1.4?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
+ return inScene(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length&&clock-hits.at(-1)<1.4?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
   if(spoken)return;if(hits.length&&clock-hits.at(-1)>1.4)hits=[];sound('knock');hits.push(clock);if(hits.length<3)return prompt()
   let a=hits[1]-hits[0],b=hits[2]-hits[1];hits=[];if(Math.abs(a-b)<.3){goalDone(g);after(.55).then(()=>{shout(who,right,3);until(()=>!spoken).then(done)})}else after(.4).then(()=>{if(wrong)shout(who,wrong,3);else toast('Try to keep them even: knock, knock, knock')})
  }})})
@@ -190,7 +190,7 @@ SCENES[6]=[async()=>{
 function sayAt(t){toast(t)}
 // ================================================================ 7. A blank form
 const SAW=['Two boys holding a washing line across the arch','The man in the garage stealing a car','Kirill taking the money to a garage','A policeman taking some of the money','A hand coming out and taking it'],TRUE=[0,2,4]
-function theForm(V){return new Promise(done=>{
+function theForm(V){return inScene(done=>{
  let wrote=[],draw=()=>{
   paperCard('Statement','<h2>What I saw</h2>'+TRUE.map((_,i)=>'<p class=line>'+(wrote[i]===undefined?'&nbsp;':SAW[wrote[i]])+'</p>').join(''),'<p>What did you see with your own eyes?</p>');panel.classList.add('form')
   SAW.forEach((t,i)=>{if(!wrote.includes(i))btn(t,()=>{if(!TRUE.includes(i)){closePanel();return say(V,'c7_5',{shot:shotOn(V,.4,1.2)}).then(draw)}wrote.push(i);signal(520);if(wrote.length===3){closePanel();done()}else draw()},'full')})
@@ -257,7 +257,7 @@ SCENES[9]=[async()=>{
  place(B,1.9,2.2,1);B.stare=him;for(let p of [...rows,M,K])p.stare=him;film.walk=null;film.face=towards(7,0,18.7,3);await say(B,'c9_17',{shot:shotOn(B,.4,1.15)});film.shot=shotFrom(high(13.9,1.5,.9),high(15.0,1.5,1.4),high(18.7,1.3,3.0),5);await pause(2.3);chapterOver(j)
 }]
 function knockFor(x,z,text,keys,line,who){
- return new Promise(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
+ return inScene(done=>{let hits=[];errand(x,z,text,{r:2.2,use:()=>hits.length?'Knock · '+hits.length+' of 3':'Knock three times',on:g=>{
   if(spoken&&hits.length>2)return;if(hits.length&&clock-hits.at(-1)>1.6)hits=[];sound('knock');hits.push(clock);if(hits.length<3)return prompt()
   goalDone(g);after(.7).then(()=>{keys.forEach((k,i)=>joinIn(k,x+.3+i*.5,z+.25*i));shout(stage.who[who],line);until(()=>!spoken).then(done)})
  }})})

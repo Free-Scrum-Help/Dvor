@@ -15,7 +15,7 @@ function voice(id){
  let b=await audioContext.decodeAudioData(await (await fetch(voiceURLs[id])).arrayBuffer()),d=b.getChannelData(0),n=Math.floor(b.sampleRate/30),loud=[]
  for(let i=0;i<d.length;i+=n){let s=0;for(let j=i;j<Math.min(d.length,i+n);j++)s+=d[j]*d[j];loud.push(Math.min(1,Math.sqrt(s/n)*5.5))}
  return {b,loud}
- })().catch(()=>null)
+ })().catch(()=>{delete voiceClips[id];return null})
 }
 function filmStart(){film={shot:null,skip:false};sayBox.replaceChildren();keys={};document.body.classList.add('film')}
 function filmEnd(){film=null;document.body.classList.remove('film');lens();hush()}
@@ -63,7 +63,7 @@ function choose(i){
 // A key or a tap moves whoever's talking on. Escape skips to the next thing you have to decide.
 function filmKey(k){
  if(answers){if(k>='1'&&k<='9')choose(k-1);return}
- if(film.keys?.(k))return
+ if(!film||film.keys?.(k))return
  if(k==='escape')film.skip=true
  if(['e',' ','enter','escape','tap'].includes(k)){let all=film.skip?waits.splice(0):waits.filter(w=>w.tap);waits=waits.filter(w=>!all.includes(w));said();all.forEach(w=>w.done())}
 }

@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**1.0, the whole story** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**1.0.1, the whole story** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -30,6 +30,15 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## Mended (1.0.1)
+
+- **Saves don't get lost.** After the queue in chapter 26, or the welding in act 4, the game wrote down a number it then wouldn't accept, and started you again from chapter 1. Now an odd number in a save is put right, and if a save really won't load it's kept to one side.
+- **A mistake doesn't black out the screen.** One bad frame used to stop the game for good. It carries on now, a scene that goes wrong starts that part again, and your game's saved either way.
+- **It doesn't fill up.** Voices, faces, rooms and props all used to stay loaded from the first chapter to the last. Only what's needed stays now.
+- **The keys work whatever alphabet the keyboard's set to**, and Ctrl+R is the browser's again.
+- **If it can't start, it says why**: no 3D graphics, an old browser, or no connection.
+- If the connection drops in the middle of the story, it carries on without voices and faces, and they come back when it does.
 
 ## The whole story (1.0)
 

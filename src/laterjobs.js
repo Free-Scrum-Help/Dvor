@@ -19,9 +19,9 @@ function thingPic(draw){
  draw({disc(x,y,r,f){k.fillStyle=f;k.beginPath();k.arc(x,y,r,0,TAU);k.fill()},ring(x,y,r,f,part=1,down){k.strokeStyle=f;k.beginPath();k.arc(x,y,r,down?0:part<1?PI:0,down?PI:part<1?TAU:TAU);k.stroke()},dome(x,y,r,f){k.fillStyle=f;k.beginPath();k.arc(x,y,r,PI,TAU);k.fill()},egg(x,y,a,b,f){k.fillStyle=f;k.beginPath();k.ellipse(x,y,a,b,0,0,TAU);k.fill()},box(x,y,w,h,f){k.fillStyle=f;k.beginPath();k.roundRect(x,y,w,h,3);k.fill()},line(a,b,x,y){k.strokeStyle='#40342a';k.beginPath();k.moveTo(a,b);k.lineTo(x,y);k.stroke()},poly(p,f){k.fillStyle=f;k.beginPath();for(let i=0;i<p.length;i+=2)k.lineTo(p[i],p[i+1]);k.fill()}});return c
 }
 var remembering=null
-const whatWasIt=()=>new Promise(done=>{
+const whatWasIt=()=>inScene(done=>{
  let asked=new Set(),stop=false;modal('<small>Nine things</small><h2 id=wn>Ask her about it</h2><div class=asks></div><div class=things></div>');panel.classList.add('speech');let H=$('#wn'),A=panel.querySelector('.asks'),G=panel.querySelector('.things')
- let cards=NINE.map(([name,,,,,draw],i)=>{let b=btn('',()=>{if(stop||b.disabled)return;if(i){aloud('q_clock_8');H.textContent='“'+LINES.q_clock_8[1]+'”';b.disabled=true;return}stop=true;b.classList.add('fine');sound('ring',.7);H.textContent='That’s the one';setTimeout(()=>{remembering=null;closePanel();done(asked.size)},1100)},'thing',G);b.append(thingPic(draw),name);return b})
+ let cards=NINE.map(([name,,,,,draw],i)=>{let b=btn('',()=>{if(stop||b.disabled)return;if(i){aloud('q_clock_8');H.textContent='“'+LINES.q_clock_8[1]+'”';b.disabled=true;return}stop=true;b.classList.add('fine');sound('ring',.7);H.textContent='That’s the one';soon(()=>{remembering=null;closePanel();done(asked.size)},1100)},'thing',G);b.append(thingPic(draw),name);return b})
  ASK_.forEach(([t,k,id,yes],n)=>{let b=btn(t,()=>{if(stop)return;asked.add(n);b.disabled=true;aloud(id);H.textContent='“'+LINES[id][1]+'”';cards.forEach((c,i)=>{if(NINE[i][k]!==yes)c.disabled=true})},'',A)});remembering={left:()=>cards.filter(c=>!c.disabled).length}
 })
 jobBeats('clock',async()=>{
@@ -30,17 +30,17 @@ jobBeats('clock',async()=>{
 // ---- Five letters, and the rain's had the envelopes
 QUESTS.push({key:'post',was:36,title:'First lines',from:62,to:84,who:['zoya',12,52],at:[19.5,-6.2,-2.1],what:'Zoya’s got everybody’s letters'},{key:'candles',was:37,title:'Ninety-one',from:86,to:98,who:['anya',1,31],at:[-10.3,8.4,-2],what:'Anya needs somebody who can count'})
 const POST_=[['gran','q_post_4'],['viktor','q_post_5'],['andrei','q_post_6'],['cold','q_post_7'],['zoya','q_post_8']],DOORS_=[['viktor','Viktor, downstairs'],['zoya','Zoya'],['gran','Anya’s gran'],['cold','The man at number seventeen'],['andrei','Andrei, from the market']]
-const whoseLetter=()=>new Promise(done=>{
+const whoseLetter=()=>inScene(done=>{
  let n=0,stop=false;modal('<small>First lines</small><h2 id=pl></h2><div class="needs post_"></div>');panel.classList.add('speech');let G=panel.querySelector('.needs'),show=()=>{let [k,id]=POST_[n];$('#pl').textContent=LINES[id][1];G.dataset.want=k;aloud(id)}
- DOORS_.forEach(([k,name])=>{let b=btn(name,()=>{if(stop||b.disabled)return;if(k!==POST_[n][0]){sound('drop',.4);return toast('It isn’t for '+({viktor:'Viktor',zoya:'Zoya',gran:'her',cold:'him',andrei:'Andrei'})[k])}b.disabled=true;sound('paper',.9);if(++n<POST_.length)return show();stop=true;$('#pl').textContent='She’s gone very quiet';setTimeout(()=>{closePanel();done()},1300)},'need',G);b.dataset.k=k});show()
+ DOORS_.forEach(([k,name])=>{let b=btn(name,()=>{if(stop||b.disabled)return;if(k!==POST_[n][0]){sound('drop',.4);return toast('It isn’t for '+({viktor:'Viktor',zoya:'Zoya',gran:'her',cold:'him',andrei:'Andrei'})[k])}b.disabled=true;sound('paper',.9);if(++n<POST_.length)return show();stop=true;$('#pl').textContent='She’s gone very quiet';soon(()=>{closePanel();done()},1300)},'need',G);b.dataset.k=k});show()
 })
 jobBeats('post',async()=>{
  let Z=asker();await chat(Z,[[Z,'q_post_1'],[actor,'q_post_2'],[Z,'q_post_3']]);film.shot=shotOn(Z,.34,1.2);await whoseLetter();film.shot=shotOn(Z,-.26,1.05);await pause(1.2);await say(Z,'q_post_9');await say(actor,'q_post_10',{shot:shotOn(actor,-.32,1.15)});await say(Z,'q_post_11',{shot:shotOn(Z,.22,1.0)});await pause(.4);await questDone('Zoya’s daughter’s coming home on Friday. I could hear the hoover from the yard.',1)
 })
 // ---- The shop only sells them in packets
 const PACKETS=[36,25,20,17,13,10,8]
-const ninetyOne=()=>new Promise(done=>{
- let on=new Set(),stop=false;modal('<small>Ninety-one</small><h2 id=nn></h2><div class=packets></div>');panel.classList.add('speech');let G=panel.querySelector('.packets'),H=$('#nn'),draw=()=>{let n=[...on].reduce((a,i)=>a+PACKETS[i],0);H.textContent=n===91?'Ninety-one. Exactly':n?n+(n>91?'. She’d never forgive you':', and you need ninety-one'):'You need ninety-one, and you can’t split a packet';if(n===91&&!stop){stop=true;sound('bell',.6);setTimeout(()=>{closePanel();done()},1500)}};PACKETS.forEach((n,i)=>{let b=btn('',()=>{if(stop)return;on.has(i)?on.delete(i):on.add(i);sound('tick',.6);b.classList.toggle('on',on.has(i));draw()},'packet',G);b.dataset.n=n;b.innerHTML='<i>'+'|'.repeat(Math.min(12,Math.round(n/3)))+'</i><b>'+n+'</b>'});draw()
+const ninetyOne=()=>inScene(done=>{
+ let on=new Set(),stop=false;modal('<small>Ninety-one</small><h2 id=nn></h2><div class=packets></div>');panel.classList.add('speech');let G=panel.querySelector('.packets'),H=$('#nn'),draw=()=>{let n=[...on].reduce((a,i)=>a+PACKETS[i],0);H.textContent=n===91?'Ninety-one. Exactly':n?n+(n>91?'. She’d never forgive you':', and you need ninety-one'):'You need ninety-one, and you can’t split a packet';if(n===91&&!stop){stop=true;sound('bell',.6);soon(()=>{closePanel();done()},1500)}};PACKETS.forEach((n,i)=>{let b=btn('',()=>{if(stop)return;on.has(i)?on.delete(i):on.add(i);sound('tick',.6);b.classList.toggle('on',on.has(i));draw()},'packet',G);b.dataset.n=n;b.innerHTML='<i>'+'|'.repeat(Math.min(12,Math.round(n/3)))+'</i><b>'+n+'</b>'});draw()
 })
 jobBeats('candles',async()=>{
  let A=asker();await chat(A,[[A,'q_candles_1'],[actor,'q_candles_2'],[A,'q_candles_3']]);film.shot=shotOn(A,.34,1.2);await ninetyOne();await pause(.2);await say(A,'q_candles_4',{shot:shotOn(A,-.28,1.1)});dark(true);await pause(.5);await caption('The next day','',1.6)

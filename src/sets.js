@@ -9,15 +9,25 @@ function roomSolid(x,z,pad=.22,tall=0){
  let R=stageRoom,u=x-archX-INN[0],v=z-archZ-INN[1];if(Math.abs(u)>R.w/2-pad||Math.abs(v)>R.d/2-pad)return true
  return R.solids.some(([a,b,w,d,h])=>h>=tall&&Math.abs(u-a)<w/2+pad&&Math.abs(v-b)<d/2+pad)
 }
+// Taking something off the graphics card doesn't throw it away: if it's drawn again, it goes back on
+function letGoOf(root){
+ root?.traverse(o=>{
+  if(o.geometry&&!o.isSkinnedMesh&&o.geometry!==cube&&o.geometry!==ball)o.geometry.dispose()
+  for(let m of [o.material].flat())if(m)for(let t of [m.map,m.normalMap,m.alphaMap,m.emissiveMap])if(t&&!pictures.includes(t)&&!Object.values(photos).includes(t))t.dispose()
+ })
+}
+// The last few rooms stay up, in case you go back in. The others are built again when they're wanted
+let visits=0
+function tidyRooms(keep=mobileGraphics?2:4){for(let [n,R] of Object.entries(built).filter(q=>q[1]!==stageRoom).sort((a,b)=>b[1].used-a[1].used).slice(keep)){letGoOf(R.g);R.g.parent?.remove(R.g);delete built[n]}}
 function enterRoom(name,o={}){
- let R=built[name]??=ROOMS[name.split(' ')[0]](name);leaveRoom();stageRoom=R;innards.visible=R.g.visible=true;city.visible=false;innards.add(stage.g);stage.inn=group(innards,archX+INN[0],0,archZ+INN[1])
+ let R=built[name]??=ROOMS[name.split(' ')[0]](name);leaveRoom();stageRoom=R;R.used=++visits;innards.visible=R.g.visible=true;city.visible=false;innards.add(stage.g);stage.inn=group(innards,archX+INN[0],0,archZ+INN[1])
  let n=o.night??R.night;roomLights.visible=true;roomLights.children.forEach((l,i)=>{let [x,y,z,c,k,far]=R.lamps[i];l.position.set(archX+INN[0]+x,y,archZ+INN[1]+z);l.color.setHex(c);l.intensity=k*(n?1.25:.8);l.distance=far})
  sun.color.setHex(n?0x8fa6d8:0xfff0d8);sun.intensity=n?.10:.46;sky.color.setHex(n?0x9fb0d0:0xfffaf0);sky.groundColor.setHex(n?0x5a5048:0xb9a78c);sky.intensity=n?R.glow||.34:.66;scene.fog.density=0;scene.background.setHex(n?0x10141c:0x2a2723)
  let [sx,sy,sz]=R.sun;sun.target.position.set(archX+INN[0],0,archZ+INN[1]);sun.position.copy(sun.target.position).add(new T.Vector3(sx,sy,sz));let s=Math.max(R.w,R.d)*.75;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s});sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true
  R.panes?.forEach(m=>m.color.setHex(n?0x22304e:0xffffff));document.body.classList.add('indoors');stage.trail=[];return R
 }
 function leaveRoom(){
- if(!stageRoom)return;stageRoom.g.visible=innards.visible=false;stageRoom=null;city.visible=true;roomLights.visible=false;if(stage.inn){innards.remove(stage.inn);stage.inn=null}if(stage.g)city.add(stage.g)
+ if(!stageRoom)return;stageRoom.g.visible=innards.visible=false;stageRoom=null;city.visible=true;roomLights.visible=false;if(stage.inn){letGoOf(stage.inn);innards.remove(stage.inn);stage.inn=null}if(stage.g)city.add(stage.g)
  roomLights.children.forEach((l,i)=>{l.position.set((i-1)*3,3.2,-.6);l.color.setHex(0xffe7c2);l.intensity=.64;l.distance=8});season.last=undefined;shadowCentre=[Infinity,Infinity];document.body.classList.remove('indoors')
 }
 // ---- Bits every room's made of

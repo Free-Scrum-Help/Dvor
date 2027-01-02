@@ -275,7 +275,7 @@ async function gotHome(){
 }
 function ropeDone(j,left,way){
  modal('<small>Chapter 1</small><h1>The rope</h1><p>'+(rope.late?'You got there after Mum’s bus did.':'Home with '+left+' minute'+(left===1?'':'s')+' to spare.')+'</p><h2>Ways past the boys</h2>'+['paid','gran','ball','hole','long'].map(w=>'<p>'+((state.ways||[]).includes(w)?'✓ '+WAYS[w]:'○ <i>Not found yet</i>')+'</p>').join(''))
- btn('On to chapter 2',()=>{if(rope.late)state.trust--;rope.on=false;finishChoice(j)},'hot');btn('Play it again',()=>{closePanel();ropeStart(true)})
+ btn('On to chapter 2',()=>{if(state.chapter)return;if(rope.late)state.trust--;rope.on=false;finishChoice(j)},'hot');btn('Play it again',()=>{closePanel();ropeStart(true)})
 }
 function tooLate(){
  rope.run=false;rope.left=0;rope.late=true;keys={};hush();closeBell()

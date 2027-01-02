@@ -1,6 +1,8 @@
-import base64,json
+import base64,hashlib,json
 from pathlib import Path
 def read(f):return Path(f).read_text()
+# So that nobody gets yesterday's half of the game with today's
+def mark(f):return hashlib.sha1(Path(f).read_bytes()).hexdigest()[:8]
 game='\n'.join(read('src/'+p+'.js') for p in ('cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','lines','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','scene','actone','sets','match','market','acttwo','actthree','quests','marketjobs','workshop','actfour','yardjobs','rink','actfive','icejobs','counter','actsix','depot','actseven','highrooms','acteight','actnine','actten','laterjobs','motion'))
 voices={p.stem:str(p) for p in sorted(Path('voice').glob('*.mp3'))}
 said={k:'data:audio/mpeg;base64,'+base64.b64encode(Path(v).read_bytes()).decode() for k,v in voices.items()}
@@ -32,5 +34,5 @@ for filename in ['assets/three.min.js','assets/earcut.min.js']:
  web+='<script src="'+filename+'"></script>\n'
 web+='<script>const voiceURLs='+json.dumps(voices)+',peopleURLs='+json.dumps({**folk,'cast':recipes})+',wallURLs='+json.dumps(walls)+',autoURLs='+json.dumps(wheeled)+',rollURLs='+json.dumps(rolled)+',railData=null,townURLs='+json.dumps(furnished)+',townData=null,groundURLs='+json.dumps(ground)+',streetData=null,photoURLs='+json.dumps(photos)+',cityDetail='+read('assets/city-detail.json')+',P='+read('assets/places.json')+', {chap,extra}='+read('assets/story.json')+',rawData=null,routeTable='+read('assets/routes.json')+'</script>\n'
 for js in ['cast','people','terrain','city','streets','grass','autos','rails','town','walls','detail','landmarks','station','places','game','lines','talk','rope','ui','beta','orsha','activities','drive','navigation','sport','sfx','scene','actone','sets','match','market','acttwo','actthree','quests','marketjobs','workshop','actfour','yardjobs','rink','actfive','icejobs','counter','actsix','depot','actseven','highrooms','acteight','actnine','actten','laterjobs','motion']:
- web+=f'<script src="src/{js}.js?v=v4"></script>\n'
+ web+=f'<script src="src/{js}.js?v={mark(f"src/{js}.js")}"></script>\n'
 Path('index.html').write_text(web+'</html>')
