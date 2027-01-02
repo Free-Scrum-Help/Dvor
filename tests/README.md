@@ -35,6 +35,10 @@ The web check probes walking segments, entrances, central room aisles, exit prom
 
 `python tests/later.py 6` does the same for chapters 51 to 60, and `7`, `8`, `9` and `10` do the other acts. `tests/puzzles.js` knows the answer to every puzzle in them, and a wrong answer to each. Act 10 is played to all four endings. It needs a voice file for every line, and it says which ones are missing. Give it a folder or `-`, and then `81,90` for only those chapters, or `0` for only the people in the yard. An act takes about half an hour.
 
+## What follows from what
+
+`python tests/story.py` plays the chapters an outside reader found holes in, with the decisions that made the holes. It checks who says what, that nobody quotes something you never said, and what the notebook makes of it. Then it reads the whole notebook for two hundred different lives.
+
 ## Act 4 and three more people
 
 `python tests/act4.py` does the same for chapters 31 to 40. It gets every puzzle wrong once, gets caught on the way to the bus on purpose, checks you're yourself again after the part where you're Kirill, and checks what Escape does in a puzzle. Give it a folder or `-`, and then `31,40` for only those chapters, or `0` for only the people in the yard.
