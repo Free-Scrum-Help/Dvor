@@ -102,128 +102,16 @@ main="""10 00 The rope|Two older boys charge a toll at the arch. Mum leaves for 
 36 03 One last game|It’s midnight, and somebody’s on the pitch already.|Bring the ball|Ask them to stay|Tell them to go home
 36 00 Eleven minutes again|There’s a little girl in the way. She’s tied a washing line across the arch.|Get out of the car|Let go of it|Hold on to it"""
 # Source and destination room types, title, request, payoff
-side="""01 Two sugars|Take Grandma’s recipe to the cook|The tea now comes with her biscuits.
-23 The silent whistle|Repair the coach’s whistle and return it|Practice starts on time again.
-45 Counterfeit clouds|Compare two faded prints with the original|The old courtyard photo is restored.
-30 A pair of mittens|Trace the initials on the lost mittens|A small pair of hands is warm again.
-14 Sunday milk|Carry the café’s bottle count to the grocer|The milk order doubles for Sunday.
-52 Button number six|Find the missing lift button in the parts tray|Viktor can finally reach his floor.
-03 Stairwell league|Register the youngest block team|The draw includes a new side.
-42 Paper stars|Bring reflective card to the cutting bench|Stars appear in the entrance window.
-21 Spinning stool|Fit a washer under the café stool|The first customer spins twice.
-35 Borrowed hall|Return the activity room key before closing|The caretaker waives the fee.
-32 Torn laces|Bring the frayed boots to the repair bench|The substitutes get matching laces.
-10 Soup for two|Take two portions to the twins upstairs|Their mother leaves a thank-you note.
-54 Bib numbers|Collect a misprinted team order|Number eight becomes eighteen.
-03 A quiet corner|Set up a homework table after training|The little ones stay for maths.
-24 Wheel reflectors|Exchange four dull reflectors for bright ones|The evening ride is back on.
-41 Cocoa league|Bring a box of cocoa to the tournament café|Both sides stay after the match.
-15 Last bus home|Post the revised departure list|The juniors stop missing their ride.
-02 Warped board|Straighten a chessboard left by the radiator|The courtyard championship resumes.
-53 A spare hour|Allocate an unused room to the choir|Their first rehearsal is standing room only.
-40 Birthday surprise|Deliver a wrapped goalkeeper jersey|Pasha insists on wearing it to dinner.
-41 Apricot season|Take a sample crate to the baker|Apricot pies sell out by noon.
-25 Scales of justice|Verify a repaired scale against a test weight|The old vendor gets her pitch back.
-04 Five potatoes|Collect the smallest possible order|Grandma has exactly enough for supper.
-13 Half a loaf|Deliver the unsold bread to rehearsal|The choir shares a late snack.
-52 Rubber stamp|Cut a new handle for a market stamp|The clerk’s ink-stained fingers are saved.
-30 Bag of buttons|Return the sewing circle’s mixed bag|Three uniforms are patched overnight.
-14 The pickle test|Identify the correct jar for the chef|The lunch special survives.
-45 Handwritten labels|File the names of the stallholders|The directory finally has every name.
-21 Copper kettle|Bring a polished kettle back to the tea counter|Lera puts it in the window.
-03 Recipe swap|Pin a family dumpling recipe to the board|Two neighbours start a cooking club.
-20 Grandad’s radio|Return a newly tuned radio|A familiar voice fills the kitchen.
-42 Loose screws|Sort the fasteners for Kirill’s order|The workbench gets its drawers back.
-31 Lunch pails|Send the night crew’s meal count|No one goes hungry after midnight.
-05 Factory album|Scan an old workshop photograph|The archive identifies a retired foreman.
-24 Painted handles|Find the exact shade of factory green|The trolley looks new again.
-53 A teacher returns|Book a room for a retired machinist|His first class fills in an hour.
-12 Tea trolley|Fix the squeak on the tea cart|The morning shift can hear the bell.
-40 Worn out soles|Return a pair of resoled boots|A neighbour can walk to work again.
-35 First certificate|Deliver the apprentices’ attendance sheet|Two trainees qualify together.
-01 Cinnamon buns|Take a family order to the bakery|The scent follows you down the stairs.
-32 Blade guard|Cut a replacement skate guard|The spare skates are ready for a trial.
-54 Five scarves|Collect the supporters’ missing scarves|A whole row turns blue.
-10 A flask of broth|Deliver broth to a coach with a cold|He sends back a diagram of a new move.
-23 Rink clock|Reset the training clock before practice|The session lasts a full hour.
-41 Lemon slices|Carry sliced lemons to the tea stand|The parents stay for the final period.
-05 Bench request|Submit a request for a resting place|The walking group adopts the bench.
-13 Winter raffle|Take the winning ticket to the club|A first-time skater wins a lesson.
-24 A dozen pucks|Count the replacement practice pucks|The juniors stop sharing one puck.
-30 The red hat|Return a handmade hat from lost property|A proud aunt recognises her stitches.
-52 Floodlight|Bring the spare lamp to the electrician|The practice court lights up again.
-51 Platform tea|Deliver a group tea order before departure|A whole carriage gets hot drinks.
-40 Left behind|Return a suitcase marked with a yellow ribbon|The owner finds her wedding shoes.
-25 A stuck locker|Register the repaired locker as available|The queue moves for the first time today.
-14 Newspapers|Collect the late edition for the café|The crossword regulars settle in.
-03 One more rehearsal|Take a violin case to the waiting ensemble|The conductor raises her baton.
-32 Bent stand|Straighten a folding music stand|The sheet music stays put.
-45 Postmark|Find a date stamp for a collector|A ten-year collection is complete.
-21 Soup ladle|Bring back the repaired serving spoon|The lunch line opens again.
-50 Window seat|Take a printed itinerary to a nervous traveller|She sees her seat is by the window.
-04 An empty envelope|Choose a card for a returning relative|The family signs it on the doorstep.
-42 Stair climber|Test a trolley with three-wheel hubs|A heavy parcel reaches the fifth floor.
-03 After school|Set aside a table for the chess group|A shy child makes the first move.
-15 Cake order|Confirm the community anniversary booking|The hall is booked for Saturday.
-24 Lost label|Find waterproof labels for the lockers|Rain no longer washes off the numbers.
-31 Off the pitch|Bring the winning team’s meal slips|The goalkeeper gets the last pancake.
-50 A second copy|Deliver a duplicate tenancy record|A family finishes unpacking.
-12 Mixer trouble|Repair the dough mixer’s drive belt|The baker makes the morning batch.
-45 Steps and ramps|Submit measurements for a portable ramp|A customer enters without help.
-20 Curtain rail|Deliver a shortened rail to the new flat|Privacy at last.
-34 Board games|Trade duplicate game pieces for missing ones|The club can play a full round.
-54 Lost in transit|Check the stock number of a returned parcel|The right counter receives it.
-21 Reusable cups|Take a prototype cup rack to the barista|A shelf of disposable cups vanishes.
-03 Language night|Bring a Belarusian word game to the club|The first round lasts an hour.
-42 Little wheels|Fit two spare wheels to a shopping basket|The oldest customer gives it a spin.
-15 Neighbourhood map|Submit corrections to a printed directory|The missing entrance appears on the map.
-30 A knitted blanket|Deliver the club’s winter donation|The recipient asks to join next year.
-24 Tool exchange|Trade the duplicate wrench for a clamp|Kirill finishes the jig.
-51 Midnight coffee|Take the security team’s drinks order|The night crew gets a break.
-13 Open microphone|Deliver a list of first-time performers|A poet finally takes the stage.
-05 A safe shelf|Register a collection point for large books|A reader gets her atlas.
-31 Park breakfast|Bring the walking group’s breakfast order|Everyone eats before the rain.
-04 Seed packets|Collect native flower seeds for a balcony|The first planter is ready.
-52 Birdhouse|Cut the pieces for a nesting box|A class assembles it together.
-23 Bench slats|Deliver sanded timber to the volunteers|A footpath gains somewhere to rest.
-41 Mint leaves|Take fresh mint to the café|A new summer drink appears.
-15 Photograph credit|Register the photographer’s name|The exhibition label is corrected.
-30 Picnic basket|Bring a forgotten basket back to its owner|The family finds the missing spoons.
-24 Twine and stakes|Collect supplies for the garden class|Every seedling has support.
-53 Quiet morning|Reserve an early hour for the reading group|The room fills before sunrise.
-12 A leaky flask|Replace a cracked rubber stopper|The picnic bag stays dry.
-45 Fair terms|Submit a small retailer’s counterproposal|The supplier agrees to a meeting.
-31 Founders’ toast|Take a list of former staff to the caterer|Nobody is left off the invitation.
-02 Old brass|Restore the first trolley’s nameplate|The original lettering shines again.
-54 Open shelves|Deliver a trial order for independent stock|A family brand gets its first shelf.
-13 The young speaker|Bring a nervous apprentice’s notes to the lectern|The audience lets him finish.
-20 Ticket frame|Return a framed paper ticket|A new picture hangs above the kitchen table.
-35 Shared passage|File a residents’ walking route|The path appears on the planning drawing.
-41 Ten empty cups|Supply a meeting with reusable cups|The traders agree to meet again.
-52 Brass key|Cut a ceremonial key for the original club|The founders recognise its shape.
-03 Full circle|Take a scuffed football to the youngest team|A child calls out your old nickname."""
 def venue(code):return int(code[:-1])*6+int(code[-1])
 chap=[]
 for i,row in enumerate(main.splitlines()):
  age,v,row=row.split(' ',2);title,brief,task,a,b=row.split('|')
  chap.append(dict(id=f'C{i+1:03}',age=int(age),v=venue(v),title=title,brief=brief,task=task,choices=[a,b]))
-extra=[]
-for i,row in enumerate(side.splitlines()):
- code,row=row.split(' ',1);title,task,result=row.split('|');area=i//10 if i<95 else 10
- extra.append(dict(id=f'S{i+1:03}',start=area*6+int(code[0]),v=area*6+int(code[1]),title=title,task=task,result=result))
-assert len(chap)==len(extra)==100
-assert len(set(r['title'] for r in chap+extra))==200
-Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))
+assert len(chap)==100==len(set(r['title'] for r in chap))
+Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=[]),ensure_ascii=False,indent=1))
 clues=Path('assets/clues.txt').read_text().strip().splitlines()
 assert len(clues)==100
 for q,clue in zip(chap,clues):
  prompt,right,b,c=clue.split('|')
  q['puzzle']=dict(prompt=prompt,answer=right,options=[right,b,c])
-Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))
-
-sideclues=Path('assets/side-clues.txt').read_text().strip().splitlines()
-assert len(sideclues)==100, len(sideclues)
-for q,clue in zip(extra,sideclues):
- prompt,right,b,c=clue.split('|')
- q['puzzle']=dict(prompt=prompt,answer=right,options=[right,b,c])
-Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=extra),ensure_ascii=False,indent=1))
+Path('assets/story.json').write_text(json.dumps(dict(chap=chap,extra=[]),ensure_ascii=False,indent=1))

@@ -171,5 +171,6 @@ function fates(){
 }
 function theEnd(){
  let e=state.end||'a',L=endsSeen(e);modal('<small>Dvor · The end</small><h1>'+ENDS[e]+'</h1><div class=fates>'+fates().map(([w,t])=>'<p><b>'+w+'.</b> '+t+'</p>').join('')+'</div><div class=ends>'+Object.entries(ENDS).map(([k,t])=>'<span class="'+(L.includes(k)?'had':'')+'">'+(L.includes(k)?t:k==='d'?'Somebody has to still be talking to you':'Another ending')+'</span>').join('')+'</div>',true);panel.classList.add('ending')
- btn('Go back to the arch',()=>{state.chapter=99;state.decisions.length=99;state.beat=1;state.roam=false;stage.n=-1;save();closePanel()},'hot');btn('Wander round Orsha',closePanel);btn('Play from the beginning',()=>{state=initial();state.seen=false;backToStreet()})
+ let supper=openQuests().find(i=>QUESTS[i].key==='table');if(supper!==undefined)btn('Stay for supper',()=>{closePanel();let [x,z,a]=placeOf(QUESTS[supper]);outside(...spot(x+2.2*Math.sin(a),z+2.2*Math.cos(a)),-a)},'hot')
+ btn('Go back to the arch',()=>{state.chapter=99;state.decisions.length=99;state.beat=1;state.roam=false;stage.n=-1;save();closePanel()},supper===undefined?'hot':'');btn('Wander round Orsha',closePanel);btn('Play from the beginning',()=>{state=initial();state.seen=false;backToStreet()})
 }

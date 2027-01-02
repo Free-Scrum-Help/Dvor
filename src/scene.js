@@ -13,7 +13,7 @@ const listening=(...a)=>{addEventListener(...a);ears.push(a)}
 function newRun(){for(let a of ears)removeEventListener(...a);ears=[];return ++stage.run}
 const until=test=>new Promise(done=>stage.later.push({test,done})),after=s=>{let t=clock+s;return until(()=>clock>=t||film?.skip)}
 function stageClear(){
- if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';sweeping_=queue_=null;$('#eleven')?.remove();$('#butin')?.remove();$('#skim')?.remove();biting=skimming=pressing=null;if(stage.train){stage.train=null;movers.length=0;rollAt=null}if(actor)actor.arms=actor.squat=actor.look=null;if(shoes)inShoes(null)
+ if(stageRoom)leaveRoom();endGame();endSneak();endHunt();wearing='';sweeping_=queue_=null;$('#eleven')?.remove();$('#butin')?.remove();$('#skim')?.remove();biting=skimming=pressing=null;if(stage.train){stage.train=null;movers.length=0;rollAt=null}if(actor){actor.arms=actor.squat=actor.look=actor.gaze=actor.base=actor.seat=null;actor.lift=0;actor.rotation.z=0}$('#finder')?.remove();racing=waltzing=witness=moving_=biting_=scraping=shooting=finder=hearing=phoning=fronts_=screwing=tasting=torchy_=null;if(shoes)inShoes(null)
  for(let p of Object.values(stage.who))dismiss(p);for(let g of stage.cars)fleet.remove(g);for(let g of [stage.g,stage.props])if(g){letGoOf(g);g.parent.remove(g)}
  Object.assign(stage,{who:{},later:[],goals:[],cars:[],trail:[],tick:null,rope:null,clock:null,board:null,say:'',far:0,g:group(city),props:group(city,yard.position.x,yard.position.y,yard.position.z)});pointer.visible=trail.visible=false;rope.gear.visible=false;rope.ball.visible=state.chapter<11;rope.balcony.userData.cup=null
  rope.cast.anya.visible=rope.cast.gran.visible=opening();if(practice?.story)endPractice();document.body.classList.remove('dark','timed','serving','then','torch');stage.night=stage.wet=false;raining(false);$('#serve')?.replaceChildren();marketMood();sayChapter()
@@ -57,7 +57,7 @@ function movePerson(p,dt){
   if(d>.55)step(p,x,z,Math.min(3.5,1.1+d*.9),dt);else{p.moving=p.gone=0;if(!playerMoving())faceTo(p,px-archX,pz-archZ,dt,4)}
  }else{p.moving=p.gone=0;let s=p.stare;if(s==='me')faceTo(p,px-archX,pz-archZ,dt,5);else if(Array.isArray(s))faceTo(p,...s,dt,5);else if(typeof s==='number')turnTo(p,s,dt,5);else if(s?.position)turnTo(p,Math.atan2(s.position.x-p.position.x,s.position.z-p.position.z),dt,5)}
  if(typeof p.act==='function')p.act(dt)
- groundPerson(p,p.position.x,p.position.z,p.blob);p.blob.visible=p.visible;p.pose(p.tread,p.moving||0,!!p.gone,footGround(p),p.gone||0,clock)
+ groundPerson(p,p.position.x,p.position.z,p.blob);p.blob.visible=p.visible;if(!p.moving&&!p.path){let [go,w]=shuffle(p,dt);p.tread+=go;p.pose(p.tread,w,false,footGround(p),0,clock)}else{p.faced=p.rotation.y;p.pose(p.tread,p.moving||0,!!p.gone,footGround(p),p.gone||0,clock)}
 }
 const playerMoving=()=>dist(velocityX,velocityZ)>.15
 // Hands. [right, left], and for each which way the top half and the bottom half point: across, up, forwards
@@ -68,7 +68,7 @@ const pointer=group(scene);{let r=new T.Mesh(new T.RingGeometry(.50,.62,40),new 
 function errand(x,z,text,{use,r=use?2.3:2.6,on,mark=true,hide}={}){
  return inScene(done=>{stage.goals.push({x,z,text,use,r,on,mark,hide,done});stage.way=null;hud()})
 }
-function goalDone(g){stage.goals=stage.goals.filter(q=>q!==g);stage.way=null;hud();g.done()}
+function goalDone(g){if(g.use)reachFor(g.use);stage.goals=stage.goals.filter(q=>q!==g);stage.way=null;hud();g.done()}
 function nearGoal(){let x=px-archX,z=pz-archZ;return stage.goals.filter(g=>!g.hide).sort((a,b)=>dist(a.x-x,a.z-z)-dist(b.x-x,b.z-z))[0]}
 // Finding a way across the yard, round hedges, trees and parked cars. The ground's cut into squares, and it remembers which are clear.
 const PACE_=.7,squares=new Map()
@@ -148,7 +148,7 @@ function bothOf(p,q=actor,{back=2.7,up=1.45,secs=8,look=1.15}={}){
  let [s,far]=best,at=(n,k)=>{let x=mx-dz/l*n*s+dx/l*k,z=mz+dx/l*n*s+dz/l*k;return new T.Vector3(x,baseAt(x,z)+up,z)},y=baseAt(mx,mz);return shotFrom(at(far,.45),at(far*.93,.1),new T.Vector3(mx,y+look,mz),secs)
 }
 const shotOn=(p,side=.42,back=1.45)=>shotOf(p,{side,back})
-function lens(f=59){camera.fov=f;camera.updateProjectionMatrix()}
+function lens(f=59){lensNow=camera.fov=f;camera.updateProjectionMatrix()}
 // ---- Black, with words on it or not
 const blackBox=$('#black')
 function dark(on=true,big='',small=''){document.body.classList.toggle('dark',on);if(on)blackBox.innerHTML=(small?'<small>'+small+'</small>':'')+(big?'<h1>'+big+'</h1>':'')}

@@ -7,7 +7,7 @@
 // Inside one of the rooms in sets.js, or null out in the town. What's underfoot and what's in the way come from there
 let stageRoom=null
 const baseAt=(x,z)=>stageRoom?stageRoom.y:terrainY(x,z),floorAt=(x,z)=>stageRoom?stageRoom.floor?stageRoom.floor(x-archX-INN[0],z-archZ-INN[1]):stageRoom.y:surfaceHeight(x,z)
-let film=null,spoken=null,waits=[],answers=null
+let film=null,spoken=null,waits=[],answers=null,lensNow=59
 const voiceClips={},sayBox=$('#say')
 function voice(id){
  return voiceClips[id]??=(async()=>{
@@ -34,6 +34,7 @@ function pause(s){return film?.skip?Promise.resolve():new Promise(done=>waits.pu
 function say(who,id,{shot,far=0}={}){
  let [name,text]=LINES[id];hush();if(who)who.mouth=id
  if(film&&shot)film.shot=shot
+ if(who&&!film?.skip)perform(who,id,text)
  if(film?.skip)return Promise.resolve()
  return new Promise(done=>{
  let me=spoken={who,id,text,done,start:clock,end:clock+1+text.length*.058,loud:null,source:null}
@@ -78,14 +79,17 @@ function talkFrame(){
 }
 // Shots. A person's shot stands in front of them, a bit to one side, and comes closer if there's a wall in the way.
 function shotOf(p,{side=.42,back=1.5,up=.02,aim=0,drift=.05,through=false}={}){
- let t=0,at=new T.Vector3()
- return dt=>{
- t+=dt;p.brow.getWorldPosition(at);at.y+=.085*p.scale.y;let a=p.rotation.y,far=back
+ let t=0,at=new T.Vector3(),head=new T.Vector3()
+ let shot=dt=>{
+ // People move when they talk. The camera's being held by somebody, so it follows a little late
+ p.brow.getWorldPosition(head);head.y+=.085*p.scale.y;if(!t||at.distanceTo(head)>.6)at.copy(head);else at.lerp(head,1-Math.exp(-dt*2.2));t+=dt;let a=p.rotation.y,far=back
  for(let n=.4;n<=back;n+=.1){let x=at.x+Math.sin(a)*n+Math.cos(a)*side*n/back,z=at.z+Math.cos(a)*n-Math.sin(a)*side*n/back;if(!stageRoom&&!through&&(yardSolid(x,z)||blocked(x,z,at.y,true))){far=Math.max(.7,n-.15);break}}
  let s=side+drift*Math.sin(t*.35)
  camera.position.set(at.x+Math.sin(a)*far+Math.cos(a)*s,at.y+up,at.z+Math.cos(a)*far-Math.sin(a)*s)
  camera.lookAt(at.x-Math.cos(a)*aim,at.y-.05,at.z+Math.sin(a)*aim)
  }
+ // A longer lens, so that you can see what their face is doing. Less so if it's close already
+ shot.fov=Math.min(59,(innerWidth<innerHeight?52:47)+Math.max(0,1.3-back)*17);return shot
 }
 function shotFrom(from,to,look,secs=6){
  let t=0,p=new T.Vector3();return dt=>{t+=dt;let k=Math.min(1,t/secs);k=k*k*(3-2*k);camera.position.copy(p.copy(from).lerp(to,k));camera.lookAt(look.isVector3?look:look())}

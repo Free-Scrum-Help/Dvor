@@ -100,6 +100,13 @@ function timing(){
  let forward=L=>{let z=new T.Vector3(),turn=new T.Quaternion(),t=new T.Quaternion(),line=[];for(let i=L;i>=0;i=S.parent[i])line.unshift(i);for(let i of line){z.add(part[i].p.clone().applyQuaternion(turn));let k=of[i];turn.multiply(k===undefined?part[i].r:t.set(q[k*4],q[k*4+1],q[k*4+2],q[k*4+3]).normalize())}return z.z}
  for(let [n,c] of Object.entries(moves.clips))if(c.speed){let x=0,y=0;for(let i=0;i<32;i++){sampleMove(n,i/32,q,hip);let d=forward(S.at['L Foot'])-forward(S.at['R Foot']);x+=d*Math.cos(i/32*TAU);y+=d*Math.sin(i/32*TAU)}c.first=(Math.atan2(y,x)/TAU+1)%1}
 }
+// The rest of the recordings: what people do while they're listening, and everything they only do now and then. They come once the title's up
+function moreMoves(){return again(()=>unpack('moves2')).then(m=>{Object.assign(moves.clips,m.clips);Object.assign(moves.a,m.a)}).catch(e=>console.warn('People will be a bit stiff:',e.message))}
+// Which bones are above the waist, for doing one thing with your arms and another with your legs
+const aboveOf=()=>moves.above??=Float32Array.from(moves.bones,b=>/Thigh|Calf|Foot|Toe|Pelvis/.test(b)?0:b==='Spine'?.5:1),armsOf=()=>moves.arms??=Float32Array.from(moves.bones,b=>/Arm|arm|Hand|Finger|Clavicle/.test(b)?1:/Head|Neck/.test(b)?.8:b==='Spine2'?.5:0)
+const headOf=()=>moves.headOnly??=Float32Array.from(moves.bones,b=>/Head|Neck/.test(b)?1:b==='Spine2'?.5:0)
+function stirSome(a,b,w,part){for(let j=0;j<a.length;j+=4){let k=w*part[j/4];if(!k)continue;let g=a[j]*b[j]+a[j+1]*b[j+1]+a[j+2]*b[j+2]+a[j+3]*b[j+3]<0?-k:k;for(let i=j;i<j+4;i++)a[i]=a[i]*(1-k)+b[i]*g}}
+const ease_=x=>x<=0?0:x>=1?1:x*x*(3-2*x),turnOf=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const REST={M:['idle','shift','wait','look','idle2'],F:['fidle','fwait','fidle2']}
 const pv=()=>new T.Vector3(),pq=()=>new T.Quaternion(),clamp01=x=>x<0?0:x>1?1:x,mix=(a,b,t)=>a+(b-a)*t
 const _q=pq(),_r=pq(),_s=pq(),_v=pv(),_w=pv(),_e=new T.Euler(),_a=pv(),_b=pv(),_c=pv(),_d=pv(),UNIT=new T.Vector3(1,1,1)
@@ -132,7 +139,7 @@ function character(id,age=22,kit=''){
  // Everything else in the game measures people against a grown man of one unit, so that stays, and the skeleton is fitted to it
  const size=(age<12?.776:age<15?.863:age<18?.953:1)*(1+(id%3-1)*.018),tall=old?.9:her&&!S.kid?.97:1
  root.scale.setScalar(size);const inner=S.kid?1/.776*(age<12?1:.985):tall;fig.scale.setScalar(inner);root.inner=inner
- const bones=S.loc.map((m,i)=>{let b=new T.Bone();b.name=moves.all[i].n;m.decompose(b.position,b.quaternion,b.scale);b.rest=b.quaternion.clone();return b});parent.forEach((p,i)=>p>=0&&bones[p].add(bones[i]));fig.add(bones[0])
+ const bones=S.loc.map((m,i)=>{let b=new T.Bone();b.name=moves.all[i].n;m.decompose(b.position,b.quaternion,b.scale);b.rest=b.quaternion.clone();b.home=b.position.clone();return b});parent.forEach((p,i)=>p>=0&&bones[p].add(bones[i]));fig.add(bones[0])
  const B=n=>bones[at[n]],skeleton=new T.Skeleton(bones,S.bind);root.skeleton=skeleton;root.who=who
  // A boy's head on a longer body gets smaller, and a teenager's is still a little big for him
  if(S.kid&&age>=12)B('Head').scale.setScalar(.95);else if(!S.kid&&age<16)B('Head').scale.setScalar(1.07);else if(!S.kid&&age<18)B('Head').scale.setScalar(1.03)
@@ -142,6 +149,11 @@ function character(id,age=22,kit=''){
  const nb=moves.bones.length*4,buf=[0,1,2].map(()=>new Float32Array(nb)),hips=[pv(),pv(),pv()],walk=old?'fslow':her?'fwalk':'hurry',jog=her?'frun':'run',talks=her?['ftalk','ftalk2']:['talk','talk2'],stand=REST[her?'F':'M'][id%(her?3:5)]
  const lengthOf=n=>strideOf(S,n)*inner,walkLength=lengthOf(walk),jogLength=lengthOf(jog)
  root.arms=null;root.look=null;root.open=0;root.gaitLength=r=>mix(walkLength,jogLength,Number(r))
+ // Something you do once, and then you've done it: nod, wave, laugh, knock. `play` says how long it'll take
+ let doing=null,sits=null,sitsWas=null,sitMix=1,heard=0;root.base=null;root.seat=null;root.hears=0;root.gaze=undefined;root.face={smile:0,brow:0,frown:0};root.fast=null
+ root.play=(name,{rate=1,upper=false,much=1,secs=0,head=false}={})=>{let c=moves.clips[name];if(!c)return 0;doing={name,t:0,dur:secs||c.dur/rate,round:!!secs,rate,upper,much,head};return doing.dur};root.stopPlaying=()=>{if(doing)doing.dur=Math.min(doing.dur,doing.t+.3)};Object.defineProperty(root,'playing',{get:()=>doing?.name||''})
+ const gazing=[0,0,0],eyes=[0,0],dart=[0,0,0],feels={smile:0,brow:0,frown:0},headOut=S.turn[at.Head].clone().invert(),inHead=S.turn[parent[at.LMouthCorner]].clone().invert()
+ const shiftBone=(n,x,y,z)=>{let b=B(n);if(b)b.position.copy(b.home).add(_v.set(x,y,z).applyQuaternion(inHead))}
  const fit=[0,0,0],armHeld=[0,0],armWas=[null,null],step=[0,0],lookAt=[0,0];let chat=0,lastClock=null,blink=1+Math.random()*4,jaw=0
  // Turn a bone by so much, measured the way the person faces rather than the way the bone happens to lie
  const nudge=(n,x,y,z)=>{let b=B(n);if(!b)return;let q=S.turn[at[n]];b.quaternion.multiply(_r.copy(q).invert().multiply(_q.setFromEuler(_e.set(x,y,z))).multiply(q))}
@@ -169,15 +181,25 @@ function character(id,age=22,kit=''){
   v=clamp01(v);runMix=clamp01(runMix);const phase=((t/TAU)%1+1)%1,dt=lastClock===null?1:Math.min(.1,Math.max(0,idleClock-lastClock)),first=lastClock===null;lastClock=idleClock
   let hip=hips[0],talking=root.open>.03,still=1-v*v*(3-2*v);fit[0]=fit[1]=fit[2]=0;chat+=((talking?1:0)-chat)*(1-Math.exp(-dt*(talking?5:1.6)))
   if(v<1){
-   let f=idleClock/moves.clips[stand].dur+id*.37,c=chat>.02?chat*.9:0;sampleMove(stand,f,buf[0],hip);fitAt(S,stand,f,fit,still*(1-c))
-   if(c){let n=talks[Math.floor(idleClock/7+id)%2],g=idleClock/moves.clips[n].dur;sampleMove(n,g,buf[1],hips[1]);stirMoves(buf[0],buf[1],c,hip,hips[1]);fitAt(S,n,g,fit,still*c)}
+   let base=root.base&&moves.clips[root.base]?root.base:stand,sat=base!==stand;if(base!==sits){sitsWas=first||!sits?null:sits;sits=base;sitMix=sitsWas?0:1}if(sitMix<1)sitMix=Math.min(1,sitMix+dt*1.7)
+   let f=idleClock/moves.clips[base].dur+id*.37,c=chat>.02?chat*.9:0,w=ease_(sitMix);heard+=((root.hears&&!sat&&!talking?1:0)-heard)*(1-Math.exp(-dt*1.9));let hear=heard>.02&&moves.clips.listen?heard*.95*(1-c):0
+   sampleMove(base,f,buf[0],hip);fitAt(S,base,f,fit,still*w*(sat?1:(1-c)*(1-hear)))
+   if(w<1){let g=idleClock/moves.clips[sitsWas].dur+id*.37;sampleMove(sitsWas,g,buf[1],hips[1]);stirMoves(buf[0],buf[1],1-w,hip,hips[1]);fitAt(S,sitsWas,g,fit,still*(1-w))}
+   if(hear){let n=id%2?'easy':'listen',g=idleClock/moves.clips[n].dur+id*.61;sampleMove(n,g,buf[1],hips[1]);stirMoves(buf[0],buf[1],hear,hip,hips[1]);fitAt(S,n,g,fit,still*hear)}
+   if(c){let n=root.fast&&moves.clips[root.fast]?root.fast:talks[Math.floor(idleClock/7+id)%2],g=idleClock/moves.clips[n].dur+id*.2;sampleMove(n,g,buf[1],hips[1]);if(sat)stirSome(buf[0],buf[1],c*.8,armsOf());else{stirMoves(buf[0],buf[1],c,hip,hips[1]);fitAt(S,n,g,fit,still*c)}}
   }
   if(v>0){
    let k=v<1?1:0,h=hips[k],f=phase+moves.clips[walk].first,g=phase+moves.clips[jog].first;sampleMove(walk,f,buf[k],h);fitAt(S,walk,f,fit,(1-still)*(1-runMix))
    if(runMix>.001){sampleMove(jog,g,buf[2],hips[2]);stirMoves(buf[k],buf[2],runMix,h,hips[2]);fitAt(S,jog,g,fit,(1-still)*runMix)}
    if(k)stirMoves(buf[0],buf[1],1-still,hip,h)
   }
+  if(doing){
+   doing.t+=dt;let D=doing,q=D.t,w=ease_(Math.min(q/.26,(D.dur-q)/.34))*D.much,g=D.round?q*D.rate/moves.clips[D.name].dur:Math.min(.9999,q/D.dur);if(q>=D.dur)doing=null
+   else if(w>0){let low=v>.03||root.base||root.squat||D.upper||D.head;sampleMove(D.name,g,buf[1],hips[1]);if(low)stirSome(buf[0],buf[1],w,D.head?headOf():root.squat?armsOf():aboveOf());else{for(let k=0;k<3;k++)fit[k]*=1-w;stirMoves(buf[0],buf[1],w,hip,hips[1]);fitAt(S,D.name,g,fit,w)}}
+  }
   pour(buf[0],hip);bones[0].position.y+=fit[0]
+  // Sat on something: the hips go where the seat is, and the feet stay on the floor
+  if(root.seat!=null&&root.base?.startsWith('sit')){let k=inner*size,F=S.legs.map(L=>find(L[2]).clone()),to=root.seat/k+.105*S.hip,d=(to-bones[0].position.y)*ease_(sitMix);bones[0].position.y+=d;S.legs.forEach((L,i)=>{let p=F[i];if(d>0)p.z-=d*.35;reach(L,p,_c.set((i*2-1)*.22,.35,1))})}
   if(old){nudge('Spine1',.14,0,0);nudge('Spine2',.12,0,0);nudge('Neck',-.12,0,0)}
   // Kerbs, slopes and steps: down to the lower foot, and bend the other knee
   let feet=S.legs.map((L,i)=>{let p=find(L[2]).clone(),want=ground?ground(i,p.z*inner,p.x*inner)/inner:0;want=Math.max(-.3,Math.min(.3,want));step[i]+=(want-step[i])*(first||!root.easy?1:1-Math.exp(-dt*16));return p}),drop=Math.min(0,step[0],step[1])
@@ -187,9 +209,23 @@ function character(id,age=22,kit=''){
   root.gait={phase,running,v,runMix,length:root.gaitLength(runMix),step}
   for(let i=0;i<2;i++)point(i,root.arms&&root.arms[i])
   let to=root.look||[0,0];for(let i=0;i<2;i++)lookAt[i]+=(to[i]-lookAt[i])*(1-Math.exp(-dt*9));if(Math.abs(lookAt[0])+Math.abs(lookAt[1])>.004){nudge('Neck',lookAt[1]*.35,lookAt[0]*.35,0);nudge('Head',lookAt[1]*.65,lookAt[0]*.65,0)}
+  // Meeting your eye. The head goes most of the way, from wherever the recording's got it, and the eyes go first and do the rest
+  let g=root.gaze,want=null;if(g&&g!==root){
+   let P=g.brow?(g.brow.getWorldPosition(_a)):g.isVector3?_a.copy(g):g.getWorldPosition(_a);root.brow.getWorldPosition(_b);P.sub(_b);if(P.lengthSq()>.02){let turned_=root.rotation.y+(root.parent?.rotation.y||0),y=turnOf(Math.atan2(P.x,P.z)-turned_);if(Math.abs(y)<2.3)want=[Math.max(-1.25,Math.min(1.25,y)),Math.max(-.5,Math.min(.6,Math.atan2(-P.y,Math.hypot(P.x,P.z))))]}}
+  gazing[2]+=((want?1:0)-gazing[2])*(1-Math.exp(-dt*4));if(want){let k=gazing[2]<.05||first?1:1-Math.exp(-dt*6.5);gazing[0]+=(want[0]-gazing[0])*k;gazing[1]+=(want[1]-gazing[1])*k}
+  if((dart[2]-=dt)<0){let away=Math.random()<.10;dart[0]=(Math.random()-.5)*(away?.5:.09);dart[1]=(Math.random()-.5)*(away?.16:.05);dart[2]=away?.25+Math.random()*.4:.5+Math.random()*1.9}
+  let ey=dart[0],ep=dart[1];if(gazing[2]>.01){
+   find(at.Head);let F=_w.set(0,0,1).applyQuaternion(_r.copy(turned).multiply(headOut)),y=Math.atan2(F.x,F.z),x=-Math.asin(Math.max(-1,Math.min(1,F.y))),w=gazing[2],dy=turnOf(gazing[0]-y)*w,dx=(gazing[1]-x)*w
+   let hy=dy*.74,hx=dx*.66;nudge('Spine2',0,hy*.14,0);nudge('Neck',hx*.38,hy*.32,0);nudge('Head',hx*.62,hy*.54,0);ey+=dy-hy;ep+=dx-hx}
+  for(let i=0;i<2;i++)eyes[i]+=(Math.max(i?-.3:-.48,Math.min(i?.34:.48,i?ep:ey))-eyes[i])*(1-Math.exp(-dt*26))
+  for(let n of ['LEye','REye']){let b=B(n);if(b){b.quaternion.copy(b.rest);nudge(n,eyes[1],eyes[0],0)}}
+  // What their face is doing about it
+  for(let k in feels)feels[k]+=((root.face[k]||0)-feels[k])*(1-Math.exp(-dt*5))
+  {let m=feels.smile,u=feels.brow,f=feels.frown,sad=Math.max(0,-m),o=(root.open||0)*.0022*(1+Math.sin(idleClock*13+id));m=Math.max(0,m)
+   for(let [s,d] of [['L',1],['R',-1]]){shiftBone(s+'MouthCorner',d*(.0062*m-o),.0066*m-.0050*Math.max(f*.5,sad),-.0030*m);shiftBone(s+'Cheek',d*.0015*m,.0042*m,.0010*m);shiftBone(s+'InnerEyebrow',-d*.0030*f,.0062*u-.0058*f+.0066*sad,0);shiftBone(s+'OuterEyebrow',0,.0056*u-.0012*f-.0022*sad,0)}shiftBone('MMiddleEyebrow',0,.0056*u-.0056*f+.0030*sad,0)}
   // Blinking and talking
   for(let n of ['MJaw','MUpperLip','LEyeBlinkTop','REyeBlinkTop','LEyeBlinkBottom','REyeBlinkBottom']){let b=B(n);if(b)b.quaternion.copy(b.rest)}
-  if((blink-=dt)<-.15)blink=Math.random()<.15?.12:1.5+Math.random()*4;let lid=blink<0?Math.sin(-blink/.15*PI):0;for(let s of 'LR'){nudge(s+'EyeBlinkTop',lid*.62,0,0);nudge(s+'EyeBlinkBottom',-lid*.12,0,0)}
+  if((blink-=dt)<-.15)blink=Math.random()<.15?.12:1.5+Math.random()*4;let lid=blink<0?Math.sin(-blink/.15*PI):0;for(let s of 'LR'){nudge(s+'EyeBlinkTop',lid*.62+Math.max(-.10,Math.min(.22,eyes[1]*.6))*(1-lid),0,0);nudge(s+'EyeBlinkBottom',-lid*.12,0,0)}
   jaw+=((root.open||0)-jaw)*(1-Math.exp(-dt*24));nudge('MJaw',jaw*.19,0,0);nudge('MUpperLip',-jaw*.05,0,0)
  }
  // Sat in a car, measured the way the car is: hips, floor, pedals and a steering wheel to hold
