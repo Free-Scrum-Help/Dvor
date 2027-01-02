@@ -28,7 +28,7 @@ function prompt(){
  if(near>=0){msg='E · Enter '+venueNames[near];action=()=>enter(near)}
  else{
  let w=walkers.find(a=>dist(a.g.position.x-px,a.g.position.z-pz)<2.8)
- if(w){msg='E · Meet '+cast[w.id];action=()=>meet(w.id)}
+ if(w&&spoken?.who!==w.g){msg='E · Say hello';action=()=>{w.stop=clock+1;bark(w.g,isHer(w.g.who)?'her':'him')}}
  }
  if(v>=0){let [x,z]=aim||P.venues[v],angle=Math.atan2(x-px,pz-z)-yaw
  let to=finale()?field().pt:P.venues[v];pin=arrow(angle)+'  '+metres(wayLeft(to[0],to[1]))+' · '+(finale()?field().title:venueNames[v])}
@@ -44,7 +44,7 @@ function prompt(){
  if(dist(px-f.pt[0],pz-f.pt[1])<2.85){msg='E · '+f.title;action=fieldAction}
  else if(near==v){msg='Follow the gold markers · '+f.title;action=null}
  }
- let ask=askerPrompt();if(ask&&!driving)[msg,action]=ask
+ let by=neighbourPrompt();if(by&&!driving)[msg,action]=by;let ask=askerPrompt();if(ask&&!driving&&!seated)[msg,action]=ask
  let pp=practicePrompt();if(pp){[msg,action]=pp}
  let cp=carPrompt();if(cp&&!finale()){[msg,action]=cp}
  if(delivery){msg='Delivery · '+Math.ceil(delivery.end-clock)+' s · '+venueNames[delivery.v]+(near===delivery.v?' · E to deliver':'');if(clock>delivery.end){delivery=null;toast('Time up · Try again from City life');hud()}}
@@ -115,17 +115,17 @@ function frame(now){
 }
 function frame_(now){
  let dt=Math.min(.125,(now-lastFrame)/1000);lastFrame=now
- if(!shade.hidden){
+ if(!shade.hidden&&!panel.classList.contains('live')){ // a card with the scene still going on behind it is a live one
  updateSound(0);if(mini){mini.t=.5+.48*Math.sin(now*.003+mini.offset);$('#needle').style.left=(mini.t*100)+'%'}
  return
  }
- clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
+ clock+=dt;if(stage.on&&(!acting()||stage.n!==sceneKey())){/* you've gone somewhere else, so nobody finishes what they were saying */stageStop()}if(!stageRoom)season();talkFrame();attend(dt);if(opening()&&indoors<0&&window.started){if(!rope.on)ropeStart();ropeFrame(dt)}else if(rope.on){rope.on=rope.future=false;closeBell();if(film)filmCancel();ropeFrame(0)}
  if(window.started&&indoors<0&&acting()){if(!stage.on||stage.n!==sceneKey())stageStart();stageFrame(dt);rainFrame(dt)}else if(stage.on)stageStop()
- askers(dt);tradersFrame(dt)
+ askers(dt);tradersFrame(dt);neighbours(dt)
  let prevX=px,prevZ=pz
  let f=Number(!!(keys.w||keys.arrowup))-Number(!!(keys.s||keys.arrowdown)),r=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft))
  if(stick.on){f=Math.abs(stick.y)>.14?-stick.y:0;r=Math.abs(stick.x)>.14?stick.x:0}
- if(film||bell)f=r=0
+ if(film||bell)f=r=0;if(seated){seated.t+=dt;if((f||r)&&seated.t>.4)getUp();else if(film||acting()||driving)seated=null,actor.base=actor.seat=null;f=r=0}
  if(!driving){if(keys.q)yaw-=dt*2;if(keys.c)yaw+=dt*2}
  if(actor!==lastMotionActor){lastMotionActor=actor;velocityX=velocityZ=moveBlend=runBlend=0}
  let running=isRunning()
@@ -156,7 +156,7 @@ function frame_(now){
  }else shopkeeper.pose(clock,0)
  let moved=driving?0:dist(px-prevX,pz-prevZ);if(film?.pace)moved=speed*dt;if(slip&&!film)moved=f||r?speed*dt:0;let want=moved>1e-5?Math.min(1,moved/(dt*speed||1)*1.12):0
  moveBlend+=(want-moveBlend)*(1-Math.exp(-18*dt));if(moveBlend>.985)moveBlend=1;if(moveBlend<.015)moveBlend=0
- groundPerson(actor,px,pz,shadowA);shadowA.visible=!driving;actor.pose(stride,moveBlend,running,footGround(actor),runBlend,clock);updateParcel()
+ groundPerson(actor,px,pz,shadowA);if(actor.lift)actor.position.y+=actor.lift;shadowA.visible=!driving;{let [go,w]=shuffle(actor,dt);if(moveBlend<.05&&!stageRoom?.ice&&w){stride+=go;actor.pose(stride,Math.max(w,moveBlend),false,footGround(actor),0,clock)}else actor.pose(stride,moveBlend,running,footGround(actor),runBlend,clock)}updateParcel()
  if(buddy){
  let x=px+1.13*Math.cos(yaw)-.72*Math.sin(yaw),z=pz+1.13*Math.sin(yaw)+.72*Math.cos(yaw)
  buddy.visible=shadowB.visible=!driving&&free(x,z);groundPerson(buddy,x,z,shadowB);buddy.rotation.y=actor.rotation.y;if(moved>1e-5)buddyStride+=moved/(buddy.scale.x*buddy.gaitLength(runBlend))*TAU;buddy.pose(buddyStride,moveBlend,running,footGround(buddy),runBlend,clock)
@@ -169,7 +169,7 @@ function frame_(now){
  if(indoors<0&&!stageRoom)while(distance>1.6&&townTall(px-distance*Math.sin(yaw),pz+distance*Math.cos(yaw),h+distance*pitch,true))distance-=.21
  actor.visible=!driving&&distance>1.25
  let cx=px-distance*Math.sin(yaw),cz=pz+distance*Math.cos(yaw);camera.position.set(cx,Math.max(h+distance*pitch,indoors>=0?.22:baseAt(cx,cz)+.22),cz);camera.lookAt(px,h,pz)
- if(film&&film.shot){film.shot(dt);actor.visible=!film.hide}
+ if(film&&film.shot){let v=lensNow===59&&film?.shot.fov||lensNow;if(camera.fov!==v){camera.fov=v;camera.updateProjectionMatrix()}film.shot(dt);actor.visible=!film.hide}else if(camera.fov!==lensNow){camera.fov=lensNow;camera.updateProjectionMatrix()}
  if(clock>hudTime){prompt();if(driving)hud();if(!stageRoom)radar();hudTime=clock+.18}
  if(clock>storeTime){save();storeTime=clock+6}
  if(stageRoom?.g.door){let b=camera.position.z<archZ+INN[1]+stageRoom.d/2-.12;for(let o of stageRoom.g.door)o.visible=b} // you're stood in the doorway
@@ -220,6 +220,6 @@ async function boot(){
  await Promise.all([loadSurfaces().then(loadGround),loadWalls(),loadStreets(),loadRails()]);await layTown();await people;setupCourts();buildMarket();buildRopeYard();buildRopeCast()
  let resume=!!state.pos;if(resume)restore(state);else backToStreet()
  $('#load').hidden=true;frame(performance.now())
- renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();loadAutos().then(loadRolling).then(dressAhead)
+ renderer.render(scene,camera);titleScreen(resume);window.started=true;furnishTown();moreMoves();loadAutos().then(loadRolling).then(dressAhead)
 }
 boot().catch(e=>{console.error(e);if(location.protocol==='file:'&&!rawData)cannot('This one needs a web server','To play without one, open Dvor.html instead. It’s in the same folder.');else cannot('Some of Orsha didn’t arrive','Check your connection and try again.',e.message)})

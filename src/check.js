@@ -23,7 +23,7 @@
   px=0;pz=0;interact()
   if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
- // The acts that are scenes have tests of their own: chapter1.py, act1.py, act2.py, act3.py, act4.py, act5.py and later.py. That's all of them, so what's left for this is the hundred errands from before there was a story.
+ // The acts that are scenes have tests of their own: chapter1.py, act1.py, act2.py, act3.py, act4.py, act5.py and later.py. That's all of them, so what's left for this is anything that isn't one yet, and the favours.
  let first=chap.findIndex((q,i)=>i&&!SCENES[i+1]);if(first<0)first=100;state=initial();state.intro=4;state.chapter=first;state.decisions=Array(first).fill(0);state.roam=first===100;state.team=[1,2,3];closePanel()
  for(let i=first;i<100;i++){
  let q=current()
@@ -35,13 +35,9 @@
  }
  enter(q.v);pz=0;interact();solve(q);press(q.choices[i%2]);check(state.chapter==i+1,'chapter '+i);closePanel()
  }
- for(let i=0;i<100;i++){
- let q=extra[i];trackJob(i);enter(q.start);pz=0;interact()
- check(panel.textContent.includes('Accept and travel'),'side '+i)
- press('Accept and travel');parkJob();trackJob(i);check(state.stage===1,'resume');enter(q.v);pz=0;interact();solve(q)
- check(state.done.includes(i),'side completion '+i);closePanel()
- }
- check(state.profit>0&&state.orders>50&&career().name==='Dvor Group','company progression')
+ // And the favours: each one's got somebody to ask, somewhere to stand, a scene, and words that exist
+ check(new Set(QUESTS.map(q=>q.was)).size===QUESTS.length,'two favours with one number')
+ for(let q of QUESTS){let [x,z,a]=placeOf(q);check(q.beats?.length>0&&LINES['q_'+q.key+'_1']&&[x,z,a].every(Number.isFinite)&&q.title&&q.what&&q.who.length===3,'favour '+q.key);check(Array.from({length:8},(_,i)=>clearAt(x+1.5*Math.sin(i*PI/4),z+1.5*Math.cos(i*PI/4))).filter(Boolean).length>2,'nobody could get near them: '+q.key)}
  let result=[state.chapter,state.done.length,state.visited.length,issues]
  state=initial();go(0);return result
 }

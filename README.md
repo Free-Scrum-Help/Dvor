@@ -1,6 +1,6 @@
 # ДВОР • The Courtyard
 
-**1.0.1, the whole story** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
+**1.1, the whole story, and everybody in it** · Single-player 3D browser game set in Orsha. At thirty-six, Sasha owns every yard in the city but one. There's a washing line across the arch, and a little girl who wants a ruble. At ten, he was on the other side of it.
 
 ![Cheryomushki in the game](tests/cover.jpg)
 
@@ -25,11 +25,22 @@ Mum leaves for work in eleven minutes, and you've got her keys. Get to her befor
 |WASD / arrows · Shift|Walk or run. On a phone, the left thumb walks and runs when it's pushed all the way|
 |Drag · Q / C|Turn the camera. On a phone, the right thumb|
 |E|Talk, enter, exit, collect or use a desk|
-|J · M|Journal and side quests · City map|
+|J · M|Journal and favours · City map|
 |F|Return to the objective area|
 |R|Switch between story and free roam|
 |City life|Start timed deliveries, find postcards and buy collection points after age 19|
 |? · Esc|Settings, graphics, lighting and saves · Close menu|
+
+## People (1.1)
+
+- **They look at you.** Eyes, heads, eyebrows and hands go with what's being said: they nod, shrug, count on their fingers, laugh, and look away when they'd rather not answer. They listen to each other as well. It's all from Microsoft Rocketbox's own motion capture.
+- **There's somebody in the yard.** Two on the bench, a game of dominoes that's been going since 1971, washing, sweeping, children and pigeons. They've got something to say about what you've done, and it changes as the story does. You can sit down.
+- **Fifteen new favours**, from act 4 to the end: race a bus, get a sofa round a corner, teach Viktor to waltz, go fishing with Kirill, scrape twenty years of notices off a board, stand in goal, photograph three real buildings in Orsha from where somebody else stood, find a phone by ear, tell your neighbours apart by their feet, drive Mum round by shops that aren't there any more, change a light bulb, season somebody's soup, find your own height on a door. And once it's all over, supper.
+- **The hundred old errands are gone.** They were from before there was a story. Nothing you've done is lost.
+
+![Who's in the yard, and how they move](docs/people.jpg)
+
+![The fifteen new favours](docs/favours.jpg)
 
 ## Mended (1.0.1)
 
@@ -119,6 +130,8 @@ Chapters 11 to 20 are played, filmed and voiced like act 1. It's 2001, the yard 
 - `src/match.js` is football you can play: four a side and a keeper each, on the real pitches. Run into the ball to take it, and E shoots, passes, tackles or shouts for it.
 - `src/sets.js` is rooms: Mum's kitchen, Grandma's, and the sports hall. Walls only show from the inside, so the camera can stand behind them.
 - `src/acttwo.js` is the chapters: the matches, creeping past a man with a torch, clues round a cut net, and working out who's lying.
+- `src/acting.js` is what people do with their hands and faces while they talk, and `src/yardlife.js` is who's in the yard when nobody needs it for a scene.
+- `src/favours.js` and `src/lastfavours.js` are the favours from act 4 onwards, and the stairs they happen on.
 - `src/quests.js` is seven people in the yard who could do with a hand. They wait with a mark over their heads while you're in free roam, and after each chapter you can look round the yard first. They take the place of seven of the old desk jobs.
 
 ## Act 1 is a story (0.5)
@@ -179,11 +192,11 @@ Rebuilt the station on its exact mapped footprint, distinguishing the short west
 
 ## Playable beta 0.3.1
 
-The story follows Sasha from age 10 to 36. There are 100 narrative chapters across ten acts and 100 separately written neighbourhood requests, with individual clues. Chapters have physical item stations, carry tasks, repair interactions and decisions that come back later. There are four endings, and one of them needs at least three people who still talk to you. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
+The story follows Sasha from age 10 to 36. There are 100 chapters across ten acts, and 34 favours for the people in between. Chapters have physical item stations, carry tasks, repair interactions and decisions that come back later. There are four endings, and one of them needs at least three people who still talk to you. The company opens at age 19 and grows through six business tiers; players can acquire collection points, hire staff and buy equipment.
 
 - Free roam around the OpenStreetMap-derived Orsha city map with 66 enterable fictional locations, seven football courts, 67 transport stops, six named real landmarks and a pedestrian route graph across the city.
 - Buy and drive a hatchback from age 19. Accelerate with W, steer with A/D, brake/reverse with S, and press E when stopped to exit. Grass is slow going, and walls and other cars stop you. Ambient traffic is independent.
-- Play the football training challenge, complete timed deliveries, collect postcards or complete side jobs in free roam.
+- Play the football training challenge, complete timed deliveries, collect postcards or do somebody a favour in free roam.
 - Adult free roam is a separate sandbox with 4,500 BYN and a hatchback. It is accessible from the title screen or Help. It does not advance or overwrite the story.
 - Save and restore story choices, partially completed room tasks, room position, money, assets, jobs, and company progress. The prior Orsha save schema is supported.
 - New photographic-style facade atlas, gabled roofs on suitable small footprints, better sky and lighting, water texture, detailed interior furniture and spatial game sound effects.
@@ -199,7 +212,7 @@ Run `python3 build.py` after editing the source. Commit both generated HTML file
 - `src/orsha.js` builds the arch and its lighting. `src/rope.js` is chapter 1, `src/actone.js` is the opening and chapters 2 to 10, and `src/talk.js` is how people talk.
 - `src/city.js` builds the neighbourhood meshes and collision tests. `src/places.js` supplies entrances, furniture, pedestrians and props.
 - `src/game.js`, `src/beta.js`, `src/motion.js` and `src/ui.js` handle jobs, decisions, routes, saves, controls and menus.
-- `src/story.py`, `assets/clues.txt` and `assets/side-clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.
+- `src/story.py` and `assets/clues.txt` regenerate `assets/story.json`. Run from the project root before rebuilding the HTML.
 - `src/people.js` stands people up. `tools/people/bake.py` makes what's in `people/` from Microsoft Rocketbox avatars, and `tools/facades.py` paints the walls in `assets/orsha/`.
 - `src/autos.js` is every car, bus and lorry, parked or moving; `src/rails.js` is the railway and its trains. `src/town.js` stands up everything else you see in the streets, yards and gardens.
 - `tools/town.py` decides where all of that goes (two minutes) and writes `assets/town.z`. Run it after `tools/streets.py`, which leaves it the shapes of the streets. `tools/plants.py` grows the trees, bushes and hedges, and `tools/things.py` makes the benches, kiosks, fences and playgrounds. What they make is in `town/`.

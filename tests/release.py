@@ -15,24 +15,24 @@ with sync_playwright() as w:
   try:wait(condition)
   finally:p.keyboard.up(key)
  press('Play story')
- # An errand from before there was a story, once the story's over, to go from door to bench with the keyboard
- job=p.evaluate("extra.findIndex(q=>workMode(q)!=='repair')")
- p.evaluate("i=>{state=initial();state.chapter=100;state.decisions=Array(100).fill(0);state.intro=4;state.roam=true;trackJob(i);state.accepted=[i];state.stage=1;go(extra[i].v)}",job)
- p.keyboard.press('e');wait('indoors===trackedWork().v')
- walk('w','pz<1.03');p.keyboard.press('e');press('Start task')
- wait('workStations.length===3')
- # Over to whichever's the right one, going round the desk
- tx,tz=p.evaluate("(s=>[s.x,s.z])(workStations.find(s=>s.name===correctWork(trackedWork())))")
- walk('s',f'pz>{max(2.05,tz)-.1}')
- if abs(tx)>.3:walk('a' if tx<0 else 'd',f'px<{tx+.5}' if tx<0 else f'px>{tx-.5}')
- if tz<1.6:walk('w',f'pz<{tz+.9}')
- p.keyboard.press('e');wait('activeWork().phase===1')
- p.screenshot(path='tests/carry.jpg')
- p.reload();wait('window.started');press('Continue')
- wait('indoors===trackedWork().v&&activeWork().phase===1')
- walk('s','pz>1.9') if p.evaluate('pz<1.9') else None;walk('d','px>-.12') if p.evaluate('px<-.12') else walk('a','px<.12');walk('w','pz<.95')
- p.keyboard.press('e');wait(f'state.done.includes({job})');p.evaluate('closePanel()')
- print('Keyboard mission completed; collected item and room restored after reload',flush=True)
+ # A whole favour with nothing but the keyboard, and it's still done after a reload
+ p.evaluate("""()=>{closePanel();state=initial();state.seen=true;state.chapter=89;state.decisions=Array(89).fill(0);state.intro=4;state.roam=true;let q=QUESTS.find(q=>q.key==='friday'),[x,z,a]=placeOf(q);state.done=QUESTS.filter(o=>o!==q).map(o=>o.was);outside(archX+x+2*Math.sin(a),archZ+z+2*Math.cos(a),-a)}""")
+ wait("askerPrompt()");p.keyboard.press('e');wait('!!film')
+ def talk(until):
+  for _ in range(240):
+   if p.evaluate(until):return
+   p.keyboard.press('e');p.wait_for_timeout(350)
+  raise AssertionError(until)
+ talk("!!panel.querySelector('#screw')&&!shade.hidden")
+ for key,done in (('ArrowLeft','screwing.part===1&&!screwing.stop'),('ArrowRight','shade.hidden')):
+  p.keyboard.down(key)
+  try:wait(done if key!='ArrowLeft' else 'screwing.part===1||screwing.stop')
+  finally:p.keyboard.up(key)
+  if key=='ArrowLeft':wait(done)
+ talk("!!panel.querySelector('#sign')&&!shade.hidden");p.screenshot(path='tests/carry.jpg');p.get_by_text('Just write “Sasha”',exact=True).click();press('That’ll do')
+ talk("!shade.hidden&&panel.textContent.includes('Somebody you helped')");press('Carry on');wait('state.done.length===QUESTS.length&&!stage.on')
+ p.reload();wait('window.started');press('Continue');wait('state.done.length===QUESTS.length');p.evaluate('closePanel()')
+ print('A favour done with the keyboard, and still done after a reload',flush=True)
  # Check cross-city routing using the actual map.
  p.evaluate("()=>{state.roam=true;go(0)}")
  info=p.evaluate("""()=>{let [x,z,a,b]=P.venues[60],p=globalRoute(px,pz,x+a*4,z+b*4);return [navNodes.length,p?.length||0,p?routeLength(p):0,p? p.slice(1).every((q,i)=>clearSegment(...p[i],...q)):false]}""")
