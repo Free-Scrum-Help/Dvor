@@ -24,8 +24,18 @@ function geometryOf(d,k){
  g.setAttribute('skinIndex',new T.BufferAttribute(a[k+'.bi'],4));g.setAttribute('skinWeight',new T.BufferAttribute(a[k+'.bw'],4,true));g.setIndex(new T.BufferAttribute(a[k+'.tri'],1))
  g.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.35);return g
 }
-const getShape=n=>shapeOf[n]??=again(()=>unpack(n)).then(d=>Object.fromEntries(Object.keys(d.parts).map(k=>[k,geometryOf(d,k)])))
-const getPicture=(n,colour)=>pictureOf[n]??=again(()=>new Promise((ok,no)=>new T.TextureLoader().load(peopleURLs[n],t=>{t.flipY=false;t.encoding=colour?T.sRGBEncoding:T.LinearEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=mobileGraphics?2:6;ok(t)},undefined,no)))
+const getShape=n=>shapeOf[n]??=again(()=>unpack(n)).then(d=>Object.fromEntries(Object.keys(d.parts).map(k=>[k,geometryOf(d,k)]))).catch(e=>{delete shapeOf[n];throw e})
+const getPicture=(n,colour)=>pictureOf[n]??=again(()=>new Promise((ok,no)=>new T.TextureLoader().load(peopleURLs[n],t=>{t.flipY=false;t.encoding=colour?T.sRGBEncoding:T.LinearEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=mobileGraphics?2:6;pictures.push(t);ok(t)},undefined,no))).catch(e=>{delete pictureOf[n];throw e})
+// Everybody's faces and clothes together would be most of a gigabyte on the graphics card. So whoever's been gone longest is
+// taken off it, until what's left fits. Nothing's thrown away: if they come back, so do their clothes
+const pictures=[];let tidied=0
+function tidyPictures(room=mobileGraphics?130:420){
+ let now=++tidied,held=renderer.properties,size=t=>t.image.width*t.image.height*5.34/1e6
+ scene.traverse(o=>{for(let m of [o.material].flat())if(m)for(let t of [m.map,m.normalMap])if(t)t.wanted=now})
+ let on=pictures.filter(t=>held.get(t).__webglTexture),all=on.reduce((s,t)=>s+size(t),0)
+ for(let t of on.filter(t=>t.wanted!==now).sort((a,b)=>(a.wanted||0)-(b.wanted||0))){if(all<=room)break;all-=size(t);t.dispose()}
+ return Math.round(all)
+}
 // Stouter: the clothes move out, and the hands, feet and neck stay as they were
 function stouter(g,S,wide){
  let q=g.clone(),p=q.attributes.position,n=q.attributes.normal,neck=S.pos('Neck').y;for(let i=0;i<p.count;i++){let x=Math.abs(p.getX(i)),y=p.getY(i),w=clamp01((.56-x)/.06)*clamp01((y-.15)/.5)*clamp01((neck-.02-y)/.1)*wide*.01;p.setX(i,p.getX(i)+n.getX(i)/127*w);p.setZ(i,p.getZ(i)+n.getZ(i)/127*w)}return q
@@ -44,7 +54,7 @@ const outfitOf=who=>bodyMats[who]??=(async()=>{
  if(hair){let m=evenly(P({map:hair,roughness:.7,alphaTest:.38,side:T.DoubleSide}));m.cards=true;out.push([head.hair,m])}
  if(head.glasses)out.push([head.glasses,P({color:'#2a2624',roughness:.25,transparent:true,opacity:.3,depthWrite:false})])
  return out
-})()
+})().catch(e=>{delete bodyMats[who];throw e})
 // Who they are at each age. Sasha: a boy, a teenager, a young man, and then the man with the suit
 function lookOf(id,age){
  let boy=age<14,n=cast[id]

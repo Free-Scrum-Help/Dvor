@@ -64,3 +64,9 @@ Run `python tests/facades.py` to audit every mapped building footprint, includin
 Run `python tests/streets.py` to hold the height feet use up against the ground that's drawn, at 5,000 spots round each of nine places, two of them railway, and to check that no grass grows out of a pavement, no lamp post stands in a path or on a track, no car is parked across a crossing and no wagon stands inside another.
 
 Run `python tests/town.py` after changing anything about what stands in the streets. It puts up every bench, tree and fence in the city at once, and checks that none of them is in a road or a path, in front of a door, on a track, or on the way the game guides you along.
+
+## When things go wrong
+
+Run `python tests/trouble.py` to check what's said when there's no 3D graphics, the browser's old or the connection's gone, that a bad frame or a mistake in a scene doesn't stop the game, that the keys work with a Russian keyboard, and that a save with something odd in it still loads.
+
+Run `python tests/rough.py` to mess about in every chapter and every side quest: skipping, double-clicking, wandering off, opening the map in the middle of things and loading the game again. It checks that everything put into a save comes out of it. Give it a number for different dice, then the first and last chapter, and `phone` for a phone's screen: `python tests/rough.py 7 20 30 phone`. Chapter 0 is the side quests. About five minutes for the lot.

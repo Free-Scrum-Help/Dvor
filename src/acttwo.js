@@ -36,19 +36,19 @@ function sneak(key,loop,back,halfway,heard){
 }
 // ---- Things to do with your hands
 const deal=(n,f)=>Array.from({length:n},(_,i)=>f(i))
-const buttonTin=()=>new Promise(done=>{ // eleven the same
+const buttonTin=()=>inScene(done=>{ // eleven the same
  let r=seeded(41),lot=[...deal(11,()=>['#2f6fc0',4,1]),...deal(6,()=>['#2f6fc0',2,0]),...deal(5,()=>['#28405f',4,0]),...deal(5,()=>['#b4472f',4,0]),...deal(5,()=>['#e6dfc8',4,0]),...deal(4,()=>['#4f7c52',2,0]),...deal(4,()=>['#8a5f3a',4,0])];for(let i=lot.length-1;i;i--){let j=Math.floor(r()*(i+1));[lot[i],lot[j]]=[lot[j],lot[i]]}
  modal('<small>Tin of buttons</small><h2>Find eleven the same: blue, with four holes</h2><div class=tin></div><p id=sum>0 of 11</p>');panel.classList.add('speech');let box_=panel.querySelector('.tin'),n=0
- for(let [c,h,ok] of lot){let b=btn('',()=>{if(ok){b.classList.add('got');b.disabled=true;sound('coin',.4);$('#sum').textContent=++n+' of 11';if(n===11)setTimeout(()=>{closePanel();done()},420)}else{b.classList.add('no');toast(c==='#2f6fc0'?'That one’s only got two holes':'Not that one')}},'bit',box_);b.style.setProperty('--c',c);b.dataset.ok=ok;b.setAttribute('aria-label',(c==='#2f6fc0'?'Blue':c==='#28405f'?'Navy':c==='#b4472f'?'Red':c==='#e6dfc8'?'White':c==='#4f7c52'?'Green':'Brown')+' button with '+h+' holes');b.innerHTML=deal(h,()=>'<i></i>').join('');b.classList.add('h'+h);b.style.transform='rotate('+Math.round(r()*90)+'deg)'}
+ for(let [c,h,ok] of lot){let b=btn('',()=>{if(ok){b.classList.add('got');b.disabled=true;sound('coin',.4);$('#sum').textContent=++n+' of 11';if(n===11)soon(()=>{closePanel();done()},420)}else{b.classList.add('no');toast(c==='#2f6fc0'?'That one’s only got two holes':'Not that one')}},'bit',box_);b.style.setProperty('--c',c);b.dataset.ok=ok;b.setAttribute('aria-label',(c==='#2f6fc0'?'Blue':c==='#28405f'?'Navy':c==='#b4472f'?'Red':c==='#e6dfc8'?'White':c==='#4f7c52'?'Green':'Brown')+' button with '+h+' holes');b.innerHTML=deal(h,()=>'<i></i>').join('');b.classList.add('h'+h);b.style.transform='rotate('+Math.round(r()*90)+'deg)'}
 })
-const shareOut=A=>new Promise(done=>{ // three sandwiches, six people
- let ask=()=>{modal('<small>Half time</small><h2>Three sandwiches, six people. How many pieces do you cut each one into?</h2><div class=bread>'+deal(3,()=>'<span></span>').join('')+'</div>');panel.classList.add('speech');for(let n of [2,3,4])btn(['Two','Three','Four'][n-2],()=>{panel.querySelectorAll('.bread span').forEach(s=>s.className='cut'+n);sound('cloth');setTimeout(()=>{closePanel();if(n===2)done();else say(A,'c14_2',{shot:shotOn(A,.35,1.2)}).then(ask)},750)},n===2?'yes':'')};ask()
+const shareOut=A=>inScene(done=>{ // three sandwiches, six people
+ let ask=()=>{modal('<small>Half time</small><h2>Three sandwiches, six people. How many pieces do you cut each one into?</h2><div class=bread>'+deal(3,()=>'<span></span>').join('')+'</div>');panel.classList.add('speech');for(let n of [2,3,4])btn(['Two','Three','Four'][n-2],()=>{panel.querySelectorAll('.bread span').forEach(s=>s.className='cut'+n);sound('cloth');soon(()=>{closePanel();if(n===2)done();else say(A,'c14_2',{shot:shotOn(A,.35,1.2)}).then(ask)},750)},n===2?'yes':'')};ask()
 })
 const ARCH=[[86,232],[86,186],[86,140],[92,104],[118,74],[160,62],[202,74],[228,104],[234,140],[234,186],[234,232]]
-const traceArch=()=>new Promise(done=>{ // join the dots with a finger, the mouse, or one at a time
+const traceArch=()=>inScene(done=>{ // join the dots with a finger, the mouse, or one at a time
  modal('<small>A name for us</small><div class=paper><canvas width=320 height=270 id=trace></canvas></div><p>Draw it: start at the bottom and go over the top.</p>');panel.classList.add('speech');let c=$('#trace'),g=c.getContext('2d'),n=0
  let draw=()=>{g.clearRect(0,0,320,270);g.lineWidth=7;g.lineCap=g.lineJoin='round';g.strokeStyle='#1d3a7a';g.beginPath();ARCH.slice(0,n).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();if(n===ARCH.length){g.strokeStyle='#1d3a7a';g.lineWidth=4;g.strokeRect(54,40,212,196);for(let x of [70,236]){g.strokeRect(x,54,14,20)}}ARCH.forEach(([x,y],i)=>{if(i>=n){g.fillStyle=i===n?'#c8501c':'#1d3a7a55';g.beginPath();g.arc(x,y,i===n?9:5,0,TAU);g.fill()}})}
- let at=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.left)*320/b.width,y=(e.clientY-b.top)*270/b.height;if(n<ARCH.length&&dist(x-ARCH[n][0],y-ARCH[n][1])<24){n++;sound('paper',.5);draw();if(n===ARCH.length)setTimeout(()=>{closePanel();done()},900)}};c.onpointerdown=at;c.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')at(e)};c.style.touchAction='none';draw()
+ let at=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.left)*320/b.width,y=(e.clientY-b.top)*270/b.height;if(n<ARCH.length&&dist(x-ARCH[n][0],y-ARCH[n][1])<24){n++;sound('paper',.5);draw();if(n===ARCH.length)soon(()=>{closePanel();done()},900)}};c.onpointerdown=at;c.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')at(e)};c.style.touchAction='none';draw()
 })
 // ================================================================ 11. Away fixture
 const atBus=()=>{bringCar('bus','#2E5A8C',...BUSSTOP,1.354);return bring('driver',13,39,-17.3,-2.6,-.5)}

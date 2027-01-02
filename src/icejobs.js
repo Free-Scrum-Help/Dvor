@@ -13,12 +13,12 @@ function whistled(hz,len=.4,vol=.045){
 }
 const playOut=async(notes,voice=reed,each)=>{for(let [i,l] of notes){each?.(i);voice(REEDS[i],l*.9);await pause(l)}}
 let busking=null
-const copyHim=()=>new Promise(done=>{
+const copyHim=()=>inScene(done=>{
  modal('<small>Half a tune</small><h2 id=bt>Listen</h2><div class=reeds></div><p class=beads></p>');panel.classList.add('speech');let R=panel.querySelector('.reeds'),H=$('#bt'),beads=panel.querySelector('.beads'),round=0,LEN=[3,5,8],at=0,mine=false,stop=false,keys=REEDS.map((hz,i)=>{let b=btn(String(i+1),()=>press(i),'reed',R);b.setAttribute('aria-label','Note '+(i+1));return b})
  let flash=i=>{let k=keys[i];k.classList.remove('lit');void k.offsetWidth;k.classList.add('lit')},dots=()=>beads.innerHTML=Array.from({length:LEN[round]},(_,i)=>'<i'+(i<at?' class=on':'')+'></i>').join(''),K=e=>{let n=Number(e.key)-1;if(n>=0&&n<5){e.preventDefault();e.stopImmediatePropagation();press(n)}},end=()=>{stop=true;busking=null;removeEventListener('keydown',K,true)}
  let show=async()=>{mine=false;at=0;dots();H.textContent='Listen';R.classList.add('his');for(let [i,l] of TUNE.slice(0,LEN[round])){if(stop||shade.hidden)return end();flash(i);reed(REEDS[i],l*.9);await new Promise(r=>setTimeout(r,l*1000))}if(stop||shade.hidden)return end();mine=true;R.classList.remove('his');H.textContent='Now you'}
- let press=i=>{if(!mine)return;flash(i);reed(REEDS[i],.32);if(i!==TUNE[at][0]){mine=false;H.textContent='Not quite. Listen again';setTimeout(()=>!stop&&!shade.hidden&&show(),1000);return}at++;dots();if(at<LEN[round])return;mine=false;if(++round<LEN.length){H.textContent='That’s it. There’s a bit more';setTimeout(()=>!stop&&!shade.hidden&&show(),1000)}else{end();H.textContent='That’s as far as he goes';setTimeout(()=>{closePanel();done()},1100)}}
- busking={get next(){return mine?TUNE[at][0]:-1},get mine(){return mine}};addEventListener('keydown',K,true);dots();setTimeout(show,700)
+ let press=i=>{if(!mine)return;flash(i);reed(REEDS[i],.32);if(i!==TUNE[at][0]){mine=false;H.textContent='Not quite. Listen again';soon(()=>!stop&&!shade.hidden&&show(),1000);return}at++;dots();if(at<LEN[round])return;mine=false;if(++round<LEN.length){H.textContent='That’s it. There’s a bit more';soon(()=>!stop&&!shade.hidden&&show(),1000)}else{end();H.textContent='That’s as far as he goes';soon(()=>{closePanel();done()},1100)}}
+ busking={get next(){return mine?TUNE[at][0]:-1},get mine(){return mine}};listening('keydown',K,true);dots();soon(show,700)
 })
 // The box itself: two ends, and a lot of folded card between them
 function squeezebox(p){
@@ -35,16 +35,16 @@ jobBeats('tune',async()=>{
 })
 // ---- One man fewer: a picture with somebody taken out of it, and not very well
 let leftBehind=null
-const lookClosely=(pic,spots)=>new Promise(done=>{
+const lookClosely=(pic,spots)=>inScene(done=>{
  modal('<small>One man fewer</small><h2 id=lk>Find the three bits of him that are still there</h2><div class=old></div>');panel.classList.add('speech');let box_=panel.querySelector('.old'),found=0,c=pic.getContext('2d');box_.append(pic);leftBehind=spots
  pic.onclick=e=>{let r=pic.getBoundingClientRect(),x=(e.clientX-r.left)*pic.width/r.width,y=(e.clientY-r.top)*pic.height/r.height,s=spots.filter(s=>!s.got&&Math.hypot(x-s.x,(y-s.y)*(s.flat||1))<Math.max(s.r,30)).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0];if(!s){if(!spots.some(s=>s.got&&Math.hypot(x-s.x,(y-s.y)*(s.flat||1))<Math.max(s.r,30))){sound('tick');toast('There’s nothing wrong with that bit')}return}
-  s.got=true;found++;sound('paper');c.strokeStyle='#d8432b';c.lineWidth=4;c.beginPath();c.ellipse(s.x,s.y,Math.max(s.r,26),Math.max(s.r,26)/(s.flat||1),0,0,TAU);c.stroke();$('#lk').textContent=s.say+(found<3?' '+(3-found)+' to go':'');if(found>2)setTimeout(()=>{leftBehind=null;closePanel();done()},1500)}
+  s.got=true;found++;sound('paper');c.strokeStyle='#d8432b';c.lineWidth=4;c.beginPath();c.ellipse(s.x,s.y,Math.max(s.r,26),Math.max(s.r,26)/(s.flat||1),0,0,TAU);c.stroke();$('#lk').textContent=s.say+(found<3?' '+(3-found)+' to go':'');if(found>2)soon(()=>{leftBehind=null;closePanel();done()},1500)}
 })
 // It's a real photograph: everybody stands under the arch, it's taken twice, once without him, and then bits of him are put back
 async function takeHimOut(){
  dark(true);await pause(.5);dusk(false);let was=[px,pz],F=stage.who.foto,home=local(F);px=archX-10;pz=archZ;film.hide=true;place(F,-16,6,0);let men=[['o1',32,30,-1.25,0],['o2',16,19,-.42,0],['o3',21,33,.44,-.12],['o4',33,29,1.22,-.08]].map(([k,id,age,z,d])=>bring(k,id,age,-3.3+d,z,-PI/2+z*-.10,{stare:null}));for(let p of men)p.look=[0,0];men[0].arms=FOLDED;men[1].arms=POCKETS;men[2].arms=[[-.80,-.42,.42,-.86,.50,-.02,0],null];men[3].arms=GIVE
  let back=()=>Math.max(3.6,2.0/(Math.tan(camera.fov*PI/360)*camera.aspect)); // far enough away to get them all in, on a phone held upright
- film.shot=()=>{camera.position.copy(high(-3.3-back(),1.45,.0));camera.lookAt(high(-3.3,1.02,0))};await Promise.all(men.map(p=>p.dressed));await pause(1.2)
+ film.shot=()=>{camera.position.copy(high(-3.3-back(),1.45,.0));camera.lookAt(high(-3.3,1.02,0))};await inScene(done=>Promise.all(men.map(p=>p.dressed)).then(done));film.shot();camera.updateMatrixWorld();await pause(1.2)
  let W=620,H=400,full=photograph(W,H),D=men[2],at=v=>{let s=renderer.domElement,k=Math.min(s.width/W,s.height*.80/H),q=v.clone().project(camera);return [((q.x+1)/2*s.width-(s.width-W*k)/2)/k,((1-q.y)/2*s.height-(s.height-H*k)/2)/k]},hand=at(handOf(D,0)),feet=at(D.position.clone().add(new T.Vector3(0,.05,0))),top=at(D.position.clone().add(new T.Vector3(0,1.7,0))),tall=feet[1]-top[1]
  D.visible=D.blob.visible=false;await pause(.3);let out=photograph(W,H),c=out.getContext('2d'),keep=(x,y,a,b)=>{let m=document.createElement('canvas');m.width=W;m.height=H;let q=m.getContext('2d');q.filter='blur(2px)';q.beginPath();q.ellipse(x,y,a,b,0,0,TAU);q.fill();q.filter='none';q.globalCompositeOperation='source-in';q.drawImage(full,0,0);c.drawImage(m,0,0)}
  // Everybody's got a shadow, and so has he. They lie along the ground, whichever way the camera's looking at it
