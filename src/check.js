@@ -23,8 +23,8 @@
   px=0;pz=0;interact()
   if(workMode(q)==='repair'){check(!!mini,'repair '+q.id);for(let j=0;j<2;j++){mini.t=.5;mini.hit()}}
  }
- // The acts that are scenes have tests of their own: chapter1.py, act1.py, act2.py, act3.py, act4.py and act5.py. Carry on from whichever chapter comes after them.
- let first=chap.findIndex((q,i)=>i&&!SCENES[i+1]);state=initial();state.intro=4;state.chapter=first;state.decisions=Array(first).fill(0);state.team=[1,2,3];closePanel()
+ // The acts that are scenes have tests of their own: chapter1.py, act1.py, act2.py, act3.py, act4.py, act5.py and later.py. That's all of them, so what's left for this is the hundred errands from before there was a story.
+ let first=chap.findIndex((q,i)=>i&&!SCENES[i+1]);if(first<0)first=100;state=initial();state.intro=4;state.chapter=first;state.decisions=Array(first).fill(0);state.roam=first===100;state.team=[1,2,3];closePanel()
  for(let i=first;i<100;i++){
  let q=current()
  if(finale()){

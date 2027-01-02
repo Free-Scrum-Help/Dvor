@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   p.locator('#mapBtn').click();p.get_by_role('button',name='Orsha Central Station',exact=True).click()
   res=p.evaluate("""()=>{let [a,b]=stationLocal(px,pz),g=civicModels.getObjectByName('Orsha-Central authentic model');let instances=0,batches=0,signs=0;g.traverse(o=>{if(o.isInstancedMesh){instances+=o.count;batches++}if(o.name==='ОРША gold station lettering')signs++});return {a,b,yaw,free:free(px,pz),instances,batches,signs,plaza:!!civicModels.getObjectByName('Orsha paved station island'),version:document.querySelector('#credit').textContent}}""")
   print('Mobile' if mobile else 'Desktop','landmark',res,flush=True)
-  assert -96<res['a']<-94 and abs(res['b'])<.1 and res['free'] and res['signs']==2 and res['plaza'] and res['instances']>1500 and res['batches']<130 and '0.4' in res['version'],res
+  assert -96<res['a']<-94 and abs(res['b'])<.1 and res['free'] and res['signs']==2 and res['plaza'] and res['instances']>1500 and res['batches']<130 and '1.0' in res['version'],res
   p.wait_for_timeout(450);p.screenshot(path='/tmp/dvor-station-'+('mobile' if mobile else 'desktop')+'.png')
   p.locator('#mapBtn').click();p.locator('#station').select_option(label='Орша-Центральная');p.locator('#rail').click()
   p.evaluate("()=>{renderer.shadowMap.enabled=false}")

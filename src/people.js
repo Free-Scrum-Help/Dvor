@@ -48,24 +48,26 @@ const outfitOf=who=>bodyMats[who]??=(async()=>{
 // Who they are at each age. Sasha: a boy, a teenager, a young man, and then the man with the suit
 function lookOf(id,age){
  let boy=age<14,n=cast[id]
- if(id===0||id===15)return id===15?(age<28?'sasha':'sasha_boss'):boy?'sasha_kid':'sasha_teen'
- if(id===1)return boy?'anya_kid':'anya'
- if(id===3)return 'viktor'
- if(id===16)return age>29?'mytnik_suit':'mytnik'
+ if(id===0||id===15)return id===15?(age<21?'sasha':age<25?'sasha_office':age<29?'sasha_suit':'sasha_boss'):boy?'sasha_kid':'sasha_teen'
+ if(id===1)return boy?'anya_kid':age>24?'anya_grown':'anya'
+ if(id===4&&age>18)return age>24?'lera_suit':'lera_grown'
+ if(id===7&&age>27)return 'pasha_shop'
+ if(id===3)return age>66?'viktor_old':'viktor'
+ if(id===16)return age>45?'gleb_care':age>29?'mytnik_suit':'mytnik'
  if(id===6&&age>13&&age<18)return 'dasha_teen'
  if(id===17)return 'linegirl'
  if(id===18)return 'grandma'
  if(id===19)return 'rival'
  if(id===20)return 'rival2'
  if(id===4&&boy)return 'lera_kid'
- if(id===21)return 'dad'
+ if(id===21)return age>53?'dad_rich':age>44?'dad_coat':'dad'
  if(id===22)return 'starik'
  if(id===23)return 'police'
- if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','busker'][id-24]
- if(id===5&&age>17)return age===18?'kirill_work':'kirill_burnt'
+ if(id>23)return ['lady','gent','klava','foreman','welder','welder2','welder3','nightshift','heavy','heavy2','coach','scout','photographer','newboy','ice_mate','ice_tolik','ice_red','ice_red2','ice_red3','busker','banker','lawyer','accountant','official'][id-24]
+ if(id===5&&age>17)return age===18?'kirill_work':age>24?'kirill_grown':'kirill_burnt'
  if(id===8&&age>=60)return 'gran'
- if(id===14&&age>=34)return 'mum'
- if(id===2)return boy?'misha_kid':'misha'
+ if(id===14&&age>=34)return age>48?'mum_old':'mum'
+ if(id===2)return boy?'misha_kid':age>24?'misha_suit':age>18?'misha_grown':'misha'
  if([5,7].includes(id)&&age>=12)return n.toLowerCase()
  if(boy)return [5,7,9,11,13].includes(id)?'boy':id%4?'girl2':'girl'
  return n.toLowerCase()

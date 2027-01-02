@@ -6,7 +6,7 @@
 // shout across the yard, and the player keeps playing.
 // Inside one of the rooms in sets.js, or null out in the town. What's underfoot and what's in the way come from there
 let stageRoom=null
-const baseAt=(x,z)=>stageRoom?stageRoom.y:terrainY(x,z),floorAt=(x,z)=>stageRoom?stageRoom.y:surfaceHeight(x,z)
+const baseAt=(x,z)=>stageRoom?stageRoom.y:terrainY(x,z),floorAt=(x,z)=>stageRoom?stageRoom.floor?stageRoom.floor(x-archX-INN[0],z-archZ-INN[1]):stageRoom.y:surfaceHeight(x,z)
 let film=null,spoken=null,waits=[],answers=null
 const voiceClips={},sayBox=$('#say')
 function voice(id){
@@ -37,7 +37,7 @@ function say(who,id,{shot,far=0}={}){
  if(film?.skip)return Promise.resolve()
  return new Promise(done=>{
  let me=spoken={who,id,text,done,start:clock,end:clock+1+text.length*.058,loud:null,source:null}
- sayBox.hidden=false;sayBox.replaceChildren();let b=document.createElement('b'),t=document.createElement('span');b.textContent=name;t.textContent=text;sayBox.append(b,t)
+ sayBox.hidden=false;sayBox.replaceChildren();let b=document.createElement('b'),t=document.createElement('span');b.textContent=who?.calls||name;t.textContent=text;sayBox.append(b,t)
  voice(id).then(c=>{
  if(spoken!==me||!c)return
  me.loud=c.loud;me.start=clock;me.end=clock+c.b.duration+.28

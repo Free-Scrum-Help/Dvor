@@ -1055,11 +1055,11 @@
    "age": 19,
    "v": 35,
    "title": "Left luggage",
-   "brief": "A counter at Orsha Central is vacant. An overnight courier wants it all.",
-   "task": "Measure the counter",
+   "brief": "You didn’t catch the train. There’s an empty counter on platform one.",
+   "task": "Match up the tickets",
    "choices": [
-    "Reserve a local shelf",
-    "Lease every shelf"
+    "Ask to open it",
+    "Leave it where it is"
    ],
    "puzzle": {
     "prompt": "A 3 m counter needs 1 m for local orders. What remains for the courier?",
@@ -1074,13 +1074,13 @@
   {
    "id": "C052",
    "age": 19,
-   "v": 34,
+   "v": 35,
    "title": "Brown paper",
-   "brief": "A parcel tears in the queue. Its owner needs a replacement today.",
-   "task": "Wrap the parcel",
+   "brief": "Eleven parcels from the same man, and every label says books.",
+   "task": "Weigh them",
    "choices": [
-    "Cover the loss",
-    "Offer store credit"
+    "Wrap it up, and send it",
+    "Keep it on the shelf"
    ],
    "puzzle": {
     "prompt": "The tear runs 14 cm. Tape must extend 3 cm beyond each end.",
@@ -1095,13 +1095,13 @@
   {
    "id": "C053",
    "age": 19,
-   "v": 31,
+   "v": 35,
    "title": "The queue",
-   "brief": "Commuters have seven minutes between connections.",
-   "task": "Time the collection line",
+   "brief": "There are seven minutes between trains, and they all want their bags now.",
+   "task": "Find the right bag for everybody",
    "choices": [
-    "Open a help desk",
-    "Install an express lane"
+    "Ask his name",
+    "Next, please"
    ],
    "puzzle": {
     "prompt": "Seven minutes and one collection per minute. How many can one clerk complete?",
@@ -1116,13 +1116,13 @@
   {
    "id": "C054",
    "age": 19,
-   "v": 32,
+   "v": 35,
    "title": "A second bell",
-   "brief": "The counter bell is inaudible from the stockroom.",
-   "task": "Repair the relay",
+   "brief": "The suitcase from 1996 has got two locks, and you’ve got a key that never fitted anything.",
+   "task": "Open it",
    "choices": [
-    "Add a visual alert",
-    "Move staff to the front"
+    "Show Mum",
+    "Don’t tell her"
    ],
    "puzzle": {
     "prompt": "The bell rings at the counter but nobody hears it behind the door. Test the new alert where?",
@@ -1137,13 +1137,13 @@
   {
    "id": "C055",
    "age": 19,
-   "v": 30,
+   "v": 35,
    "title": "No fixed address",
-   "brief": "A travelling musician cannot receive mail at home.",
-   "task": "Check the spare pigeonholes",
+   "brief": "Somebody who lives on the trains knows who you’re looking for.",
+   "task": "Play along with him",
    "choices": [
-    "Create a hold service",
-    "Require a subscription"
+    "Ask his name",
+    "Say who you think he is"
    ],
    "puzzle": {
     "prompt": "There are 18 spaces, six already let. How many can you advertise?",
@@ -1158,13 +1158,13 @@
   {
    "id": "C056",
    "age": 19,
-   "v": 33,
+   "v": 1,
    "title": "Founders’ night",
-   "brief": "Nobody agrees who owns the original ticket design.",
-   "task": "Find the first carbon copy",
+   "brief": "The railway wants to know who owns the idea, and there’s only room for one name.",
+   "task": "Cut the cake",
    "choices": [
-    "Credit Lera",
-    "Register the company mark"
+    "It’s yours",
+    "It’s everybody’s"
    ],
    "puzzle": {
     "prompt": "Which object proves the bag ticket existed before the company?",
@@ -1181,11 +1181,11 @@
    "age": 19,
    "v": 35,
    "title": "Last train",
-   "brief": "A delayed arrival means another hour of wages.",
-   "task": "Check the departure board",
+   "brief": "It’s Thursday, and the Moscow train’s late.",
+   "task": "Mend the board, and wait",
    "choices": [
-    "Pay the extra hour",
-    "Redirect to morning pickup"
+    "Wait",
+    "Go home"
    ],
    "puzzle": {
     "prompt": "Arrival slips from 22.40 to 23.25. Calculate the delay.",
@@ -1200,13 +1200,13 @@
   {
    "id": "C058",
    "age": 19,
-   "v": 16,
-   "title": "Supplier terms",
-   "brief": "Your first supplier wants money before the weekend rush.",
-   "task": "Reconcile the invoice",
+   "v": 35,
+   "title": "Thursday, eleven minutes",
+   "brief": "He’s got off. You can’t ask him everything.",
+   "task": "Ask him what you can",
    "choices": [
-    "Agree staged payments",
-    "Demand a bulk discount"
+    "Take the envelope",
+    "Give it back"
    ],
    "puzzle": {
     "prompt": "A supplier asks for a quarter of 120 BYN in advance.",
@@ -1221,13 +1221,13 @@
   {
    "id": "C059",
    "age": 19,
-   "v": 13,
+   "v": 35,
    "title": "A name over the door",
-   "brief": "The first permanent sign has room for only two words.",
-   "task": "Approve the lettering",
+   "brief": "There’s room for one word, and somebody has to choose it.",
+   "task": "Hang it straight",
    "choices": [
-    "Use the courtyard name",
-    "Use your surname"
+    "Dvor: the yard",
+    "Sasha’s"
    ],
    "puzzle": {
     "prompt": "The sign takes two words. Which proposed neighbourhood name fits?",
@@ -1242,13 +1242,13 @@
   {
    "id": "C060",
    "age": 19,
-   "v": 35,
+   "v": 1,
    "title": "Closing balance",
-   "brief": "The first profitable month leaves a difficult choice.",
-   "task": "Close the cash drawer",
+   "brief": "He’s told you his side, and she’s going to tell you hers.",
+   "task": "Find what won’t go together",
    "choices": [
-    "Issue staff bonuses",
-    "Fund a new branch"
+    "Believe her",
+    "Believe him"
    ],
    "puzzle": {
     "prompt": "Receipts total 900 BYN. Costs are 640 BYN. Find the surplus.",
@@ -1262,14 +1262,14 @@
   },
   {
    "id": "C061",
-   "age": 22,
+   "age": 21,
    "v": 41,
    "title": "Twelve keys",
-   "brief": "A landlord wants one key for every collection point.",
-   "task": "Label the key rack",
+   "brief": "You’ve got twelve branches, and a man from the bank’s coming at three.",
+   "task": "Find out whose key’s whose",
    "choices": [
-    "Give leads their own keys",
-    "Centralise access"
+    "One each",
+    "I’ll keep them"
    ],
    "puzzle": {
     "prompt": "Six branches have two keys each. Check the rack count.",
@@ -1283,14 +1283,14 @@
   },
   {
    "id": "C062",
-   "age": 22,
-   "v": 40,
+   "age": 21,
+   "v": 41,
    "title": "Wrong floor",
-   "brief": "Packages keep returning from identical tower entrances.",
-   "task": "Match the block numbers",
+   "brief": "Parcels are going missing, and nobody’s broken in.",
+   "task": "Check the lock against the book",
    "choices": [
-    "Add photo-free route notes",
-    "Restrict delivery zones"
+    "Change the locks",
+    "Put it back, and wait"
    ],
    "puzzle": {
     "prompt": "The customer lives in block 8, entrance 3, flat 41. Match the route label.",
@@ -1304,14 +1304,14 @@
   },
   {
    "id": "C063",
-   "age": 22,
-   "v": 37,
+   "age": 21,
+   "v": 38,
    "title": "Lunch rush",
-   "brief": "The new counter fills with pastry orders at noon.",
-   "task": "Arrange a pickup shelf",
+   "brief": "The price of everything’s going up while you’re reading it.",
+   "task": "Turn the money into something else",
    "choices": [
-    "Share space with the baker",
-    "Charge a listing fee"
+    "Our people",
+    "The bank"
    ],
    "puzzle": {
     "prompt": "Two shelves hold fifteen bags each. Four places are already taken.",
@@ -1325,14 +1325,14 @@
   },
   {
    "id": "C064",
-   "age": 22,
-   "v": 38,
+   "age": 21,
+   "v": 41,
    "title": "Cold chain",
-   "brief": "A refrigerated box loses its seal on the first trial.",
-   "task": "Test the replacement seal",
+   "brief": "They all want paying in dollars, and you haven’t got any.",
+   "task": "Find out what they really need",
    "choices": [
-    "Publish the test results",
-    "Rerun the trial privately"
+    "Ask how much",
+    "Say no"
    ],
    "puzzle": {
     "prompt": "The replacement seal is marked 40 by 60. Match it to its tray.",
@@ -1346,14 +1346,14 @@
   },
   {
    "id": "C065",
-   "age": 22,
-   "v": 39,
+   "age": 21,
+   "v": 41,
    "title": "Day release",
-   "brief": "Dasha requests paid training for new supervisors.",
-   "task": "Prepare the course list",
+   "brief": "Three of them have to go by Friday.",
+   "task": "Talk to all six",
    "choices": [
-    "Fund every place",
-    "Select the top three"
+    "Ask her to stay",
+    "Let her go"
    ],
    "puzzle": {
     "prompt": "Three supervisors need two sessions each. The trainer sees one person per session.",
@@ -1367,14 +1367,14 @@
   },
   {
    "id": "C066",
-   "age": 22,
-   "v": 36,
-   "title": "The spare room",
-   "brief": "Mum is still storing old paperwork in her flat.",
-   "task": "Sort the archive",
+   "age": 21,
+   "v": 41,
+   "title": "No broken locks",
+   "brief": "It’s four in the morning, and number four’s empty.",
+   "task": "Get to number twelve first",
    "choices": [
-    "Rent proper storage",
-    "Digitise it yourself"
+    "Ring the police",
+    "Find out myself"
    ],
    "puzzle": {
     "prompt": "The oldest files are marked by a football crest. What did it depict?",
@@ -1388,14 +1388,14 @@
   },
   {
    "id": "C067",
-   "age": 22,
-   "v": 47,
-   "title": "Across town",
-   "brief": "A rival offers overflow capacity during a renovation.",
-   "task": "Read the draft agreement",
+   "age": 21,
+   "v": 41,
+   "title": "Three alibis",
+   "brief": "Three people had keys, and you’ve known them all since school.",
+   "task": "Catch the lie",
    "choices": [
-    "Exchange capacity",
-    "Buy a priority slot"
+    "Trust them",
+    "Take their keys"
    ],
    "puzzle": {
     "prompt": "Overflow costs 90 BYN for three equal weeks.",
@@ -1409,14 +1409,14 @@
   },
   {
    "id": "C068",
-   "age": 22,
-   "v": 46,
+   "age": 21,
+   "v": 1,
    "title": "Rain check",
-   "brief": "Water gets into a collection locker during a storm.",
-   "task": "Inspect the damaged stock",
+   "brief": "There’s no petrol, and it’s raining, and there are parcels to take round.",
+   "task": "Keep them dry",
    "choices": [
-    "Replace every order",
-    "Ask suppliers to share costs"
+    "Be angry",
+    "Promise to get it back"
    ],
    "puzzle": {
     "prompt": "Ten lockers got wet. Two were empty. How many orders need checking?",
@@ -1430,14 +1430,14 @@
   },
   {
    "id": "C069",
-   "age": 22,
+   "age": 21,
    "v": 44,
    "title": "Spare parts",
-   "brief": "Kirill can repair the old lockers locally.",
-   "task": "Check the prototype hinge",
+   "brief": "Kirill’s built a locker. Your father’s heard about the doors.",
+   "task": "Set the pins",
    "choices": [
-    "Back his workshop",
-    "Order standard units"
+    "Start again with Kirill",
+    "Take Dad’s money"
    ],
    "puzzle": {
     "prompt": "The drawings show four mounting holes in a square. Pick the hinge plate.",
@@ -1451,14 +1451,14 @@
   },
   {
    "id": "C070",
-   "age": 22,
-   "v": 41,
+   "age": 21,
+   "v": 38,
    "title": "The twelfth door",
-   "brief": "All twelve branches open. One has no step-free entrance.",
-   "task": "Review the access plan",
+   "brief": "The whole market owes you money, and it doesn’t know it yet.",
+   "task": "Go and collect it",
    "choices": [
-    "Delay the ceremony",
-    "Move opening day elsewhere"
+    "Tear the page out",
+    "Hold out your hand"
    ],
    "puzzle": {
     "prompt": "Which entrance works without climbing a step?",
@@ -1473,13 +1473,13 @@
   {
    "id": "C071",
    "age": 25,
-   "v": 47,
+   "v": 38,
    "title": "Pink slips",
-   "brief": "A rival chain is closing. Its workers know every customer.",
-   "task": "Read the handover notes",
+   "brief": "Gleb’s got eleven shops, and there’s nobody in them.",
+   "task": "Count the bags",
    "choices": [
-    "Buy the chain with staff",
-    "Buy the equipment"
+    "Ask her to come over",
+    "Ask her to stay there"
    ],
    "puzzle": {
     "prompt": "A customer note reads “Cannot reach top shelf”. Assign a safe collection position.",
@@ -1496,11 +1496,11 @@
    "age": 25,
    "v": 46,
    "title": "Shelf life",
-   "brief": "A former competitor has three weeks of unusable packaging.",
-   "task": "Inspect the old labels",
+   "brief": "There’s a cellar full of things that should have been thrown away in March.",
+   "task": "Find the false dates",
    "choices": [
-    "Pay for relabelling",
-    "Recycle the lot"
+    "Send them to the inspectors",
+    "Put them in my safe"
    ],
    "puzzle": {
     "prompt": "Each sheet relabels eight cartons. You have 32 cartons.",
@@ -1515,13 +1515,13 @@
   {
    "id": "C073",
    "age": 25,
-   "v": 45,
+   "v": 41,
    "title": "Ten interviews",
-   "brief": "Two shops now share one manager’s position.",
-   "task": "Compare the shift rosters",
+   "brief": "There are five jobs and ten people, and then there’s Kirill.",
+   "task": "Put them where they’ll stay",
    "choices": [
-    "Create a job share",
-    "Choose one manager"
+    "Ask him again",
+    "Ask what he wants"
    ],
    "puzzle": {
     "prompt": "Two five-hour shifts overlap for an hour. Count distinct opening hours.",
@@ -1538,11 +1538,11 @@
    "age": 25,
    "v": 43,
    "title": "The quiet table",
-   "brief": "A supplier offers private terms over lunch.",
-   "task": "Review the price list",
+   "brief": "Gleb wants to have lunch. He’s ordered the soup.",
+   "task": "Let him talk",
    "choices": [
-    "Invite both teams",
-    "Negotiate alone"
+    "Say you’re sorry",
+    "Ask why he’s telling you now"
    ],
    "puzzle": {
     "prompt": "The list offers 50 units at 2 BYN or 100 at 1.80. Which has lower unit cost?",
@@ -1557,13 +1557,13 @@
   {
    "id": "C075",
    "age": 25,
-   "v": 44,
+   "v": 41,
    "title": "Out of service",
-   "brief": "A row of lockers fails on payday.",
-   "task": "Trace the faulty board",
+   "brief": "It’s payday, and every machine in the company’s stopped.",
+   "task": "Follow the wires",
    "choices": [
-    "Open a staffed desk",
-    "Offer next-day refunds"
+    "Pay them by hand",
+    "Send them home till Monday"
    ],
    "puzzle": {
     "prompt": "The whole row failed at once. Which record would confirm a shared fault?",
@@ -1578,13 +1578,13 @@
   {
    "id": "C076",
    "age": 25,
-   "v": 42,
+   "v": 1,
    "title": "The old address",
-   "brief": "Anya receives a rent increase near the new depot.",
-   "task": "Check the lease map",
+   "brief": "Anya’s back, and somebody’s doubled her rent.",
+   "task": "Find out who owns it",
    "choices": [
-    "Offer relocation support",
-    "Renegotiate the depot"
+    "Take it off her rent",
+    "Take it off everybody’s"
    ],
    "puzzle": {
     "prompt": "The lease marks the depot in blue and flats in ochre. Find the affected residents.",
@@ -1601,11 +1601,11 @@
    "age": 25,
    "v": 53,
    "title": "South bank",
-   "brief": "A small warehouse by the park becomes available.",
-   "task": "Review the site plan",
+   "brief": "There’s room for something big by the river. It only needs a signature.",
+   "task": "Find the four pegs",
    "choices": [
-    "Keep the public path",
-    "Maximise storage"
+    "Say you’ll bring one",
+    "Say you don’t carry those"
    ],
    "puzzle": {
     "prompt": "The path is drawn with green dots. Which trace shows the walking route?",
@@ -1620,13 +1620,13 @@
   {
    "id": "C078",
    "age": 25,
-   "v": 52,
+   "v": 41,
    "title": "Bottleneck",
-   "brief": "The new warehouse cannot take two arrivals at once.",
-   "task": "Arrange the unloading slots",
+   "brief": "You’ve got forty-one per cent, and he’s got forty-two.",
+   "task": "Ring three people",
    "choices": [
-    "Reserve time for small shops",
-    "Sell priority windows"
+    "Keep the ruble",
+    "Give it back"
    ],
    "puzzle": {
     "prompt": "One bay handles a van every 20 minutes. How many full slots fit in one hour?",
@@ -1641,13 +1641,13 @@
   {
    "id": "C079",
    "age": 25,
-   "v": 49,
+   "v": 43,
    "title": "Early breakfast",
-   "brief": "Night workers have no place to eat after closing.",
-   "task": "Test a breakfast shift",
+   "brief": "It’s his office, and his desk, and supper for one.",
+   "task": "Name a number",
    "choices": [
-    "Subsidise meals",
-    "Lease to a franchise"
+    "Tell him who",
+    "Tell him to finish school"
    ],
    "puzzle": {
     "prompt": "The night shift ends at 05.30. Staff need ten minutes to reach the counter.",
@@ -1662,13 +1662,13 @@
   {
    "id": "C080",
    "age": 25,
-   "v": 47,
+   "v": 41,
    "title": "One company",
-   "brief": "The original brand is about to disappear in the merger.",
-   "task": "Check the new stationery",
+   "brief": "There’s a page in Gleb’s books about twelve doors.",
+   "task": "Find the name on every page",
    "choices": [
-    "Keep both names",
-    "Launch one identity"
+    "Forgive them",
+    "Cut them off"
    ],
    "puzzle": {
     "prompt": "The old paperwork must still identify both companies. Which document links their names?",
@@ -1683,13 +1683,13 @@
   {
    "id": "C081",
    "age": 29,
-   "v": 51,
+   "v": 53,
    "title": "Phones off",
-   "brief": "The founders meet by the Dnieper to discuss outside money.",
-   "task": "Collect the voting cards",
+   "brief": "Five of you, by the Dnieper, and there’s somebody who wants to buy a third of it.",
+   "task": "Beat seven",
    "choices": [
-    "Give founders a veto",
-    "Keep the casting vote"
+    "Put the white one in",
+    "Put the black one in"
    ],
    "puzzle": {
     "prompt": "Five founders attend. A simple majority requires how many votes?",
@@ -1704,13 +1704,13 @@
   {
    "id": "C082",
    "age": 29,
-   "v": 53,
+   "v": 41,
    "title": "A seat at the table",
-   "brief": "A fund will pay for refrigeration across Orsha.",
-   "task": "Evaluate the term sheet",
+   "brief": "The fund will pay for everything. They’ve sent a lawyer, and they haven’t sent a name.",
+   "task": "Cross out three",
    "choices": [
-    "Choose patient capital",
-    "Take the largest cheque"
+    "Sign it",
+    "Ask to meet them"
    ],
    "puzzle": {
     "prompt": "One investor wants two of five seats. How many seats remain?",
@@ -1727,11 +1727,11 @@
    "age": 29,
    "v": 50,
    "title": "The first thaw",
-   "brief": "A sensor fails during the first warm weekend.",
-   "task": "Review the temperature log",
+   "brief": "The fridges failed, and it’s all gone out. They open at six.",
+   "task": "Find all seven",
    "choices": [
-    "Recall the affected batch",
-    "Hold orders for inspection"
+    "Sign it",
+    "Write my own"
    ],
    "puzzle": {
     "prompt": "Sensor 3 went silent at noon. Which record should be checked against the manual reading?",
@@ -1748,11 +1748,11 @@
    "age": 29,
    "v": 52,
    "title": "Independent stock",
-   "brief": "Small vendors want access to the new cold stores.",
-   "task": "Calculate free capacity",
+   "brief": "Nina and the others want two shelves, between the nine of them.",
+   "task": "Read page nine",
    "choices": [
-    "Offer shared storage",
-    "Set a minimum volume"
+    "Tell her no",
+    "Tell her to come at night"
    ],
    "puzzle": {
     "prompt": "A store holds 200 crates and has 165 booked. What can the vendors use?",
@@ -1767,13 +1767,13 @@
   {
    "id": "C085",
    "age": 29,
-   "v": 49,
+   "v": 41,
    "title": "The witness",
-   "brief": "Lera still has the founding pledge from school.",
-   "task": "Read the kitchen copy",
+   "brief": "Lera’s found the other half of the promise.",
+   "task": "Put it back together",
    "choices": [
-    "Honour its spirit",
-    "Follow the signed terms"
+    "Ask what would make her stay",
+    "Ask what she’ll do"
    ],
    "puzzle": {
     "prompt": "Where was the original pledge drafted before you left school?",
@@ -1788,13 +1788,13 @@
   {
    "id": "C086",
    "age": 29,
-   "v": 48,
+   "v": 1,
    "title": "A familiar key",
-   "brief": "Viktor retires. The old recreation room may close.",
-   "task": "Check the repair estimate",
+   "brief": "Viktor’s ill, and he won’t leave his cupboard. He wants the box from 1996.",
+   "task": "Find 1996",
    "choices": [
-    "Fund a community lease",
-    "Move the club indoors elsewhere"
+    "Sit with him",
+    "Go and ask Mum"
    ],
    "puzzle": {
     "prompt": "Paint costs 200 BYN and repairs cost three times as much. Total?",
@@ -1809,13 +1809,13 @@
   {
    "id": "C087",
    "age": 31,
-   "v": 59,
+   "v": 41,
    "title": "Distribution rights",
-   "brief": "Three suppliers want a single citywide agreement.",
-   "task": "Compare their coverage",
+   "brief": "A hundred and eleven shops, and one piece of paper.",
+   "task": "Check them",
    "choices": [
-    "Keep a second supplier",
-    "Sign the sole contract"
+    "Go and see him",
+    "Send Misha"
    ],
    "puzzle": {
     "prompt": "A supplier serves seven of nine delivery zones. How many remain outside the agreement?",
@@ -1830,13 +1830,13 @@
   {
    "id": "C088",
    "age": 31,
-   "v": 58,
+   "v": 1,
    "title": "The last independent",
-   "brief": "One family shop refuses the new ordering system.",
-   "task": "Test a paper order",
+   "brief": "Everybody’s signed it except Pasha.",
+   "task": "Make him an offer",
    "choices": [
-    "Maintain a manual desk",
-    "Offer a transition grant"
+    "Tell him to keep it",
+    "Tell him whose building it is"
    ],
    "puzzle": {
     "prompt": "The owner orders six packs every Tuesday for four weeks. Check the paper total.",
@@ -1851,13 +1851,13 @@
   {
    "id": "C089",
    "age": 31,
-   "v": 56,
+   "v": 44,
    "title": "A machine that lasts",
-   "brief": "Kirill presents a repairable locker with a ten-year plan.",
-   "task": "Inspect the service hatch",
+   "brief": "The fund’s got a cheaper locker. Kirill’s has been on platform one for eight years.",
+   "task": "Wear them out",
    "choices": [
-    "Open the parts catalogue",
-    "License repairs"
+    "He stays",
+    "Let him go"
    ],
    "puzzle": {
     "prompt": "The hinges should be replaceable without buying a new door. Pick the drawing.",
@@ -1874,11 +1874,11 @@
    "age": 31,
    "v": 57,
    "title": "New money",
-   "brief": "A business club invites you to speak about the first trolley.",
-   "task": "Prepare the exhibit",
+   "brief": "Two hundred people want to hear about the trolley.",
+   "task": "Tell them",
    "choices": [
-    "Bring the founders",
-    "Make it a solo speech"
+    "Ask how long",
+    "Go home"
    ],
    "puzzle": {
     "prompt": "The first trolley was repaired with a handmade replacement. Which material?",
@@ -1893,13 +1893,13 @@
   {
    "id": "C091",
    "age": 33,
-   "v": 59,
+   "v": 41,
    "title": "The empty seat",
-   "brief": "An independent retailer arrives without an invitation.",
-   "task": "Set out board papers",
+   "brief": "Six people won’t sit where they’re put, and your father’s coming to his first meeting.",
+   "task": "Put everybody somewhere",
    "choices": [
-    "Pull up your chair",
-    "Sign before the vote"
+    "Ask her to sit down",
+    "Ask who told her"
    ],
    "puzzle": {
     "prompt": "There are nine directors and one visiting retailer. Count chairs for everyone.",
@@ -1916,11 +1916,11 @@
    "age": 33,
    "v": 55,
    "title": "A private view",
-   "brief": "A developer wants to combine your warehouses with its land bank.",
-   "task": "Compare the valuations",
+   "brief": "Your father’s got something under glass. It’s Orsha.",
+   "task": "Find what’s missing",
    "choices": [
-    "Commission an independent review",
-    "Agree a fast deal"
+    "Say there won’t be a road",
+    "Ask how wide it is"
    ],
    "puzzle": {
     "prompt": "One estimate values a parcel at 12 million, another at 15 million. Calculate the gap.",
@@ -1934,14 +1934,14 @@
   },
   {
    "id": "C093",
-   "age": 33,
+   "age": 34,
    "v": 54,
    "title": "Above the city",
-   "brief": "Your new apartment looks down on a former collection point.",
-   "task": "Unpack the old ticket jar",
+   "brief": "It’s the nineteenth floor, and there’s nothing in it yet.",
+   "task": "Ring some people",
    "choices": [
-    "Invite the old team",
-    "Host the new investors"
+    "Ask him to stay",
+    "Thank him"
    ],
    "puzzle": {
     "prompt": "Your oldest ticket is blue at one corner. Whose market system did it belong to?",
@@ -1956,13 +1956,13 @@
   {
    "id": "C094",
    "age": 34,
-   "v": 65,
+   "v": 41,
    "title": "The holding company",
-   "brief": "Your new group now controls land, storage and retail distribution.",
-   "task": "Examine the ownership chart",
+   "brief": "It’s only the two of you now, and you’ve got his notebook.",
+   "task": "Look it up",
    "choices": [
-    "Separate the divisions",
-    "Consolidate control"
+    "Keep the notebook",
+    "Give it back to him"
    ],
    "puzzle": {
     "prompt": "The plan has one parent and three subsidiaries. Count legal entities in the diagram.",
@@ -1976,14 +1976,14 @@
   },
   {
    "id": "C095",
-   "age": 34,
-   "v": 64,
-   "title": "The closed shutters",
-   "brief": "Three local counters are absent from the redevelopment plan.",
-   "task": "Count the remaining stalls",
+   "age": 35,
+   "v": 40,
+   "title": "Last train out",
+   "brief": "The same platform. It still stops for eleven minutes.",
+   "task": "Say what you want to say",
    "choices": [
-    "Offer protected leases",
-    "Build a flagship store"
+    "Goodbye, Dad",
+    "Mind the step"
    ],
    "puzzle": {
     "prompt": "Seven counters appear on the old plan and four remain on the new one.",
@@ -1998,13 +1998,13 @@
   {
    "id": "C096",
    "age": 35,
-   "v": 61,
+   "v": 1,
    "title": "Old friends",
-   "brief": "Anya brings a petition signed by people from your first block.",
-   "task": "Read the signatures",
+   "brief": "Anya wants you to read something, and she wants you to start with the front.",
+   "task": "Turn it over",
    "choices": [
-    "Hear the residents",
-    "Meet the architect first"
+    "Say you’ll think about it",
+    "Say it’s too late"
    ],
    "puzzle": {
     "prompt": "Nineteen signatures include two duplicates. Count unique signatories.",
@@ -2018,14 +2018,14 @@
   },
   {
    "id": "C097",
-   "age": 35,
-   "v": 62,
+   "age": 36,
+   "v": 55,
    "title": "A scale model",
-   "brief": "A red line crosses the Cheryomushki courtyard where you grew up.",
-   "task": "Align the model buildings",
+   "brief": "They’ve taken the glass off, and there’s one thing left in the way.",
+   "task": "Push it",
    "choices": [
-    "Keep pedestrian access",
-    "Approve a gate"
+    "Leave it on the floor",
+    "Put it in your pocket"
    ],
    "puzzle": {
     "prompt": "At 1 to 100 scale, a 3 cm model passage represents what width?",
@@ -2042,11 +2042,11 @@
    "age": 36,
    "v": 5,
    "title": "Right of way",
-   "brief": "The final land purchase includes your childhood shortcut.",
-   "task": "Inspect the boundary drawing",
+   "brief": "Supper’s at Mum’s. The builders are coming on Friday.",
+   "task": "Get the knot out",
    "choices": [
-    "Guarantee public passage",
-    "Retain private control"
+    "Ring for the neighbours",
+    "Go the long way round"
    ],
    "puzzle": {
     "prompt": "Which line on the redevelopment drawing crosses your old arch?",
@@ -2063,11 +2063,11 @@
    "age": 36,
    "v": 3,
    "title": "One last game",
-   "brief": "Misha has painted two goals on the old wall. The builders arrive tomorrow.",
-   "task": "Find the original football",
+   "brief": "It’s midnight, and somebody’s on the pitch already.",
+   "task": "Bring the ball",
    "choices": [
-    "Keep the pitch",
-    "Offer a replacement pitch"
+    "Ask them to stay",
+    "Tell them to go home"
    ],
    "puzzle": {
     "prompt": "The match ball carries your earliest crest. Find it amongst the spare kit.",
@@ -2084,11 +2084,11 @@
    "age": 36,
    "v": 0,
    "title": "Eleven minutes again",
-   "brief": "A child waits at the arch. “Are you the one who decides who gets through?”",
-   "task": "Take out your first ticket",
+   "brief": "There’s a little girl in the way. She’s tied a washing line across the arch.",
+   "task": "Get out of the car",
    "choices": [
-    "Give residents the vote",
-    "Keep the final say"
+    "Let go of it",
+    "Hold on to it"
    ],
    "puzzle": {
     "prompt": "The child asks what you carried before the money and the land. Which old object linked a shopper to a bag?",

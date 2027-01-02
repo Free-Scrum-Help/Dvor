@@ -87,6 +87,7 @@ function signal(hz,ms=.11,volume=.05){
 }
 function unlock(){try{audioContext??=new AudioContext();if(audioContext.state=='suspended')audioContext.resume()}catch{}}
 addEventListener('pointerdown',unlock);addEventListener('keydown',unlock)
+const REMEMBERED=['bag','won','cake','saved','sacked','debts','dry','late','asked','offer','rude','traitor','cutoff','struck','bid','honest','came','lastly','same','last','final','sign','end']
 function validate(s){
  if(!s||typeof s!='object'||!Array.isArray(s.pos)||s.pos.length!==3||!s.pos.every(Number.isFinite)||Math.abs(s.pos[0])>36000||Math.abs(s.pos[1])>13500)throw Error('position')
  let ints={intro:[0,4],beat:[0,9],kept:[0,1],won:[0,1],quest:[-1,20],chapter:[0,100],active:[-1,99],stage:[0,1],step:[0,3],money:[0,1e10],trust:[-200,1e7],power:[0,1e7],buddy:[-1,14],runs:[0,1e7],staff:[0,12],upgrade:[0,5],turnover:[0,1e10],profit:[0,1e10],orders:[0,1e7]}
@@ -109,6 +110,8 @@ function validate(s){
  out.ownsCar=!!s.ownsCar
  if(out.ownsCar&&Array.isArray(s.car)&&s.car.length===3&&s.car.every(Number.isFinite)&&Math.abs(s.car[0])<36000&&Math.abs(s.car[1])<13500)out.car=s.car.slice()
  if(Array.isArray(s.roomSave)&&s.roomSave.length===4&&s.roomSave.every(Number.isFinite)&&Number.isInteger(s.roomSave[0])&&s.roomSave[0]>=0&&s.roomSave[0]<66)out.roomSave=s.roomSave.slice()
+ // What the story's written down about you along the way
+ let plain=v=>typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&/^[a-z]{0,8}$/.test(v);for(let k of REMEMBERED){let v=s[k];if(plain(v)||Array.isArray(v)&&v.length<=20&&v.every(plain))out[k]=v}
  out.quest=-1;out.evening=s.evening!==false;out.roam=!!s.roam;out.pos=s.pos;return out
 }
 function snapshot(){
@@ -127,7 +130,7 @@ function importGame(){
  f.click()
 }
 function titleScreen(resume){
- modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 0.9</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
+ modal('<div class="mast"><small>ОРША  /  THE COURTYARD &nbsp; · &nbsp; CHERYOMUSHKI · 1.0</small><h1>ДВОР</h1><p>From a courtyard in Orsha to the banks of the Dnieper.</p></div><p>'+(resume?(LAST[state.chapter]?'<b>Last time.</b> '+LAST[state.chapter]+'</p><p>':'')+'Chapter '+Math.min(state.chapter+1,100)+' · '+current().title:'Mum leaves for work in eleven minutes, and you’ve got her keys. Two older boys have put a rope across the arch.')+'</p>')
  panel.classList.add('cover');btn(resume?'Continue':'Play story',()=>{closePanel();signal(440)},'hot')
  btn('Free roam',()=>{state.roam=true;state.active=-1;state.stage=0;closePanel()});btn('Adult free roam',()=>switchProfile('sandbox'));btn('Load save',importGame);btn('Controls',help)
 }

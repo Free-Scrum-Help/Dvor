@@ -61,12 +61,13 @@ function finishChoice(j){
  if(recruit&&(!j||n===1)&&!state.team.includes(recruit)){state.team.push(recruit);state.buddy=recruit;msg+=cast[recruit]+' joined your circle. '}
  if(n===50&&state.team.includes(4)){state.money+=100;msg+='Lera’s ledger secures a 100 BYN advance. '}
  if(n===68&&state.team.includes(5)){state.power+=5;msg+='Kirill supplies replacement hinges. +5 influence. '}
- delete state.works[q.id];state.chapter++;state.step=state.beat=state.kept=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();if(SCENES[n+1]){if(n%10===9)actOver((n+1)/10);return}
+ delete state.works[q.id];state.chapter++;state.step=state.beat=state.kept=0;careerMilestone();syncWork(true);signal(680);recast();actor.rotation.y=PI-yaw;closePanel();if(n===99&&SCENES[100]){state.roam=true;stageStop();save();return theEnd()}if(SCENES[n+1]){if(n%10===9)actOver((n+1)/10);return}
  toast(msg)
  if(state.chapter==100){state.roam=true;save();ending()}
  else if(state.chapter%10===0){modal(header(actNames[a+1],'Act '+(a+2)+' · Age '+current().age)+'<p>'+current().brief+'</p>');btn('Continue on foot',closePanel);btn('Travel to next chapter',travel,'hot')}
 }
 function ending(){
+ if(SCENES[100])return theEnd()
  let title=state.trust>=65?'The open courtyard':state.power>=155?'The gatekeeper':'The silent partner'
  modal(header(title,'Chapter 100 · Oligarch')+'<p>Your holding company controls distribution and land across the city. '+(!state.decisions[99]?'The residents take the vote. Their first motion protects the pitch.':!state.decisions[98]?'The pitch stays, but only on your word.':'The builders move in on Monday.')+'</p><p>'+(!state.decisions[97]?'The shortcut is protected.':!state.decisions[99]?'The residents overturn the gate order.':'A child asks who opens the gate when you are away.')+'</p><p>'+state.team.length+' friends · '+state.trust+' trust · '+state.power+' influence</p>')
  btn('Keep exploring Orsha',closePanel,'hot')

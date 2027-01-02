@@ -101,4 +101,4 @@ function buildMarket(){
  melt(bits);marketSet.stalls[2].gone=emptyPlace();marketSet.kiosk.burnt=burntKiosk();marketMood()
 }
 // How it is at this point in the story: the kiosk's gone after chapter 30, and Nina's stall before that
-function marketMood(){if(!marketSet)return;let n=state.chapter;marketSet.kiosk.shell.visible=marketSet.kiosk.tin.visible=n<30;marketSet.kiosk.shell.scale.y=1;marketSet.stalls[2].visible=n<27;marketSet.stalls[2].gone.visible=n>=27;for(let s of marketSet.stalls){s.bag.visible=n>=20&&n<40}marketSet.kiosk.burnt.visible=n>=30&&n<45}
+function marketMood(){if(!marketSet)return;let n=state.chapter;marketSet.kiosk.shell.visible=marketSet.kiosk.tin.visible=n<30;marketSet.kiosk.shell.scale.y=1;marketSet.stalls[2].visible=n<27||n>=60;marketSet.stalls[2].gone.visible=n>=27&&n<60;for(let s of marketSet.stalls){s.bag.visible=n>=20&&n<40}marketSet.kiosk.burnt.visible=n>=30&&n<45}
